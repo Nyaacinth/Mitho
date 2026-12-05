@@ -1,0 +1,15 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    - build/**
+    - windows/**
+    - macos/**
+    - linux/**
+
+formatter:
+  page_width: 100
+  trailing_commas: preserve
+
+plugins:
+  riverpod_lint: ^3.2.0
