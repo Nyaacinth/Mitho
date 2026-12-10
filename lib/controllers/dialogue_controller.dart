@@ -1,0 +1,361 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:jenny/jenny.dart';
+
+import '../utils/markup/dialogue_markup.dart';
+
+/// Who is responsible for a message shown in a dialogue log.
+enum DialogueMessageRole {
+  /// Text without a speaker, for example a description of the scene.
+  narration,
+
+  /// A line spoken by one of the characters.
+  character,
+
+  /// An option that the player selected from a choice set.
+  playerChoice,
+}
+
+/// An immutable snapshot of a single line of dialogue.
+///
+/// Jenny may re-evaluate a [DialogueLine] when the same node is run again, so
+/// chat views should keep a snapshot instead of holding on to the live line.
+@immutable
+class DialogueMessage {
+  const new({
+    required this.text,
+    required this.role,
+    this.speaker,
+    this.tags = const [],
+    this.markup = const [],
+  });
+
+  final String text;
+  final DialogueMessageRole role;
+  final String? speaker;
+  final List<String> tags;
+  final List<DialogueMarkupSpan> markup;
+}
+
+/// A selectable option belonging to the currently displayed choice set.
+@immutable
+class DialogueChoiceOption {
+  const new({
+    required this.index,
+    required this.text,
+    required this.isAvailable,
+    this.speaker,
+    this.tags = const [],
+    this.markup = const [],
+  });
+
+  /// Index of this option in the choice set delivered by Jenny.
+  final int index;
+  final String text;
+  final bool isAvailable;
+  final String? speaker;
+  final List<String> tags;
+  final List<DialogueMarkupSpan> markup;
+}
+
+/// Drives a Jenny dialogue and exposes its state as plain values for Flutter.
+///
+/// The controller is itself a [DialogueView]: Jenny sends it lines and choice
+/// sets, and the controller waits for [advance] / [choose] to be called by the
+/// UI before telling the runner to continue. All of the dialogue execution
+/// is handled by Jenny.
+class DialogueController extends ChangeNotifier with DialogueView {
+  new({
+    required List<String> yarnSources,
+    required this.startNode,
+    this.configureProject,
+    this.strictCharacterNames = true,
+  }) : _yarnSources = List.unmodifiable(yarnSources);
+
+  final List<String> _yarnSources;
+  final String startNode;
+
+  /// Optional hook for declaring characters, commands, and functions before
+  /// the scripts are parsed.
+  final void Function(YarnProject project)? configureProject;
+
+  final bool strictCharacterNames;
+
+  YarnProject? _project;
+  DialogueRunner? _runner;
+  final List<DialogueMessage> _messages = [];
+  List<DialogueChoiceOption> _choiceOptions = const [];
+  List<DialogueOption> _dialogueOptions = const [];
+
+  Completer<bool>? _lineCompleter;
+  Completer<int?>? _choiceCompleter;
+
+  bool _hasStarted = false;
+  bool _isRunning = false;
+  bool _isWaitingForAdvance = false;
+  bool _isAwaitingChoice = false;
+  bool _isFinished = false;
+  bool _disposed = false;
+  Object? _error;
+  String? _currentNodeTitle;
+  String? _currentNodeDisplayName;
+
+  /// All dialogue lines and selected options, in the order they occurred.
+  List<DialogueMessage> get messages => List.unmodifiable(_messages);
+
+  /// The options of the current choice set, or an empty list.
+  List<DialogueChoiceOption> get choiceOptions => _choiceOptions;
+
+  /// The node that Jenny is currently executing.
+  String? get currentNodeTitle => _currentNodeTitle;
+
+  /// The display name of the current executing node.
+  String? get currentNodeDisplayName => _currentNodeDisplayName;
+
+  /// True while the dialogue runner is executing.
+  bool get isRunning => _isRunning;
+
+  /// True when the dialogue is paused on a line and waiting for the player.
+  bool get isWaitingForAdvance => _isWaitingForAdvance;
+
+  /// True when the dialogue is waiting for a choice selection.
+  bool get isAwaitingChoice => _isAwaitingChoice;
+
+  /// True once the dialogue has run to completion.
+  bool get isFinished => _isFinished;
+
+  /// The error that stopped the dialogue, if any.
+  Object? get error => _error;
+
+  /// The parsed project, available after [start] has begun.
+  ///
+  /// This can be used to inspect variables once the dialogue has finished.
+  YarnProject? get project => _project;
+
+  /// Parses the scripts and starts the dialogue.
+  ///
+  /// A controller can only be started once. Create a new controller to replay
+  /// the dialogue with fresh variables.
+  Future<void> start() async {
+    if (_hasStarted) {
+      return;
+    }
+    _hasStarted = true;
+    _error = null;
+
+    try {
+      final project = YarnProject()..strictCharacterNames = strictCharacterNames;
+      configureProject?.call(project);
+      for (final source in _yarnSources) {
+        project.parse(source);
+      }
+      _project = project;
+
+      final runner = DialogueRunner(
+        yarnProject: project,
+        dialogueViews: <DialogueView>[this],
+      );
+      _runner = runner;
+
+      _isRunning = true;
+      _notify();
+      await runner.startDialogue(startNode);
+    } catch (error) {
+      _error = error;
+    } finally {
+      _isRunning = false;
+      _isWaitingForAdvance = false;
+      _isAwaitingChoice = false;
+      _lineCompleter = null;
+      _choiceCompleter = null;
+      _choiceOptions = const [];
+      _dialogueOptions = const [];
+      if (_error == null) {
+        _isFinished = true;
+      }
+      _notify();
+    }
+  }
+
+  /// Lets the dialogue move on from the current line.
+  ///
+  /// Does nothing unless a line is currently waiting for the player.
+  void advance() {
+    final completer = _lineCompleter;
+    if (completer == null || completer.isCompleted) {
+      return;
+    }
+    _isWaitingForAdvance = false;
+    completer.complete(true);
+    _notify();
+  }
+
+  /// Selects the option at [index] from the current choice set.
+  ///
+  /// Disabled options cannot be selected.
+  void choose(int index) {
+    final completer = _choiceCompleter;
+    if (completer == null || completer.isCompleted) {
+      return;
+    }
+    if (index < 0 || index >= _dialogueOptions.length) {
+      return;
+    }
+    if (!_dialogueOptions[index].isAvailable) {
+      return;
+    }
+
+    _isAwaitingChoice = false;
+    _choiceCompleter = null;
+    _choiceOptions = const [];
+    completer.complete(index);
+    _notify();
+  }
+
+  @override
+  Future<bool> onLineStart(DialogueLine line) async {
+    if (_disposed) {
+      return true;
+    }
+
+    _messages.add(
+      DialogueMessage(
+        text: line.text,
+        role: line.character == null
+            ? DialogueMessageRole.narration
+            : DialogueMessageRole.character,
+        speaker: line.character?.name,
+        tags: List.unmodifiable(line.tags),
+        markup: _markupSnapshot(line.attributes),
+      ),
+    );
+
+    final completer = Completer<bool>();
+    _lineCompleter = completer;
+    _isWaitingForAdvance = true;
+    _notify();
+
+    final result = await completer.future;
+    if (_lineCompleter == completer) {
+      _lineCompleter = null;
+    }
+    if (!_disposed) {
+      _isWaitingForAdvance = false;
+      _notify();
+    }
+    return result;
+  }
+
+  @override
+  Future<int?> onChoiceStart(DialogueChoice choice) {
+    if (_disposed) {
+      for (var i = 0; i < choice.options.length; i++) {
+        if (choice.options[i].isAvailable) {
+          return Future<int?>.value(i);
+        }
+      }
+      return Future<int?>.value(null);
+    }
+
+    _dialogueOptions = List.unmodifiable(choice.options);
+    _choiceOptions = List.unmodifiable(<DialogueChoiceOption>[
+      for (var i = 0; i < choice.options.length; i++)
+        DialogueChoiceOption(
+          index: i,
+          text: choice.options[i].text,
+          isAvailable: choice.options[i].isAvailable,
+          speaker: choice.options[i].character?.name,
+          tags: List.unmodifiable(choice.options[i].tags),
+          markup: _markupSnapshot(choice.options[i].attributes),
+        ),
+    ]);
+    _isAwaitingChoice = true;
+
+    final completer = Completer<int?>();
+    _choiceCompleter = completer;
+    _notify();
+    return completer.future;
+  }
+
+  @override
+  void onChoiceFinish(DialogueOption option) {
+    if (_disposed) {
+      return;
+    }
+
+    _isAwaitingChoice = false;
+    _choiceCompleter = null;
+    _choiceOptions = const [];
+    _dialogueOptions = const [];
+    _messages.add(
+      DialogueMessage(
+        text: option.text,
+        role: DialogueMessageRole.playerChoice,
+        speaker: option.character?.name,
+        tags: List.unmodifiable(option.tags),
+        markup: _markupSnapshot(option.attributes),
+      ),
+    );
+    _notify();
+  }
+
+  @override
+  void onNodeStart(Node node) {
+    _currentNodeTitle = node.title;
+    _currentNodeDisplayName = node.tags["displayName"];
+    _notify();
+  }
+
+  @override
+  void onNodeFinish(Node node) {
+    // Keep the node title visible until the next node starts, or the dialogue
+    // ends. This avoids the app bar flickering between jumped nodes.
+  }
+
+  @override
+  void onDialogueFinish() {
+    _isFinished = true;
+    _notify();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+
+    // Jenny does not expose a public cancellation API. Clearing the current
+    // iterator makes the runner stop as soon as the pending presentation
+    // future completes, instead of executing the rest of the script after the
+    // widget has gone away.
+    // ignore: invalid_use_of_internal_member
+    _runner?.jumpToNode(null);
+
+    final lineCompleter = _lineCompleter;
+    if (lineCompleter != null && !lineCompleter.isCompleted) {
+      lineCompleter.complete(true);
+    }
+    _lineCompleter = null;
+
+    final choiceCompleter = _choiceCompleter;
+    if (choiceCompleter != null && !choiceCompleter.isCompleted) {
+      // A null selection makes Jenny abort the choice, which is the quickest
+      // way to unwind the runner after disposal.
+      choiceCompleter.complete(null);
+    }
+    _choiceCompleter = null;
+
+    super.dispose();
+  }
+
+  void _notify() {
+    if (!_disposed) {
+      notifyListeners();
+    }
+  }
+
+  List<DialogueMarkupSpan> _markupSnapshot(List<MarkupAttribute> attributes) {
+    return List<DialogueMarkupSpan>.unmodifiable(
+      attributes.map(DialogueMarkupSpan.fromAttribute),
+    );
+  }
+}

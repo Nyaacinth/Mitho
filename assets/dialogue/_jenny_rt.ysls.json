@@ -1,0 +1,53 @@
+{
+  "version": 0,
+  "commands": [
+    {
+      "yarnName": "character",
+      "documentation": "(Jenny Runtime Specific) Register characters in parsing phase, shall appear in header script",
+      "parameters": [
+        {
+          "name": "characterFullName",
+          "documentation": "Character full name",
+          "type": "string"
+        },
+        {
+          "name": "characterRef",
+          "documentation": "First character reference name (without spaces)",
+          "type": "string"
+        },
+        {
+          "name": "optionalMoreCharacterRefs",
+          "documentation": "optional more reference names (without spaces)",
+          "type": "string",
+          "isParamsArray": true
+        }
+      ]
+    },
+    {
+      "yarnName": "visit",
+      "documentation": "(Jenny Runtime Specific) Temporarily push the target onto stack, resume once said target finishes",
+      "parameters": [
+        {
+          "name": "target",
+          "documentation": "Target to visit, same rules as <<jump {target}>>",
+          "type": "string"
+        }
+      ]
+    }
+  ],
+  "functions": [
+    {
+      "yarnName": "visit_count",
+      "documentation": "(Jenny Runtime Specific) Returns the number of times that the [node] was visited",
+      "parameters": [
+        {
+          "name": "node",
+          "type": "node"
+        }
+      ],
+      "return": {
+        "type": "number"
+      }
+    }
+  ]
+}

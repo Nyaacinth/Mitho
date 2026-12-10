@@ -1,0 +1,12 @@
+title: __Jenny_Header
+---
+
+<<character "Mira" Mira>>
+<<character "Kai" Kai>>
+<<character "The Narrator" Narrator>>
+
+<<declare $coins = 3>>
+<<declare $hasMap = false>>
+<<declare $trust = 0>>
+
+===

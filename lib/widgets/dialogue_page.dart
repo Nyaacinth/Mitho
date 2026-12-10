@@ -1,0 +1,185 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:jenny/jenny.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../controllers/dialogue_controller.dart';
+import '../utils/markup/dialogue_markup_renderer.dart';
+import 'dialogue_chat_view.dart';
+
+/// Loads one or more `.yarn` assets and displays them with [DialogueChatView].
+class DialoguePage extends StatefulWidget {
+  const new({
+    super.key,
+    required this.headerPath,
+    required this.assetPaths,
+    required this.startNode,
+    this.configureProject,
+    this.markupRenderer = const DialogueMarkupRenderer(),
+  });
+
+  final String headerPath;
+  final List<String> assetPaths;
+  final String startNode;
+
+  /// Optional hook for registering characters, commands, and functions before
+  /// the scripts are parsed.
+  final void Function(YarnProject project)? configureProject;
+
+  /// Renderer used for Jenny markup. Pass a custom renderer to add embed
+  /// builders (for example, inline images) without changing the chat view.
+  final DialogueMarkupRenderer markupRenderer;
+
+  @override
+  State<DialoguePage> createState() => _DialoguePageState();
+}
+
+class _DialoguePageState extends State<DialoguePage> {
+  DialogueController? _controller;
+  Object? _loadError;
+  bool _isLoading = true;
+  int _loadGeneration = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _loadGeneration += 1;
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final generation = ++_loadGeneration;
+    _controller?.dispose();
+    _controller = null;
+
+    setState(() {
+      _isLoading = true;
+      _loadError = null;
+    });
+
+    try {
+      final sources = await Future.wait(
+        [widget.headerPath, ...widget.assetPaths].map(rootBundle.loadString),
+      );
+      sources[0] = _parseHeader(sources[0]);
+      if (!mounted || generation != _loadGeneration) {
+        return;
+      }
+
+      final controller = DialogueController(
+        yarnSources: sources,
+        startNode: widget.startNode,
+        configureProject: widget.configureProject,
+      );
+      setState(() {
+        _controller = controller;
+        _isLoading = false;
+      });
+      unawaited(controller.start());
+    } catch (error) {
+      if (!mounted || generation != _loadGeneration) {
+        return;
+      }
+      setState(() {
+        _loadError = error;
+        _isLoading = false;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = _controller;
+
+    return Scaffold(
+      appBar: AppBar(
+        title: controller == null
+            ? Text('<No Title>')
+            : ListenableBuilder(
+                listenable: controller,
+                builder: (context, _) {
+                  final nodeTitle = controller.currentNodeTitle;
+                  final nodeDisplayName = controller.currentNodeDisplayName;
+                  return Text(
+                    nodeDisplayName ?? nodeTitle ?? '<No Title>',
+                  );
+                },
+              ),
+        actions: [
+          IconButton(
+            onPressed: _isLoading ? null : _load,
+            tooltip: 'Restart Dialogue',
+            icon: const Icon(Icons.refresh),
+          ),
+        ],
+      ),
+      body: _buildBody(controller),
+    );
+  }
+
+  Widget _buildBody(DialogueController? controller) {
+    if (_isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    if (_loadError != null) {
+      return Center(
+        child: Padding(
+          padding: const .all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Could not load the yarn script.',
+                style: Theme.of(context).textTheme.titleMedium,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              SelectableText(
+                '$_loadError',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: _load,
+                icon: const Icon(Icons.refresh),
+                label: const Text('Retry'),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+    if (controller == null) {
+      return const SizedBox.shrink();
+    }
+    return DialogueChatView(
+      controller: controller,
+      onRestart: _load,
+      markupRenderer: widget.markupRenderer,
+    );
+  }
+}
+
+String _parseHeader(String headerSource) {
+  final re = RegExp(
+    r'title\s*:\s*__Jenny_Header\s*'
+    r'-{3,}\s*'
+    r'(?<content>[\s\S]*?)'
+    r'\s*={3,}',
+  );
+
+  final m = re.firstMatch(headerSource);
+  if (m != null) {
+    return m.namedGroup('content')!.trim();
+  } else {
+    throw ArgumentError('Cannot find valid __Jenny_Header block in specified header file.');
+  }
+}

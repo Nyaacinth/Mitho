@@ -1,0 +1,52 @@
+// A small demo of the Jenny dialect of YarnSpinner.
+// File-level hashtags are not supported by this version of Jenny, so this
+// demo keeps its metadata in the node header instead.
+
+title: Start
+displayName: The Market
+color: dusk
+---
+Narrator: The market is loud, and the evening sky is the colour of old copper.
+Kai: You're late, Mira. I was starting to think you'd stay home.
+Mira: I had to count my coins twice. I have {$coins} of them.
+Kai: That's not enough for a map, but maybe enough for a story.
+<<wait 0.4>>
+Mira: I could use a [i]good[/i] [b]story[/b], maybe a [size value="big"]really[/size] good one.
+<<visit Interlude>>
+Kai: So? What will it be?
+-> Ask Kai for a map <<if $coins >= 5>>
+  <<set $coins = $coins - 5>>
+  <<set $hasMap = true>>
+  Kai: Here. Don't lose it. It's the only one I have.
+  <<jump Market>>
+-> Ask Kai to tell a story
+  <<set $trust += 1>>
+  Kai: Once, a traveller followed a road that wasn't on any map...
+  Mira: What did they find?
+  Kai: A door. But that's a story for another night.
+  <<jump Market>>
+-> Say goodbye
+  Mira: Another time, then.
+  <<stop>>
+===
+
+title: Interlude
+displayName: An Interlude
+---
+Narrator: A lantern [u]flickers[/u] as a cart rolls past, its paint [s]bright[/s] [color value="0xFFFFCC80"]orange[/color].
+Mira: It's strange how quiet the market gets when you're not looking.
+===
+
+title: Market
+displayName: Goodnight
+---
+<<if $hasMap>>
+  Mira: With this map, the old road shouldn't be hard to find.
+<<elseif $trust > 0>>
+  Mira: I'll remember that story on the walk home.
+<<else>>
+  Mira: I should have brought more coins.
+<<endif>>
+Kai: Goodnight, Mira.
+Narrator: The market closes around them, one stall at a time. #ending
+===

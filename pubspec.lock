@@ -165,6 +165,14 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "0.20.3"
+  jenny:
+    dependency: "direct main"
+    description:
+      name: jenny
+      sha256: "12133bfae0b48104bef95082a2e45945d022c6e4b6ce7ce437de6bb46fb0b8ef"
+      url: "https://pub.dev"
+    source: hosted
+    version: "1.5.1"
   jni:
     dependency: transitive
     description:

@@ -1,0 +1,214 @@
+import 'package:material_ui/material_ui.dart';
+
+import 'dialogue_markup.dart';
+
+typedef DialogueEmbedWidgetBuilder = Widget Function(BuildContext context, DialogueEmbedNode node);
+
+/// Turns a [DialogueContent] document into a single Flutter widget.
+///
+/// Text is rendered with [Text.rich], and tags are translated into [TextStyle]
+/// changes. Unknown tags are ignored. Zero-width tags are passed to
+/// [embedBuilders], which is the extension point for future content such as
+/// inline images.
+///
+/// Supported tags:
+/// - `[b]...[/b]`, `[i]...[/i]`, `[u]...[/u]`, `[s]...[/s]`
+/// - `[color value="0xFFFF0000"]...[/color]`
+/// - `[size value="big"]...[/size]`
+///
+/// Jenny's markup grammar does not accept `[size=big]`; the value must be a
+/// quoted expression or a bare parameter.
+class DialogueMarkupRenderer {
+  const new({
+    this.embedBuilders = const {},
+  });
+
+  final Map<String, DialogueEmbedWidgetBuilder> embedBuilders;
+
+  Widget build(
+    BuildContext context,
+    DialogueContent content, {
+    TextStyle? style,
+    TextAlign? textAlign,
+  }) {
+    final baseStyle = style ?? DefaultTextStyle.of(context).style;
+
+    if (content.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    final isPlainText = content.nodes.every(
+      (node) => node is DialogueTextNode && node.markup.isEmpty,
+    );
+    if (isPlainText) {
+      final text = content.nodes.whereType<DialogueTextNode>().map((node) => node.text).join();
+      return Text(text, style: baseStyle, textAlign: textAlign);
+    }
+
+    final spans = <InlineSpan>[];
+    for (final node in content.nodes) {
+      switch (node) {
+        case DialogueTextNode():
+          spans.add(
+            TextSpan(
+              text: node.text,
+              style: resolveStyle(node.markup, baseStyle),
+            ),
+          );
+        case DialogueEmbedNode():
+          final builder = embedBuilders[node.name.toLowerCase()];
+          if (builder != null) {
+            spans.add(
+              WidgetSpan(
+                alignment: PlaceholderAlignment.middle,
+                child: builder(context, node),
+              ),
+            );
+          }
+      }
+    }
+
+    if (spans.isEmpty) {
+      return const SizedBox.shrink();
+    }
+    return Text.rich(
+      TextSpan(style: baseStyle, children: spans),
+      textAlign: textAlign,
+    );
+  }
+
+  /// Applies the supported tags from outer to inner.
+  ///
+  /// Supported tags are `b`, `i`, `u`, `s`, `color`, and `size`. This method
+  /// is public so other renderers and tests can reuse the style resolution
+  /// without building a widget.
+  TextStyle resolveStyle(
+    List<DialogueMarkupSpan> markup,
+    TextStyle baseStyle,
+  ) {
+    var style = baseStyle;
+    for (final span in markup) {
+      style = _applyTag(span, style, baseStyle);
+    }
+    return style;
+  }
+
+  TextStyle _applyTag(
+    DialogueMarkupSpan span,
+    TextStyle style,
+    TextStyle baseStyle,
+  ) {
+    switch (span.name.toLowerCase()) {
+      case 'b':
+        return style.copyWith(fontWeight: FontWeight.bold);
+      case 'i':
+        return style.copyWith(fontStyle: FontStyle.italic);
+      case 'u':
+        return style.copyWith(
+          decoration: _addDecoration(style.decoration, TextDecoration.underline),
+        );
+      case 's':
+        return style.copyWith(
+          decoration: _addDecoration(
+            style.decoration,
+            TextDecoration.lineThrough,
+          ),
+        );
+      case 'color':
+        final color = _parseColor(_parameterValue(span.parameters));
+        return color == null ? style : style.copyWith(color: color);
+      case 'size':
+        final scale = _parseSize(_parameterValue(span.parameters));
+        if (scale == null) {
+          return style;
+        }
+        final fontSize = (style.fontSize ?? baseStyle.fontSize ?? 14) * scale;
+        return style.copyWith(fontSize: fontSize);
+      default:
+        return style;
+    }
+  }
+
+  TextDecoration _addDecoration(
+    TextDecoration? existing,
+    TextDecoration decoration,
+  ) {
+    if (existing == null || existing == TextDecoration.none) {
+      return decoration;
+    }
+    if (existing.contains(decoration)) {
+      return existing;
+    }
+    return TextDecoration.combine(<TextDecoration>[existing, decoration]);
+  }
+
+  Object? _parameterValue(Map<String, Object?> parameters) {
+    if (parameters.isEmpty) {
+      return null;
+    }
+    if (parameters.containsKey('value')) {
+      return parameters['value'];
+    }
+    if (parameters.containsKey('color')) {
+      return parameters['color'];
+    }
+    if (parameters.containsKey('size')) {
+      return parameters['size'];
+    }
+    if (parameters.length == 1) {
+      final entry = parameters.entries.single;
+      return entry.value == true ? entry.key : entry.value; // `[size big]` becomes {big: true}.
+    }
+    return parameters.values.first;
+  }
+
+  Color? _parseColor(Object? value) {
+    if (value is int) {
+      return value >= 0 && value <= 0xFFFFFFFF ? Color(value) : null;
+    }
+    if (value is num) {
+      final intValue = value.toInt();
+      return intValue >= 0 && intValue <= 0xFFFFFFFF ? Color(intValue) : null;
+    }
+    if (value is! String) {
+      return null;
+    }
+
+    var hex = value.trim();
+    if (hex.startsWith('#')) {
+      hex = hex.substring(1);
+    } else if (hex.startsWith('0x') || hex.startsWith('0X')) {
+      hex = hex.substring(2);
+    }
+    if (!RegExp(r'^[0-9a-fA-F]+$').hasMatch(hex)) {
+      return null;
+    }
+    if (hex.length == 6) {
+      hex = 'FF$hex';
+    }
+    if (hex.length != 8) {
+      return null;
+    }
+    return Color(int.parse(hex, radix: 16));
+  }
+
+  double? _parseSize(Object? value) {
+    if (value is! String) {
+      return null;
+    }
+    final key = value
+        .trim()
+        .toLowerCase()
+        .replaceAll('_', ' ')
+        .replaceAll('-', ' ')
+        .replaceAll(RegExp(r'\s+'), ' ');
+    return switch (key) {
+      'xsmall' || 'xs' => 0.7,
+      'small' || 's' => 0.85,
+      'normal' || 'medium' || 'm' => 1.0,
+      'large' || 'l' => 1.25,
+      'xbig' || 'xl' => 1.5,
+      _ => null,
+    };
+  }
+}
