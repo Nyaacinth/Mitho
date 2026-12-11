@@ -8,8 +8,8 @@ class Initial extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const DialoguePage(
-      yarnHeaderPath: 'assets/dialogue/_header.yarn',
-      yarnSourcePaths: ['assets/dialogue/demo.yarn'],
+      yarnHeaderPath: 'assets/dialogue/@header.yarn',
+      yarnSourcePaths: ['assets/dialogue/@main.yarn'],
       entryNode: 'Start',
     );
   }
