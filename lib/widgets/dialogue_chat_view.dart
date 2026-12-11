@@ -149,9 +149,6 @@ class _DialogueBubble extends StatelessWidget {
     if (isPlayer) {
       background = theme.colorScheme.primaryContainer;
       foreground = theme.colorScheme.onPrimaryContainer;
-    } else if (isNarration) {
-      background = Colors.transparent;
-      foreground = theme.colorScheme.onSurface;
     } else {
       background = theme.colorScheme.surfaceContainerLow;
       foreground = theme.colorScheme.onSurface;
