@@ -3,7 +3,7 @@ import 'package:mitho/utils/markup/dialogue_markup_renderer.dart';
 
 /// Currently supports:
 ///
-/// `[image key:String maxW:num? maxH:num? /]`
+/// `[image key:String w:num? h:num? /]`
 final Map<String, DialogueEmbedWidgetBuilder> embedBuilders = {
   'image': (context, node) {
     final assetKey = node.parameters["key"];
@@ -23,12 +23,12 @@ final Map<String, DialogueEmbedWidgetBuilder> embedBuilders = {
         ),
       );
     }
-    final maxWidth = node.parameters["maxW"];
-    final maxHeight = node.parameters["maxH"];
+    final width = node.parameters["w"];
+    final height = node.parameters["h"];
     return Image.asset(
       assetKey,
-      width: maxWidth is num ? maxWidth.toDouble() : null,
-      height: maxHeight is num ? maxHeight.toDouble() : null,
+      width: width is num ? width.toDouble() : null,
+      height: height is num ? height.toDouble() : null,
       fit: .contain,
     );
   },
