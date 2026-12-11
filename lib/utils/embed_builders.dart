@@ -3,7 +3,7 @@ import 'package:mitho/utils/markup/dialogue_markup_renderer.dart';
 
 /// Currently supports:
 ///
-/// `[image key:String w:num? h:num? /]`
+/// `[image key:String width:num? height:num? alt:String? /]`
 final Map<String, DialogueEmbedWidgetBuilder> embedBuilders = {
   'image': (context, node) {
     final assetKey = node.parameters["key"];
@@ -23,13 +23,15 @@ final Map<String, DialogueEmbedWidgetBuilder> embedBuilders = {
         ),
       );
     }
-    final width = node.parameters["w"];
-    final height = node.parameters["h"];
+    final width = node.parameters["width"];
+    final height = node.parameters["height"];
+    final alt = node.parameters["alt"];
     return Image.asset(
       assetKey,
       width: width is num ? width.toDouble() : null,
       height: height is num ? height.toDouble() : null,
       fit: .contain,
+      semanticLabel: alt is String ? alt : "an image without description, sorry",
     );
   },
 };
