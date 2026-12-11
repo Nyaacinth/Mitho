@@ -292,8 +292,8 @@ class _InteractionPanel extends StatelessWidget {
               maxWidth: switch (computedSize.width) {
                 <= 600 => computedSize.width,
                 <= 900 => computedSize.width * 0.75,
-                <= 1200 => computedSize.width * 0.5,
-                _ => 600,
+                <= 1000 => computedSize.width * 0.5,
+                _ => 500,
               },
             ),
             child: SingleChildScrollView(
