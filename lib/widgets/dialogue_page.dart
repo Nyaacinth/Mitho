@@ -12,16 +12,16 @@ import 'dialogue_chat_view.dart';
 class DialoguePage extends StatefulWidget {
   const new({
     super.key,
-    required this.headerPath,
-    required this.assetPaths,
-    required this.startNode,
+    required this.yarnHeaderPath,
+    required this.yarnSourcePaths,
+    required this.entryNode,
     this.configureProject,
     this.markupRenderer = const DialogueMarkupRenderer(),
   });
 
-  final String headerPath;
-  final List<String> assetPaths;
-  final String startNode;
+  final String yarnHeaderPath;
+  final List<String> yarnSourcePaths;
+  final String entryNode;
 
   /// Optional hook for registering characters, commands, and functions before
   /// the scripts are parsed.
@@ -66,7 +66,7 @@ class _DialoguePageState extends State<DialoguePage> {
 
     try {
       final sources = await Future.wait(
-        [widget.headerPath, ...widget.assetPaths].map(rootBundle.loadString),
+        [widget.yarnHeaderPath, ...widget.yarnSourcePaths].map(rootBundle.loadString),
       );
       sources[0] = _parseHeader(sources[0]);
       if (!mounted || generation != _loadGeneration) {
@@ -75,7 +75,7 @@ class _DialoguePageState extends State<DialoguePage> {
 
       final controller = DialogueController(
         yarnSources: sources,
-        startNode: widget.startNode,
+        entryNode: widget.entryNode,
         configureProject: widget.configureProject,
       );
       setState(() {

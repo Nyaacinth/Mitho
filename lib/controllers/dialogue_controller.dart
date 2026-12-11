@@ -68,13 +68,13 @@ class DialogueChoiceOption {
 class DialogueController extends ChangeNotifier with DialogueView {
   new({
     required List<String> yarnSources,
-    required this.startNode,
+    required this.entryNode,
     this.configureProject,
     this.strictCharacterNames = true,
   }) : _yarnSources = List.unmodifiable(yarnSources);
 
   final List<String> _yarnSources;
-  final String startNode;
+  final String entryNode;
 
   /// Optional hook for declaring characters, commands, and functions before
   /// the scripts are parsed.
@@ -160,7 +160,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
 
       _isRunning = true;
       _notify();
-      await runner.startDialogue(startNode);
+      await runner.startDialogue(entryNode);
     } catch (error) {
       _error = error;
     } finally {
