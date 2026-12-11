@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:jenny/jenny.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../controllers/dialogue_controller.dart';
@@ -28,7 +27,7 @@ class DialoguePage extends StatefulWidget {
 
   /// Optional hook for registering characters, commands, and functions before
   /// the scripts are parsed.
-  final void Function(YarnProject project)? configureProject;
+  final ProjectConfigurator? configureProject;
 
   /// Renderer used for Jenny markup. Pass a custom renderer to add embed
   /// builders (for example, inline images) without changing the chat view.

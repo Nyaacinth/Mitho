@@ -14,6 +14,7 @@ class Initial extends StatelessWidget {
       yarnSourcePaths: ['assets/dialogue/@main.yarn'],
       entryNode: 'Start',
       markupRenderer: DialogueMarkupRenderer(embedBuilders: embedBuilders),
+      configureProject: (project, controller) {},
     );
   }
 }

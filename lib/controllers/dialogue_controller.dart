@@ -42,6 +42,11 @@ class const DialogueChoiceOption({
   final List<DialogueMarkupSpan> markup = const [],
 });
 
+typedef ProjectConfigurator = void Function(
+  YarnProject project,
+  DialogueController controller,
+);
+
 /// Drives a Jenny dialogue and exposes its state as plain values for Flutter.
 ///
 /// The controller is itself a [DialogueView]: Jenny sends it lines and choice
@@ -61,7 +66,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
 
   /// Optional hook for declaring characters, commands, and functions before
   /// the scripts are parsed.
-  final void Function(YarnProject project)? configureProject;
+  final ProjectConfigurator? configureProject;
 
   final bool strictCharacterNames;
 
@@ -129,7 +134,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
 
     try {
       final project = YarnProject()..strictCharacterNames = strictCharacterNames;
-      configureProject?.call(project);
+      configureProject?.call(project, this);
       for (final source in _yarnSources) {
         project.parse(source);
       }
