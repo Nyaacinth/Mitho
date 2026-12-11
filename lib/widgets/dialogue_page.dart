@@ -15,6 +15,7 @@ class DialoguePage extends StatefulWidget {
     required this.yarnHeaderPath,
     required this.yarnSourcePaths,
     required this.entryNode,
+    this.bubbleAnimationDuration = const Duration(milliseconds: 260),
     this.configureProject,
     this.markupRenderer = const DialogueMarkupRenderer(),
   });
@@ -22,6 +23,8 @@ class DialoguePage extends StatefulWidget {
   final String yarnHeaderPath;
   final List<String> yarnSourcePaths;
   final String entryNode;
+
+  final Duration bubbleAnimationDuration;
 
   /// Optional hook for registering characters, commands, and functions before
   /// the scripts are parsed.
@@ -139,14 +142,14 @@ class _DialoguePageState extends State<DialoguePage> {
             children: [
               Text(
                 'Could not load the yarn script.',
-                style: Theme.of(context).textTheme.titleMedium,
+                style: TextTheme.of(context).titleMedium,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 8),
               SelectableText(
                 '$_loadError',
                 textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall,
+                style: TextTheme.of(context).bodySmall,
               ),
               const SizedBox(height: 16),
               FilledButton.icon(
@@ -165,6 +168,7 @@ class _DialoguePageState extends State<DialoguePage> {
     return DialogueChatView(
       controller: controller,
       onRestart: _load,
+      bubbleAnimationDuration: widget.bubbleAnimationDuration,
       markupRenderer: widget.markupRenderer,
     );
   }

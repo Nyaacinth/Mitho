@@ -19,9 +19,12 @@ class DialogueChatView extends StatefulWidget {
     required this.controller,
     this.onRestart,
     this.markupRenderer = const DialogueMarkupRenderer(),
+    this.bubbleAnimationDuration = const Duration(milliseconds: 260),
   });
 
   final DialogueController controller;
+
+  final Duration bubbleAnimationDuration;
 
   /// When provided, a replay button is shown after the dialogue finishes.
   final VoidCallback? onRestart;
@@ -35,15 +38,18 @@ class DialogueChatView extends StatefulWidget {
 
 class _DialogueChatViewState extends State<DialogueChatView> {
   final ScrollController _scrollController = ScrollController();
-  int _lastMessageCount = 0;
+  final List<DialogueMessage> _messages = [];
+  GlobalKey<AnimatedListState> _listKey = GlobalKey<AnimatedListState>();
+  int _removingMessageCount = 0;
+  bool _followScheduled = false;
   final nameColorsUtilityDarkMode = NameColors(lightness: 0.58);
   final nameColorsUtilityLightMode = NameColors(lightness: 0.45);
 
   @override
   void initState() {
     super.initState();
-    _lastMessageCount = widget.controller.messages.length;
     widget.controller.addListener(_handleControllerChange);
+    _scheduleInitialMessages();
   }
 
   @override
@@ -52,9 +58,32 @@ class _DialogueChatViewState extends State<DialogueChatView> {
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller.removeListener(_handleControllerChange);
       widget.controller.addListener(_handleControllerChange);
-      _lastMessageCount = widget.controller.messages.length;
+      _messages.clear();
+      _listKey = GlobalKey<AnimatedListState>();
+      _removingMessageCount = 0;
+      _scheduleInitialMessages();
       _scrollToBottom();
     }
+  }
+
+  /// Animates messages that were already present when this view was created.
+  ///
+  /// The dialogue can deliver its first line before the first frame is built,
+  /// so those bubbles start with an empty list and then join it normally.
+  void _scheduleInitialMessages() {
+    if (widget.controller.messages.isEmpty) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      final messagesAdded = _syncMessages();
+      setState(() {});
+      if (messagesAdded) {
+        _followBottom();
+      }
+    });
   }
 
   @override
@@ -68,12 +97,108 @@ class _DialogueChatViewState extends State<DialogueChatView> {
     if (!mounted) {
       return;
     }
+    final messagesAdded = _syncMessages();
     setState(() {});
-    final messageCount = widget.controller.messages.length;
-    if (messageCount != _lastMessageCount || widget.controller.isAwaitingChoice) {
-      _lastMessageCount = messageCount;
+    if (messagesAdded) {
+      _followBottom();
+    }
+    if (widget.controller.isAwaitingChoice) {
       _scrollToBottom();
     }
+  }
+
+  /// Brings [_messages] in sync with the controller and animates the difference.
+  ///
+  /// The controller exposes immutable snapshots, so messages can be matched by
+  /// identity. Keeping the common prefix and suffix means appends, removals and
+  /// replacements each produce the smallest possible animated change.
+  ///
+  /// Returns true when at least one message was inserted.
+  bool _syncMessages() {
+    final target = widget.controller.messages;
+
+    var prefix = 0;
+    while (prefix < _messages.length &&
+        prefix < target.length &&
+        identical(_messages[prefix], target[prefix])) {
+      prefix++;
+    }
+
+    var suffix = 0;
+    while (suffix < _messages.length - prefix &&
+        suffix < target.length - prefix &&
+        identical(
+          _messages[_messages.length - 1 - suffix],
+          target[target.length - 1 - suffix],
+        )) {
+      suffix++;
+    }
+
+    if (prefix == _messages.length && prefix == target.length) {
+      return false;
+    }
+
+    final listState = _listKey.currentState;
+
+    // Remove from the end of the changed range so the earlier indices stay
+    // valid for each subsequent removal.
+    for (var index = _messages.length - suffix - 1; index >= prefix; index--) {
+      final message = _messages.removeAt(index);
+      if (listState == null) {
+        continue;
+      }
+      _removingMessageCount++;
+      listState.removeItem(
+        index,
+        (context, animation) => _buildAnimatedBubble(
+          context,
+          message,
+          animation,
+          onAnimationEnd: _handleMessageRemoved,
+        ),
+        duration: widget.bubbleAnimationDuration,
+      );
+    }
+
+    for (var index = prefix; index < target.length - suffix; index++) {
+      _messages.insert(index, target[index]);
+      listState?.insertItem(index, duration: widget.bubbleAnimationDuration);
+    }
+
+    return prefix < target.length - suffix;
+  }
+
+  void _handleMessageRemoved() {
+    if (!mounted) {
+      return;
+    }
+    setState(() {
+      if (_removingMessageCount > 0) {
+        _removingMessageCount--;
+      }
+    });
+  }
+
+  Widget _buildAnimatedBubble(
+    BuildContext context,
+    DialogueMessage message,
+    Animation<double> animation, {
+    VoidCallback? onAnimationEnd,
+    bool followAnimation = false,
+  }) {
+    return _AnimatedDialogueBubble(
+      animation: animation,
+      onAnimationEnd: onAnimationEnd,
+      onAnimationTick: followAnimation ? _followBottom : null,
+      child: _DialogueBubble(
+        message: message,
+        markupRenderer: widget.markupRenderer,
+        nameColorsUtility: switch (Theme.brightnessOf(context)) {
+          .light => nameColorsUtilityLightMode,
+          .dark => nameColorsUtilityDarkMode,
+        },
+      ),
+    );
   }
 
   void _scrollToBottom() {
@@ -89,32 +214,57 @@ class _DialogueChatViewState extends State<DialogueChatView> {
     });
   }
 
+  /// Keeps the newest bubble pinned to the bottom while it grows into place.
+  ///
+  /// New bubbles animate their height, so the maximum scroll extent changes on
+  /// every frame of the transition. A single scroll-to-bottom would only reveal
+  /// the bubble after the animation finished.
+  void _followBottom() {
+    if (_followScheduled) {
+      return;
+    }
+    _followScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _followScheduled = false;
+      if (!mounted || !_scrollController.hasClients) {
+        return;
+      }
+      _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final controller = widget.controller;
     return Column(
       children: [
         Expanded(
-          child: controller.messages.isEmpty
-              ? const Center(child: Text('(The dialogue is starting...)'))
-              : ListView.builder(
-                  controller: _scrollController,
-                  padding: const .symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  itemCount: controller.messages.length,
-                  itemBuilder: (context, index) {
-                    return _DialogueBubble(
-                      message: controller.messages[index],
-                      markupRenderer: widget.markupRenderer,
-                      nameColorsUtility: switch (Theme.brightnessOf(context)) {
-                        .light => nameColorsUtilityLightMode,
-                        .dark => nameColorsUtilityDarkMode,
-                      },
-                    );
-                  },
+          child: Stack(
+            fit: .expand,
+            children: [
+              AnimatedList(
+                key: _listKey,
+                controller: _scrollController,
+                padding: const .symmetric(
+                  horizontal: 16,
+                  vertical: 12,
                 ),
+                initialItemCount: _messages.length,
+                itemBuilder: (context, index, animation) {
+                  return _buildAnimatedBubble(
+                    context,
+                    _messages[index],
+                    animation,
+                    followAnimation: true,
+                  );
+                },
+              ),
+              if (_messages.isEmpty && _removingMessageCount == 0)
+                const IgnorePointer(
+                  child: Center(child: Text('(The dialogue is starting...)')),
+                ),
+            ],
+          ),
         ),
         _InteractionPanel(
           controller: controller,
@@ -122,6 +272,87 @@ class _DialogueChatViewState extends State<DialogueChatView> {
           markupRenderer: widget.markupRenderer,
         ),
       ],
+    );
+  }
+}
+
+/// Fades and resizes a chat bubble as it enters or leaves the dialogue log.
+class _AnimatedDialogueBubble extends StatefulWidget {
+  const new({
+    required this.animation,
+    required this.child,
+    this.onAnimationEnd,
+    this.onAnimationTick,
+  });
+
+  final Animation<double> animation;
+  final Widget child;
+
+  /// Called once the entry animation finishes or the exit animation ends.
+  final VoidCallback? onAnimationEnd;
+
+  /// Called on every frame of the transition, used to keep the log scrolled.
+  final VoidCallback? onAnimationTick;
+
+  @override
+  State<_AnimatedDialogueBubble> createState() => _AnimatedDialogueBubbleState();
+}
+
+class _AnimatedDialogueBubbleState extends State<_AnimatedDialogueBubble> {
+  late Animation<double> _animation;
+  late Animation<double> _fadeAnimation;
+  late Animation<double> _sizeAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _updateAnimations();
+  }
+
+  @override
+  void didUpdateWidget(covariant _AnimatedDialogueBubble oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.animation != widget.animation) {
+      _animation.removeListener(_handleAnimationTick);
+      _animation.removeStatusListener(_handleAnimationStatus);
+      _updateAnimations();
+    }
+  }
+
+  @override
+  void dispose() {
+    _animation.removeListener(_handleAnimationTick);
+    _animation.removeStatusListener(_handleAnimationStatus);
+    super.dispose();
+  }
+
+  void _updateAnimations() {
+    _animation = widget.animation;
+    _fadeAnimation = _animation.drive(CurveTween(curve: Curves.easeOut));
+    _sizeAnimation = _animation.drive(CurveTween(curve: Curves.easeOutCubic));
+    _animation.addListener(_handleAnimationTick);
+    _animation.addStatusListener(_handleAnimationStatus);
+  }
+
+  void _handleAnimationTick() {
+    widget.onAnimationTick?.call();
+  }
+
+  void _handleAnimationStatus(AnimationStatus status) {
+    if (status == .completed || status == .dismissed) {
+      widget.onAnimationEnd?.call();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizeTransition(
+      sizeFactor: _sizeAnimation,
+      alignment: Alignment.topLeft,
+      child: FadeTransition(
+        opacity: _fadeAnimation,
+        child: widget.child,
+      ),
     );
   }
 }
