@@ -15,7 +15,7 @@ class DialoguePage extends StatefulWidget {
     required this.yarnHeaderPath,
     required this.yarnSourcePaths,
     required this.entryNode,
-    this.bubbleAnimationDuration = const Duration(milliseconds: 260),
+    this.bubbleAnimationDuration = const Duration(milliseconds: 300),
     this.configureProject,
     this.markupRenderer = const DialogueMarkupRenderer(),
   });

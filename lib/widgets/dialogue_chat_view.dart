@@ -19,7 +19,7 @@ class DialogueChatView extends StatefulWidget {
     required this.controller,
     this.onRestart,
     this.markupRenderer = const DialogueMarkupRenderer(),
-    this.bubbleAnimationDuration = const Duration(milliseconds: 260),
+    this.bubbleAnimationDuration = const Duration(milliseconds: 300),
   });
 
   final DialogueController controller;
@@ -453,12 +453,13 @@ class _InteractionPanel extends StatelessWidget {
         mainAxisSize: .min,
         crossAxisAlignment: .stretch,
         children: [
-          Text('Choose a response', style: theme.textTheme.labelLarge),
+          Text('Choose...', style: theme.textTheme.labelLarge),
           const SizedBox(height: 8),
           for (final option in controller.choiceOptions)
             Padding(
               padding: const .only(bottom: 6),
               child: OutlinedButton(
+                autofocus: true,
                 onPressed: option.isAvailable ? () => controller.choose(option.index) : null,
                 child: Align(
                   alignment: .centerLeft,
@@ -474,9 +475,11 @@ class _InteractionPanel extends StatelessWidget {
     } else if (controller.isWaitingForAdvance) {
       content = SizedBox(
         width: double.infinity,
-        child: FilledButton(
+        child: OutlinedButton.icon(
+          autofocus: true,
           onPressed: controller.advance,
-          child: const Text('Continue'),
+          icon: const Icon(Icons.arrow_forward),
+          label: const Text('Continue'),
         ),
       );
     } else if (controller.isFinished) {
@@ -488,6 +491,7 @@ class _InteractionPanel extends StatelessWidget {
           ),
           if (onRestart != null)
             OutlinedButton.icon(
+              autofocus: true,
               onPressed: onRestart,
               icon: const Icon(Icons.replay),
               label: const Text('Replay'),
