@@ -15,8 +15,8 @@ class MainApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
-      theme: PaleThemeData.light,
-      darkTheme: PaleThemeData.dark,
+      theme: appThemeDataLight,
+      darkTheme: appThemeDataDark,
       themeMode: .system,
       routerConfig: router,
     );

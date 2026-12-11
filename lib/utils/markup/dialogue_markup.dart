@@ -75,7 +75,7 @@ class DialogueContent {
 /// Converts Jenny markup attributes into a flat sequence of text runs and
 /// zero-width embeds.
 ///
-/// The parser does not know how tags are rendered. That keeps the door open
+/// The parser does not know how tags are rendered. Thus keeps the door open
 /// for other renderers, block-level content, or non-Flutter output later.
 class DialogueMarkupParser {
   const new();

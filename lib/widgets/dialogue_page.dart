@@ -8,7 +8,7 @@ import '../controllers/dialogue_controller.dart';
 import '../utils/markup/dialogue_markup_renderer.dart';
 import 'dialogue_chat_view.dart';
 
-/// Loads one or more `.yarn` assets and displays them with [DialogueChatView].
+/// Loads `__Jenny_Header`, with one or more `.yarn` assets and displays them with [DialogueChatView].
 class DialoguePage extends StatefulWidget {
   const new({
     super.key,

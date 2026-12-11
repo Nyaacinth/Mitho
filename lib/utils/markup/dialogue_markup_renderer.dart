@@ -10,17 +10,17 @@ typedef DialogueEmbedWidgetBuilder = Widget Function(
 /// Turns a [DialogueContent] document into a single Flutter widget.
 ///
 /// Text is rendered with [Text.rich], and tags are translated into [TextStyle]
-/// changes. Unknown tags are ignored. Zero-width tags are passed to
-/// [embedBuilders], which is the extension point for future content such as
-/// inline images.
+/// changes. Unknown tags are ignored. Non-text zero-width tags are passed to
+/// [embedBuilders] for message extension points (e.g. `[image key="..." /]`)
 ///
 /// Supported tags:
 /// - `[b]...[/b]`, `[i]...[/i]`, `[u]...[/u]`, `[s]...[/s]`
 /// - `[color value="0xFFFF0000"]...[/color]`
 /// - `[size value="big"]...[/size]`
+/// - `[br/]`
 ///
 /// Jenny's markup grammar does not accept `[size=big]`; the value must be a
-/// quoted expression or a bare parameter.
+/// quoted expression.
 class DialogueMarkupRenderer {
   const new({
     this.embedBuilders = const {},
@@ -91,9 +91,7 @@ class DialogueMarkupRenderer {
 
   /// Applies the supported tags from outer to inner.
   ///
-  /// Supported tags are `b`, `i`, `u`, `s`, `color`, and `size`. This method
-  /// is public so other renderers and tests can reuse the style resolution
-  /// without building a widget.
+  /// Supported tags are `b`, `i`, `u`, `s`, `color`, and `size`
   TextStyle resolveStyle(
     List<DialogueMarkupSpan> markup,
     TextStyle baseStyle,
