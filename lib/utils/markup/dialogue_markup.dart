@@ -50,9 +50,9 @@ final class DialogueTextNode extends DialogueContentNode {
 
 /// A zero-width markup tag.
 ///
-/// Currently used for extension points such as inline images. The default
-/// renderer ignores embeds it has no builder for.
-final class DialogueEmbedNode extends DialogueContentNode {
+/// Also used for extension points such as inline images. The default
+/// renderer ignores zero-width/embeds it has no builder for.
+final class DialogueZeroWidthNode extends DialogueContentNode {
   const new({
     required this.name,
     this.parameters = const {},
@@ -122,7 +122,7 @@ class DialogueMarkupParser {
         final span = entry.span;
         if (span.start == span.end && span.start == position) {
           nodes.add(
-            DialogueEmbedNode(name: span.name, parameters: span.parameters),
+            DialogueZeroWidthNode(name: span.name, parameters: span.parameters),
           );
         }
       }

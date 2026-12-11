@@ -2,7 +2,10 @@ import 'package:material_ui/material_ui.dart';
 
 import 'dialogue_markup.dart';
 
-typedef DialogueEmbedWidgetBuilder = Widget Function(BuildContext context, DialogueEmbedNode node);
+typedef DialogueEmbedWidgetBuilder = Widget Function(
+  BuildContext context,
+  DialogueZeroWidthNode node,
+);
 
 /// Turns a [DialogueContent] document into a single Flutter widget.
 ///
@@ -55,12 +58,21 @@ class DialogueMarkupRenderer {
               style: resolveStyle(node.markup, baseStyle),
             ),
           );
-        case DialogueEmbedNode():
+        case DialogueZeroWidthNode() when node.name.toLowerCase() == "br":
+          // handles line break tags [br/], which is not possible with plain yarn scripts
+          spans.add(
+            TextSpan(
+              text: '\n',
+              style: baseStyle,
+            ),
+          );
+        case DialogueZeroWidthNode():
+          // handles embed nodes
           final builder = embedBuilders[node.name.toLowerCase()];
           if (builder != null) {
             spans.add(
               WidgetSpan(
-                alignment: PlaceholderAlignment.middle,
+                alignment: .middle,
                 child: builder(context, node),
               ),
             );
