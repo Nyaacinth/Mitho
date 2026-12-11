@@ -29,6 +29,8 @@ sealed class const DialogueContentNode();
 /// Text with the markup spans that are active over this run of characters.
 final class const DialogueTextNode({
   required final String text,
+
+  /// Active markup for this text, ordered from outermost to innermost.
   final List<DialogueMarkupSpan> markup = const [],
 }) extends DialogueContentNode;
 
