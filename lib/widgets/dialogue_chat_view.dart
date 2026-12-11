@@ -36,7 +36,8 @@ class DialogueChatView extends StatefulWidget {
 class _DialogueChatViewState extends State<DialogueChatView> {
   final ScrollController _scrollController = ScrollController();
   int _lastMessageCount = 0;
-  final nameColorsUtility = NameColors();
+  final nameColorsUtilityDarkMode = NameColors(lightness: 0.58);
+  final nameColorsUtilityLightMode = NameColors(lightness: 0.45);
 
   @override
   void initState() {
@@ -107,7 +108,10 @@ class _DialogueChatViewState extends State<DialogueChatView> {
                     return _DialogueBubble(
                       message: controller.messages[index],
                       markupRenderer: widget.markupRenderer,
-                      nameColorsUtility: nameColorsUtility,
+                      nameColorsUtility: switch (Theme.brightnessOf(context)) {
+                        .light => nameColorsUtilityLightMode,
+                        .dark => nameColorsUtilityDarkMode,
+                      },
                     );
                   },
                 ),
