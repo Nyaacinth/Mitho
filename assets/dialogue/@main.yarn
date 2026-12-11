@@ -11,7 +11,7 @@ Kai: You're late, Mira. I was starting to think you'd stay home.
 Mira: I had to count my coins twice. I have {$coins} of them.
 Kai: That's not enough for a map, but maybe enough for a story.
 <<wait 0.4>>
-Mira: I could use a [i]good[/i] [b]story[/b], maybe a [size value="big"]really[/size] good one.
+Mira: I could use a [i]good[/i] [b]story[/b], maybe a [size value="xl"]really[/size] good one.
 <<visit Interlude>>
 Kai: So? What will it be?
 -> Ask Kai for a map <<if $coins >= 5>>
