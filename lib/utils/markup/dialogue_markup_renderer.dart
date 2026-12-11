@@ -58,7 +58,7 @@ class DialogueMarkupRenderer {
               style: resolveStyle(node.markup, baseStyle),
             ),
           );
-        case DialogueZeroWidthNode() when node.name.toLowerCase() == "br":
+        case DialogueZeroWidthNode() when node.name.toLowerCase() == 'br':
           // handles line break tags [br/], which is not possible with plain yarn scripts
           spans.add(
             TextSpan(

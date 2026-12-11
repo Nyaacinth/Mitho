@@ -22,42 +22,25 @@ enum DialogueMessageRole {
 /// Jenny may re-evaluate a [DialogueLine] when the same node is run again, so
 /// chat views should keep a snapshot instead of holding on to the live line.
 @immutable
-class DialogueMessage {
-  const new({
-    required this.text,
-    required this.role,
-    this.speaker,
-    this.tags = const [],
-    this.markup = const [],
-  });
-
-  final String text;
-  final DialogueMessageRole role;
-  final String? speaker;
-  final List<String> tags;
-  final List<DialogueMarkupSpan> markup;
-}
+class const DialogueMessage({
+  required final String text,
+  required final DialogueMessageRole role,
+  final String? speaker,
+  final List<String> tags = const [],
+  final List<DialogueMarkupSpan> markup = const [],
+});
 
 /// A selectable option belonging to the currently displayed choice set.
 @immutable
-class DialogueChoiceOption {
-  const new({
-    required this.index,
-    required this.text,
-    required this.isAvailable,
-    this.speaker,
-    this.tags = const [],
-    this.markup = const [],
-  });
-
+class const DialogueChoiceOption({
   /// Index of this option in the choice set delivered by Jenny.
-  final int index;
-  final String text;
-  final bool isAvailable;
-  final String? speaker;
-  final List<String> tags;
-  final List<DialogueMarkupSpan> markup;
-}
+  required final int index,
+  required final String text,
+  required final bool isAvailable,
+  final String? speaker,
+  final List<String> tags = const [],
+  final List<DialogueMarkupSpan> markup = const [],
+});
 
 /// Drives a Jenny dialogue and exposes its state as plain values for Flutter.
 ///
@@ -99,7 +82,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
   bool _disposed = false;
   Object? _error;
   String? _currentNodeTitle;
-  String? _currentNodeDisplayName;
+  Map<String, String>? _currentNodeTags;
 
   /// All dialogue lines and selected options, in the order they occurred.
   List<DialogueMessage> get messages => List.unmodifiable(_messages);
@@ -111,7 +94,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
   String? get currentNodeTitle => _currentNodeTitle;
 
   /// The display name of the current executing node.
-  String? get currentNodeDisplayName => _currentNodeDisplayName;
+  Map<String, String>? get currentNodeTags => _currentNodeTags;
 
   /// True while the dialogue runner is executing.
   bool get isRunning => _isRunning;
@@ -303,7 +286,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
   @override
   void onNodeStart(Node node) {
     _currentNodeTitle = node.title;
-    _currentNodeDisplayName = node.tags["displayName"];
+    _currentNodeTags = {...node.tags};
     _notify();
   }
 

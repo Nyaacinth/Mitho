@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:mitho/utils/markup/dialogue_markup_renderer.dart';
 
 import '../utils/embed_builders.dart';
+import '../utils/markup/dialogue_markup_renderer.dart';
 import '../widgets/dialogue_page.dart';
 
 class Initial extends StatelessWidget {

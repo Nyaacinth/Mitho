@@ -261,7 +261,9 @@ class _DialogueChatViewState extends State<DialogueChatView> {
               ),
               if (_messages.isEmpty && _removingMessageCount == 0)
                 const IgnorePointer(
-                  child: Center(child: Text('(The dialogue is starting...)')),
+                  child: Center(
+                    child: Text('(The dialogue is starting...)'),
+                  ),
                 ),
             ],
           ),

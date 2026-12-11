@@ -7,14 +7,12 @@ import 'package:jenny/jenny.dart';
 /// snapshot here keeps a chat message stable even if the same line is later
 /// evaluated again in another dialogue run.
 @immutable
-class DialogueMarkupSpan {
-  const new({
-    required this.name,
-    required this.start,
-    required this.end,
-    this.parameters = const {},
-  });
-
+class const DialogueMarkupSpan({
+  required final String name,
+  required final int start,
+  required final int end,
+  final Map<String, Object?> parameters = const {},
+}) {
   factory fromAttribute(MarkupAttribute attribute) {
     return .new(
       name: attribute.name,
@@ -23,52 +21,31 @@ class DialogueMarkupSpan {
       parameters: Map<String, Object?>.unmodifiable(attribute.parameters),
     );
   }
-
-  final String name;
-  final int start;
-  final int end;
-  final Map<String, Object?> parameters;
 }
 
 /// A piece of dialogue content after markup has been parsed.
-sealed class DialogueContentNode {
-  const new();
-}
+sealed class const DialogueContentNode();
 
 /// Text with the markup spans that are active over this run of characters.
-final class DialogueTextNode extends DialogueContentNode {
-  const new({
-    required this.text,
-    this.markup = const [],
-  });
-
-  final String text;
-
-  /// Active markup for this text, ordered from outermost to innermost.
-  final List<DialogueMarkupSpan> markup;
-}
+final class const DialogueTextNode({
+  required final String text,
+  final List<DialogueMarkupSpan> markup = const [],
+}) extends DialogueContentNode;
 
 /// A zero-width markup tag.
 ///
 /// Also used for extension points such as inline images. The default
 /// renderer ignores zero-width/embeds it has no builder for.
-final class DialogueZeroWidthNode extends DialogueContentNode {
-  const new({
-    required this.name,
-    this.parameters = const {},
-  });
-
-  final String name;
-  final Map<String, Object?> parameters;
-}
+final class const DialogueZeroWidthNode({
+  required final String name,
+  final Map<String, Object?> parameters = const {},
+}) extends DialogueContentNode;
 
 /// Parsed, renderable dialogue content.
 @immutable
-class DialogueContent {
-  const new(this.nodes);
-
-  final List<DialogueContentNode> nodes;
-
+class const DialogueContent(
+  final List<DialogueContentNode> nodes,
+) {
   bool get isEmpty => nodes.isEmpty;
 }
 
@@ -77,9 +54,7 @@ class DialogueContent {
 ///
 /// The parser does not know how tags are rendered. Thus keeps the door open
 /// for other renderers, block-level content, or non-Flutter output later.
-class DialogueMarkupParser {
-  const new();
-
+class const DialogueMarkupParser() {
   DialogueContent parseLine(DialogueLine line) {
     return parse(
       line.text,
@@ -154,12 +129,7 @@ class DialogueMarkupParser {
   }
 }
 
-class _MarkupEntry {
-  const new(this.span, this.index);
-
-  final DialogueMarkupSpan span;
-  final int index;
-}
+class const _MarkupEntry(final DialogueMarkupSpan span, final int index);
 
 int _compareEntries(_MarkupEntry a, _MarkupEntry b) {
   final byStart = a.span.start.compareTo(b.span.start);

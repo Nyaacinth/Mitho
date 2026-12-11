@@ -110,7 +110,7 @@ class _DialoguePageState extends State<DialoguePage> {
                 listenable: controller,
                 builder: (context, _) {
                   final nodeTitle = controller.currentNodeTitle;
-                  final nodeDisplayName = controller.currentNodeDisplayName;
+                  final nodeDisplayName = controller.currentNodeTags?['displayName'];
                   return Text(
                     nodeDisplayName ?? nodeTitle ?? '<No Title>',
                     textScaler: .linear(0.8),
