@@ -504,7 +504,7 @@ class _InteractionPanel extends StatelessWidget {
           const SizedBox(
             width: 16,
             height: 16,
-            child: CircularProgressIndicator(strokeWidth: 2),
+            child: CircularProgressIndicator(strokeWidth: 1),
           ),
           const SizedBox(width: 12),
           Text('...', style: theme.textTheme.bodyMedium),
