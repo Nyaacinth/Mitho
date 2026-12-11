@@ -100,8 +100,9 @@ class _DialoguePageState extends State<DialoguePage> {
 
     return Scaffold(
       appBar: AppBar(
+        toolbarHeight: kToolbarHeight * 0.8,
         title: controller == null
-            ? Text('<No Title>')
+            ? Text('<No Title>', textScaler: .linear(0.8))
             : ListenableBuilder(
                 listenable: controller,
                 builder: (context, _) {
@@ -109,6 +110,7 @@ class _DialoguePageState extends State<DialoguePage> {
                   final nodeDisplayName = controller.currentNodeDisplayName;
                   return Text(
                     nodeDisplayName ?? nodeTitle ?? '<No Title>',
+                    textScaler: .linear(0.8),
                   );
                 },
               ),

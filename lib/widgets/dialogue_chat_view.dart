@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../controllers/dialogue_controller.dart';
 import '../utils/markup/dialogue_markup.dart';
 import '../utils/markup/dialogue_markup_renderer.dart';
+import '../utils/name_colors.dart';
 
 const _markupParser = DialogueMarkupParser();
 
@@ -35,6 +36,7 @@ class DialogueChatView extends StatefulWidget {
 class _DialogueChatViewState extends State<DialogueChatView> {
   final ScrollController _scrollController = ScrollController();
   int _lastMessageCount = 0;
+  final nameColorsUtility = NameColors();
 
   @override
   void initState() {
@@ -105,6 +107,7 @@ class _DialogueChatViewState extends State<DialogueChatView> {
                     return _DialogueBubble(
                       message: controller.messages[index],
                       markupRenderer: widget.markupRenderer,
+                      nameColorsUtility: nameColorsUtility,
                     );
                   },
                 ),
@@ -123,10 +126,12 @@ class _DialogueBubble extends StatelessWidget {
   const new({
     required this.message,
     required this.markupRenderer,
+    this.nameColorsUtility,
   });
 
   final DialogueMessage message;
   final DialogueMarkupRenderer markupRenderer;
+  final NameColors? nameColorsUtility;
 
   @override
   Widget build(BuildContext context) {
@@ -141,8 +146,8 @@ class _DialogueBubble extends StatelessWidget {
       background = theme.colorScheme.primaryContainer;
       foreground = theme.colorScheme.onPrimaryContainer;
     } else if (isNarration) {
-      background = theme.colorScheme.surfaceContainerHighest;
-      foreground = theme.colorScheme.onSurfaceVariant;
+      background = Colors.transparent;
+      foreground = theme.colorScheme.onSurface;
     } else {
       background = theme.colorScheme.surfaceContainerLow;
       foreground = theme.colorScheme.onSurface;
@@ -155,7 +160,7 @@ class _DialogueBubble extends StatelessWidget {
     final content = _markupParser.parse(message.text, message.markup);
 
     return Align(
-      alignment: isPlayer ? Alignment.centerRight : Alignment.centerLeft,
+      alignment: isPlayer ? .centerRight : .centerLeft,
       child: Container(
         constraints: BoxConstraints(maxWidth: maxWidth),
         margin: const .only(bottom: 12),
@@ -177,7 +182,9 @@ class _DialogueBubble extends StatelessWidget {
               Text(
                 message.speaker!,
                 style: theme.textTheme.labelMedium?.copyWith(
-                  color: theme.colorScheme.primary,
+                  color: nameColorsUtility == null
+                      ? theme.colorScheme.primary
+                      : Color(nameColorsUtility!.of(message.speaker!)),
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -211,8 +218,8 @@ class _InteractionPanel extends StatelessWidget {
       content = _ErrorPanel(error: controller.error!);
     } else if (controller.isAwaitingChoice) {
       content = Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: .min,
+        crossAxisAlignment: .stretch,
         children: [
           Text('Choose a response', style: theme.textTheme.labelLarge),
           const SizedBox(height: 8),
@@ -222,7 +229,7 @@ class _InteractionPanel extends StatelessWidget {
               child: OutlinedButton(
                 onPressed: option.isAvailable ? () => controller.choose(option.index) : null,
                 child: Align(
-                  alignment: Alignment.centerLeft,
+                  alignment: .centerLeft,
                   child: markupRenderer.build(
                     context,
                     _markupParser.parse(option.text, option.markup),
@@ -308,8 +315,8 @@ class _ErrorPanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: .min,
+      crossAxisAlignment: .stretch,
       children: [
         Text(
           'Dialogue error',
