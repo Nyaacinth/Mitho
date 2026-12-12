@@ -17,7 +17,7 @@ typedef DialogueEmbedWidgetBuilder = Widget Function(
 /// - `[b]...[/b]`, `[i]...[/i]`, `[u]...[/u]`, `[s]...[/s]`, `[r]...[/r]`
 /// - `[color value="0xFFFF0000"]...[/color]`
 /// - `[size value="large"]...[/size]` (supported values: `xsmall`/`xs`,
-///   `small`/`s`, `normal`/`medium`/`m`, `large`/`l`, `xbig`/`xl`)
+///   `small`/`s`, `normal`/`medium`/`m`, `large`/`l`, `xlarge`/`xl`)
 /// - `[br/]`
 class DialogueMarkupRenderer {
   const new({
@@ -217,7 +217,7 @@ class DialogueMarkupRenderer {
       'small' || 's' => 0.85,
       'normal' || 'medium' || 'm' => 1.0,
       'large' || 'l' => 1.25,
-      'xbig' || 'xl' => 1.5,
+      'xlarge' || 'xl' => 1.5,
       _ => null,
     };
   }
