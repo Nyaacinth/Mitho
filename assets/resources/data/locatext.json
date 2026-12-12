@@ -1,0 +1,19 @@
+{
+    "widgetContinueCouldNotLoadSavedDialogue": "Could not load saved dialogue",
+    "widgetContinueRetryLoading": "Retry Loading",
+    "widgetContinueStartOver": "Start Over",
+    "widgetContinueContinueFromWhereYouLeft": "Continue from where you left?",
+    "widgetContinueContinue": "Continue",
+    "widgetDialogueCouldNotOpenSaveStorage": "Could not open save storage.",
+    "widgetDialogueRetry": "widgetDialogueRetry",
+    "widgetDialogueChatViewTheDialogueIsStarting": "(The dialogue is starting...)",
+    "widgetDialogueChatViewChoose": "Choose...",
+    "widgetDialogueChatViewContinue": "Continue",
+    "widgetDialogueChatViewTheEnd": "The end.",
+    "widgetDialogueChatViewReplay": "Replay",
+    "widgetDialogueChatViewDialogueError": "Dialogue error",
+    "widgetDialoguePageNoTitle": "<No Title>",
+    "widgetDialoguePageRestartDialogue": "Restart Dialogue",
+    "widgetDialoguePageCouldNotLoadTheYarnScript": "Could not load the yarn script.",
+    "widgetDialoguePageRetry": "Retry"
+}

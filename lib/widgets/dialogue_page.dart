@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mitho/models/localization_texts_provider.dart';
 
 import '../controllers/dialogue_controller.dart';
 import '../models/dialogue_save_data/dialogue_save_data.dart';
@@ -110,23 +112,44 @@ class _DialoguePageState extends State<DialoguePage> {
       appBar: AppBar(
         toolbarHeight: kToolbarHeight * 0.8,
         title: controller == null
-            ? Text('<No Title>', textScaler: .linear(0.8))
+            ? Consumer(
+                builder: (context, ref, child) {
+                  final t = ref.watch(localizationTextsProvider);
+                  return Text(
+                    t.value?.widgetDialoguePageNoTitle ?? '<No Title>',
+                    textScaler: .linear(0.8),
+                  );
+                },
+              )
             : ListenableBuilder(
                 listenable: controller,
                 builder: (context, _) {
                   final nodeTitle = controller.currentNodeTitle;
                   final nodeDisplayName = controller.currentNodeTags?['displayName'];
-                  return Text(
-                    nodeDisplayName ?? nodeTitle ?? '<No Title>',
-                    textScaler: .linear(0.8),
+                  return Consumer(
+                    builder: (context, ref, child) {
+                      final t = ref.watch(localizationTextsProvider);
+                      return Text(
+                        nodeDisplayName ??
+                            nodeTitle ??
+                            t.value?.widgetDialoguePageNoTitle ??
+                            '<No Title>',
+                        textScaler: .linear(0.8),
+                      );
+                    },
                   );
                 },
               ),
         actions: [
-          IconButton(
-            onPressed: _isLoading ? null : _load,
-            tooltip: 'Restart Dialogue',
-            icon: const Icon(Icons.refresh),
+          Consumer(
+            builder: (context, ref, child) {
+              final t = ref.watch(localizationTextsProvider);
+              return IconButton(
+                onPressed: _isLoading ? null : _load,
+                tooltip: t.value?.widgetDialoguePageRestartDialogue ?? 'Restart Dialogue',
+                icon: const Icon(Icons.refresh),
+              );
+            },
           ),
         ],
       ),
@@ -145,10 +168,16 @@ class _DialoguePageState extends State<DialoguePage> {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                'Could not load the yarn script.',
-                style: TextTheme.of(context).titleMedium,
-                textAlign: TextAlign.center,
+              Consumer(
+                builder: (context, ref, child) {
+                  final t = ref.watch(localizationTextsProvider);
+                  return Text(
+                    t.value?.widgetDialoguePageCouldNotLoadTheYarnScript ??
+                        'Could not load the yarn script.',
+                    style: TextTheme.of(context).titleMedium,
+                    textAlign: TextAlign.center,
+                  );
+                },
               ),
               const SizedBox(height: 8),
               SelectableText(
@@ -160,7 +189,12 @@ class _DialoguePageState extends State<DialoguePage> {
               FilledButton.icon(
                 onPressed: _load,
                 icon: const Icon(Icons.refresh),
-                label: const Text('Retry'),
+                label: Consumer(
+                  builder: (context, ref, child) {
+                    final t = ref.watch(localizationTextsProvider);
+                    return Text(t.value?.widgetDialoguePageRetry ?? 'Retry');
+                  },
+                ),
               ),
             ],
           ),

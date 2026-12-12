@@ -1,4 +1,6 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mitho/models/localization_texts_provider.dart';
 
 import '../controllers/dialogue_controller.dart';
 import '../utils/markup/dialogue_markup.dart';
@@ -260,9 +262,17 @@ class _DialogueChatViewState extends State<DialogueChatView> {
                 },
               ),
               if (_messages.isEmpty && _removingMessageCount == 0)
-                const IgnorePointer(
+                IgnorePointer(
                   child: Center(
-                    child: Text('(The dialogue is starting...)'),
+                    child: Consumer(
+                      builder: (context, ref, child) {
+                        final t = ref.watch(localizationTextsProvider);
+                        return Text(
+                          t.value?.widgetDialogueChatViewTheDialogueIsStarting ??
+                              '(The dialogue is starting...)',
+                        );
+                      },
+                    ),
                   ),
                 ),
             ],
@@ -455,7 +465,15 @@ class _InteractionPanel extends StatelessWidget {
         mainAxisSize: .min,
         crossAxisAlignment: .stretch,
         children: [
-          Text('Choose...', style: theme.textTheme.labelLarge),
+          Consumer(
+            builder: (context, ref, child) {
+              final t = ref.watch(localizationTextsProvider);
+              return Text(
+                t.value?.widgetDialogueChatViewChoose ?? 'Choose...',
+                style: theme.textTheme.labelLarge,
+              );
+            },
+          ),
           const SizedBox(height: 8),
           for (final option in controller.choiceOptions)
             Padding(
@@ -481,7 +499,12 @@ class _InteractionPanel extends StatelessWidget {
           autofocus: true,
           onPressed: controller.advance,
           icon: const Icon(Icons.arrow_forward),
-          label: const Text('Continue'),
+          label: Consumer(
+            builder: (context, ref, child) {
+              final t = ref.watch(localizationTextsProvider);
+              return Text(t.value?.widgetDialogueChatViewContinue ?? 'Continue');
+            },
+          ),
         ),
       );
     } else if (controller.isFinished) {
@@ -489,14 +512,27 @@ class _InteractionPanel extends StatelessWidget {
         children: [
           Padding(
             padding: const .fromLTRB(10, 0, 10, 0),
-            child: Text('The end.', style: theme.textTheme.bodyMedium),
+            child: Consumer(
+              builder: (context, ref, child) {
+                final t = ref.watch(localizationTextsProvider);
+                return Text(
+                  t.value?.widgetDialogueChatViewTheEnd ?? 'The end.',
+                  style: theme.textTheme.bodyMedium,
+                );
+              },
+            ),
           ),
           if (onRestart != null)
             OutlinedButton.icon(
               autofocus: true,
               onPressed: onRestart,
               icon: const Icon(Icons.replay),
-              label: const Text('Replay'),
+              label: Consumer(
+                builder: (context, ref, child) {
+                  final t = ref.watch(localizationTextsProvider);
+                  return Text(t.value?.widgetDialogueChatViewReplay ?? 'Replay');
+                },
+              ),
             ),
         ],
       );
@@ -556,11 +592,16 @@ class _ErrorPanel extends StatelessWidget {
       mainAxisSize: .min,
       crossAxisAlignment: .stretch,
       children: [
-        Text(
-          'Dialogue error',
-          style: theme.textTheme.titleSmall?.copyWith(
-            color: theme.colorScheme.error,
-          ),
+        Consumer(
+          builder: (context, ref, child) {
+            final t = ref.watch(localizationTextsProvider);
+            return Text(
+              t.value?.widgetDialogueChatViewDialogueError ?? 'Dialogue error',
+              style: theme.textTheme.titleSmall?.copyWith(
+                color: theme.colorScheme.error,
+              ),
+            );
+          },
         ),
         const SizedBox(height: 8),
         SelectableText(

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mitho/models/localization_texts_provider.dart';
 
 import '../models/dialogue_save_data/dialogue_save_data.dart';
 import '../models/dialogue_save_data/dialogue_save_exception.dart';
@@ -56,20 +57,27 @@ class _ContinuePageState extends ConsumerState<ContinuePage> {
 
           if (snapshot.hasError) {
             final error = snapshot.error!;
-            return _MessagePage(
-              title: 'Could not load saved dialogue',
-              message: error is DialogueSaveException ? error.message : '$error',
-              actions: [
-                OutlinedButton(
-                  autofocus: true,
-                  onPressed: _retry,
-                  child: const Text('Retry Loading'),
-                ),
-                OutlinedButton(
-                  onPressed: _startFromBeginning,
-                  child: const Text('Start Over'),
-                ),
-              ],
+            return Consumer(
+              builder: (context, ref, child) {
+                final t = ref.watch(localizationTextsProvider);
+                return _MessagePage(
+                  title:
+                      t.value?.widgetContinueCouldNotLoadSavedDialogue ??
+                      'Could not load saved dialogue',
+                  message: error is DialogueSaveException ? error.message : '$error',
+                  actions: [
+                    OutlinedButton(
+                      autofocus: true,
+                      onPressed: _retry,
+                      child: Text(t.value?.widgetContinueRetryLoading ?? 'Retry Loading'),
+                    ),
+                    OutlinedButton(
+                      onPressed: _startFromBeginning,
+                      child: Text(t.value?.widgetContinueStartOver ?? 'Start Over'),
+                    ),
+                  ],
+                );
+              },
             );
           }
 
@@ -118,11 +126,17 @@ class _ContinuePrompt extends StatelessWidget {
             mainAxisSize: .min,
             crossAxisAlignment: .center,
             children: [
-              Text(
-                'Continue from where you left?',
-                style: textTheme.headlineSmall,
-                textScaler: .linear(0.85),
-                textAlign: .center,
+              Consumer(
+                builder: (context, ref, child) {
+                  final t = ref.watch(localizationTextsProvider);
+                  return Text(
+                    t.value?.widgetContinueContinueFromWhereYouLeft ??
+                        'Continue from where you left?',
+                    style: textTheme.headlineSmall,
+                    textScaler: .linear(0.85),
+                    textAlign: .center,
+                  );
+                },
               ),
               const SizedBox(height: 16),
               Text(
@@ -135,12 +149,22 @@ class _ContinuePrompt extends StatelessWidget {
                 autofocus: true,
                 onPressed: onContinue,
                 icon: const Icon(Icons.play_arrow),
-                label: const Text('Continue'),
+                label: Consumer(
+                  builder: (context, ref, child) {
+                    final t = ref.watch(localizationTextsProvider);
+                    return Text(t.value?.widgetContinueContinue ?? 'Continue');
+                  },
+                ),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 onPressed: onStartFromBeginning,
-                label: const Text('Start Over'),
+                label: Consumer(
+                  builder: (context, ref, child) {
+                    final t = ref.watch(localizationTextsProvider);
+                    return Text(t.value?.widgetContinueStartOver ?? 'Start Over');
+                  },
+                ),
                 icon: const Icon(Icons.restart_alt),
               ),
             ],

@@ -25,4 +25,5 @@ flutter:
 
   assets:
     - assets/dialogue/
-    - assets/resources/
+    - assets/resources/data/
+    - assets/resources/images/

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mitho/models/localization_texts_provider.dart';
 
 import '../models/dialogue_save_data/dialogue_save_data.dart';
 import '../models/dialogue_save_data/dialogue_save_store.dart';
@@ -47,7 +48,7 @@ class Dialogue extends ConsumerWidget {
               });
 
               // Clears existing save data
-              project.commands.addCommand0("clearsave", () {
+              project.commands.addCommand0('clearsave', () {
                 return store.clear();
               });
             },
@@ -88,10 +89,16 @@ class _SaveStoreErrorPage extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(
-                'Could not open save storage.',
-                style: theme.textTheme.titleMedium,
-                textAlign: TextAlign.center,
+              Consumer(
+                builder: (context, ref, child) {
+                  final t = ref.watch(localizationTextsProvider);
+                  return Text(
+                    t.value?.widgetDialogueCouldNotOpenSaveStorage ??
+                        'Could not open save storage.',
+                    style: theme.textTheme.titleMedium,
+                    textAlign: TextAlign.center,
+                  );
+                },
               ),
               const SizedBox(height: 8),
               SelectableText(
@@ -103,7 +110,12 @@ class _SaveStoreErrorPage extends StatelessWidget {
               FilledButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh),
-                label: const Text('Retry'),
+                label: Consumer(
+                  builder: (context, ref, child) {
+                    final t = ref.watch(localizationTextsProvider);
+                    return Text(t.value?.widgetDialogueRetry ?? 'Retry');
+                  },
+                ),
               ),
             ],
           ),
