@@ -156,10 +156,28 @@ class _DialoguePageState extends State<DialoguePage> {
           Consumer(
             builder: (context, ref, child) {
               final t = ref.watch(localizationTextsProvider);
-              return IconButton(
-                onPressed: _isLoading ? null : _load,
-                tooltip: t.value?.widgetDialoguePageRestartDialogue ?? 'Restart Dialogue',
-                icon: const Icon(Icons.refresh),
+              return MenuAnchor(
+                builder: (context, controller, child) {
+                  return IconButton(
+                    onPressed: () {
+                      if (controller.isOpen) {
+                        controller.close();
+                      } else {
+                        controller.open();
+                      }
+                    },
+                    tooltip: t.value?.widgetDialoguePageRestartDialogue ?? 'Restart Dialogue',
+                    icon: const Icon(Icons.refresh),
+                  );
+                },
+                menuChildren: [
+                  MenuItemButton(
+                    onPressed: _isLoading ? null : _load,
+                    child: Text(
+                      t.value?.widgetDialoguePageRestartDialogue ?? 'Restart Dialogue',
+                    ),
+                  ),
+                ],
               );
             },
           ),
