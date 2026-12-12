@@ -14,7 +14,7 @@ typedef DialogueEmbedWidgetBuilder = Widget Function(
 /// [embedBuilders] for message extension points (e.g. `[image key="..." /]`)
 ///
 /// Supported tags:
-/// - `[b]...[/b]`, `[i]...[/i]`, `[u]...[/u]`, `[s]...[/s]`
+/// - `[b]...[/b]`, `[i]...[/i]`, `[u]...[/u]`, `[s]...[/s]`, `[r]...[/r]`
 /// - `[color value="0xFFFF0000"]...[/color]`
 /// - `[size value="large"]...[/size]` (supported values: `xsmall`/`xs`,
 ///   `small`/`s`, `normal`/`medium`/`m`, `large`/`l`, `xbig`/`xl`)
@@ -89,7 +89,7 @@ class DialogueMarkupRenderer {
 
   /// Applies the supported tags from outer to inner.
   ///
-  /// Supported tags are `b`, `i`, `u`, `s`, `color`, and `size`
+  /// Supported tags are `b`, `i`, `u`, `s`, `r`, `color`, and `size`
   TextStyle resolveStyle(
     List<DialogueMarkupSpan> markup,
     TextStyle baseStyle,
@@ -122,6 +122,8 @@ class DialogueMarkupRenderer {
             TextDecoration.lineThrough,
           ),
         );
+      case 'r':
+        return style.copyWith(fontStyle: FontStyle.normal);
       case 'color':
         final color = _parseColor(_parameterValue(span.parameters));
         return color == null ? style : style.copyWith(color: color);
