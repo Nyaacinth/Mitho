@@ -1,4 +1,3 @@
-import 'package:flutter/widget_previews.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -96,19 +95,6 @@ class _ContinuePageState extends ConsumerState<ContinuePage> {
   }
 }
 
-@Preview(name: 'Continue Prompt')
-Widget previewContinuePrompt() {
-  return _ContinuePrompt(
-    save: DialogueSaveData(
-      nodeTitle: 'Start',
-      variables: {},
-      welcomeBackMessage: 'Placeholder Welcome Back',
-    ),
-    onContinue: () {},
-    onStartFromBeginning: () {},
-  );
-}
-
 class _ContinuePrompt extends StatelessWidget {
   const new({
     required this.save,
@@ -122,27 +108,27 @@ class _ContinuePrompt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final textTheme = TextTheme.of(context);
     return Center(
       child: SingleChildScrollView(
         padding: const .all(24),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisSize: .min,
+            crossAxisAlignment: .center,
             children: [
               Text(
                 'Continue from where you left?',
-                style: theme.textTheme.headlineSmall,
+                style: textTheme.headlineSmall,
                 textScaler: .linear(0.85),
-                textAlign: TextAlign.center,
+                textAlign: .center,
               ),
               const SizedBox(height: 16),
               Text(
                 save.welcomeBackMessage,
-                style: theme.textTheme.bodyLarge,
-                textAlign: TextAlign.center,
+                style: textTheme.bodyLarge,
+                textAlign: .center,
               ),
               const SizedBox(height: 24),
               FilledButton.icon(
@@ -178,25 +164,25 @@ class _MessagePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final textTheme = TextTheme.of(context);
     return Center(
       child: SingleChildScrollView(
         padding: const .all(24),
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            mainAxisSize: .min,
+            crossAxisAlignment: .stretch,
             children: [
               Text(
                 title,
-                style: theme.textTheme.headlineSmall,
+                style: textTheme.headlineSmall,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 12),
               Text(
                 message,
-                style: theme.textTheme.bodyMedium,
+                style: textTheme.bodyMedium,
                 textAlign: TextAlign.center,
               ),
               const SizedBox(height: 24),
