@@ -36,7 +36,7 @@
     },
     {
       "yarnName": "save",
-      "documentation": "(Mitho App Specific) Save the current dialogue. Pass a quoted continue message, e.g. <<save \"Welcome back\">>; interpolate variables with <<save \"Hello {$name}\">>.",
+      "documentation": "(Mitho App Specific) Save the current dialogue. Pass a quoted continue message, e.g. <<save \"Welcome back\">>; interpolate variables with <<save \"Hello {$name}\">>. Be aware that it can only be called on the first line of a node. Calling it in other places will result in undefined behaviour",
       "parameters": [
         {
           "name": "message",
