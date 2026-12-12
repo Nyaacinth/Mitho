@@ -4,6 +4,7 @@ import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart';
 
 import '../controllers/dialogue_controller.dart';
+import '../models/dialogue_save_data/dialogue_save_data.dart';
 import '../utils/markup/dialogue_markup_renderer.dart';
 import 'dialogue_chat_view.dart';
 
@@ -14,6 +15,7 @@ class DialoguePage extends StatefulWidget {
     required this.yarnHeaderPath,
     required this.yarnSourcePaths,
     required this.entryNode,
+    this.resumeFrom,
     this.bubbleAnimationDuration = const Duration(milliseconds: 300),
     this.configureProject,
     this.markupRenderer = const DialogueMarkupRenderer(),
@@ -22,6 +24,9 @@ class DialoguePage extends StatefulWidget {
   final String yarnHeaderPath;
   final List<String> yarnSourcePaths;
   final String entryNode;
+
+  /// Saved dialogue to resume instead of starting from [entryNode].
+  final DialogueSaveData? resumeFrom;
 
   final Duration bubbleAnimationDuration;
 
@@ -78,6 +83,7 @@ class _DialoguePageState extends State<DialoguePage> {
       final controller = DialogueController(
         yarnSources: sources,
         entryNode: widget.entryNode,
+        resumeFrom: widget.resumeFrom,
         configureProject: widget.configureProject,
       );
       setState(() {

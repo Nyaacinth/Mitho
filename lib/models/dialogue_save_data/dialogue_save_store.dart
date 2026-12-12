@@ -16,6 +16,12 @@ abstract interface class DialogueSaveStore {
 
   /// Throws [DialogueSaveException] when the save cannot be encoded or written.
   Future<void> save(DialogueSaveData data);
+
+  /// Deletes any saved dialogue.
+  ///
+  /// This is a no-op when no save exists, and throws [DialogueSaveException]
+  /// when the save cannot be removed.
+  Future<void> clear();
 }
 
 final saveStoreWithPrefsProvider = FutureProvider<DialogueSaveStore>(
@@ -99,6 +105,26 @@ final class DialogueSaveStoreWithSharedPrefs implements DialogueSaveStore {
     if (!written) {
       throw const DialogueSaveStorageException(
         'The save data was not persisted.',
+      );
+    }
+  }
+
+  @override
+  Future<void> clear() async {
+    final bool removed;
+    try {
+      removed = await prefs.remove(key);
+    } on Exception catch (error, stackTrace) {
+      throw DialogueSaveStorageException(
+        'Could not clear save data from preferences.',
+        error,
+        stackTrace,
+      );
+    }
+
+    if (!removed) {
+      throw const DialogueSaveStorageException(
+        'The save data was not cleared.',
       );
     }
   }

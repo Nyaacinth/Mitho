@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:jenny/jenny.dart';
 
+import '../models/dialogue_save_data/dialogue_save_data.dart';
 import '../utils/markup/dialogue_markup.dart';
 
 /// Who is responsible for a message shown in a dialogue log.
@@ -57,12 +58,18 @@ class DialogueController extends ChangeNotifier with DialogueView {
   new({
     required List<String> yarnSources,
     required this.entryNode,
+    this.resumeFrom,
     this.configureProject,
     this.strictCharacterNames = true,
   }) : _yarnSources = List.unmodifiable(yarnSources);
 
   final List<String> _yarnSources;
+
+  /// The node used when no saved dialogue is being continued.
   final String entryNode;
+
+  /// Saved dialogue to resume instead of starting from [entryNode].
+  final DialogueSaveData? resumeFrom;
 
   /// Optional hook for declaring characters, commands, and functions before
   /// the scripts are parsed.
@@ -140,6 +147,13 @@ class DialogueController extends ChangeNotifier with DialogueView {
       }
       _project = project;
 
+      final resume = resumeFrom;
+      if (resume != null) {
+        for (final entry in resume.variables.entries) {
+          project.variables.setVariable(entry.key, entry.value);
+        }
+      }
+
       final runner = DialogueRunner(
         yarnProject: project,
         dialogueViews: <DialogueView>[this],
@@ -148,7 +162,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
 
       _isRunning = true;
       _notify();
-      await runner.startDialogue(entryNode);
+      await runner.startDialogue(resume?.nodeTitle ?? entryNode);
     } catch (error) {
       _error = error;
     } finally {
