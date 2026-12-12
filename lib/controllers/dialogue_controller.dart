@@ -383,6 +383,13 @@ class DialogueController extends ChangeNotifier with DialogueView {
       // Impure functions cannot be handled, because it's captured while project
       // setup, we can only inform users to not write impure functions,
       // especially those writing to external.
+
+      // Also: slow commands on the fly (awaiting something) could still run
+      // its remaining parts, we have no way to deal with that. Bad luck if you
+      // encountered this and has came here for solutions. Maybe adjust the
+      // scripts timing or re-implement the slow function, like separating
+      // dialogue and external side-effects parts and make side-effects run as
+      // fast as possible.
     }
     if (!_disposalSignal.isCompleted) {
       _disposalSignal.complete();
