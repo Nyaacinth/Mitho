@@ -27,11 +27,11 @@ abstract interface class DialogueSaveStore {
 final saveStoreWithPrefsProvider = FutureProvider<DialogueSaveStore>(
   isAutoDispose: false,
   (ref) async {
-    return DialogueSaveStoreWithSharedPrefs.createInstance();
+    return DialogueSaveStoreWithSharedPrefs();
   },
 );
 
-/// A [DialogueSaveStore] backed by [SharedPreferences].
+/// A [DialogueSaveStore] backed by [SharedPreferencesAsync].
 final class DialogueSaveStoreWithSharedPrefs implements DialogueSaveStore {
   new _(
     this.prefs, {
@@ -41,11 +41,11 @@ final class DialogueSaveStoreWithSharedPrefs implements DialogueSaveStore {
   /// Default preference key for the single autosave slot.
   static const defaultKey = 'mitho.dialogue.save.v1';
 
-  final SharedPreferences prefs;
+  final SharedPreferencesAsync prefs;
   final String key;
 
-  static Future<DialogueSaveStoreWithSharedPrefs> createInstance({String? key}) async {
-    final prefs = await SharedPreferences.getInstance();
+  factory({String? key}) {
+    final prefs = SharedPreferencesAsync();
     if (key != null) {
       return ._(prefs, key: key);
     } else {
@@ -57,7 +57,7 @@ final class DialogueSaveStoreWithSharedPrefs implements DialogueSaveStore {
   Future<DialogueSaveData?> load() async {
     final Object? raw;
     try {
-      raw = prefs.get(key);
+      raw = await prefs.getString(key);
     } on Exception catch (error, stackTrace) {
       throw DialogueSaveStorageException(
         'Could not read save data from preferences.',
@@ -91,9 +91,8 @@ final class DialogueSaveStoreWithSharedPrefs implements DialogueSaveStore {
       );
     }
 
-    final bool written;
     try {
-      written = await prefs.setString(key, encoded);
+      await prefs.setString(key, encoded);
     } on Exception catch (error, stackTrace) {
       throw DialogueSaveStorageException(
         'Could not write save data to preferences.',
@@ -101,30 +100,17 @@ final class DialogueSaveStoreWithSharedPrefs implements DialogueSaveStore {
         stackTrace,
       );
     }
-
-    if (!written) {
-      throw const DialogueSaveStorageException(
-        'The save data was not persisted.',
-      );
-    }
   }
 
   @override
   Future<void> clear() async {
-    final bool removed;
     try {
-      removed = await prefs.remove(key);
+      await prefs.remove(key);
     } on Exception catch (error, stackTrace) {
       throw DialogueSaveStorageException(
         'Could not clear save data from preferences.',
         error,
         stackTrace,
-      );
-    }
-
-    if (!removed) {
-      throw const DialogueSaveStorageException(
-        'The save data was not cleared.',
       );
     }
   }
