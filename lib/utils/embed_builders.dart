@@ -17,7 +17,7 @@ final Map<String, DialogueEmbedWidgetBuilder> embedBuilders = {
         alignment: .center,
         color: Colors.red,
         child: const Text(
-          '?Key?',
+          'ERR_KEY',
           style: TextStyle(
             color: Colors.white,
             fontWeight: .w600,
@@ -34,8 +34,12 @@ final Map<String, DialogueEmbedWidgetBuilder> embedBuilders = {
         final t = ref.watch(localizationTextsProvider);
         return Image.asset(
           assetKey,
-          width: width is num ? width.toDouble() : null,
-          height: height is num ? height.toDouble() : null,
+          width: (width is num && width.isFinite && !width.isNaN && width >= 0)
+              ? width.toDouble()
+              : null,
+          height: (height is num && height.isFinite && !height.isNaN && height >= 0)
+              ? height.toDouble()
+              : null,
           fit: .contain,
           semanticLabel: alt is String
               ? alt

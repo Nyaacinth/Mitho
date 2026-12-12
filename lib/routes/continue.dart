@@ -18,6 +18,9 @@ class ContinuePage extends ConsumerStatefulWidget {
 class _ContinuePageState extends ConsumerState<ContinuePage> {
   late Future<DialogueSaveData?> _saveFuture;
   DialogueSaveStore? _store;
+  int _loadGeneration = 0;
+  bool _autoStartScheduled = false;
+  bool _isNavigating = false;
 
   @override
   void initState() {
@@ -26,19 +29,28 @@ class _ContinuePageState extends ConsumerState<ContinuePage> {
   }
 
   Future<DialogueSaveData?> _loadSave() async {
+    final generation = ++_loadGeneration;
     final store = await ref.read(saveStoreWithPrefsProvider.future);
-    _store = store;
+    // A slow load must not overwrite the store captured by a newer retry.
+    if (generation == _loadGeneration) {
+      _store = store;
+    }
     return store.load();
   }
 
   void _retry() {
     ref.invalidate(saveStoreWithPrefsProvider);
     setState(() {
+      _autoStartScheduled = false;
       _saveFuture = _loadSave();
     });
   }
 
   Future<void> _startFromBeginning({bool discardSave = true}) async {
+    if (_isNavigating) {
+      return;
+    }
+    _isNavigating = true;
     final store = _store;
     if (discardSave && store != null) {
       try {
@@ -50,12 +62,17 @@ class _ContinuePageState extends ConsumerState<ContinuePage> {
     if (!mounted) {
       return;
     }
-    context.go('/dialogue');
+    context.replace('/dialogue');
   }
 
-  void _continue(DialogueSaveData save) {
-    // The dialogue route resumes from the save passed as `extra`.
-    context.go('/dialogue', extra: save);
+  void _continue() {
+    if (_isNavigating) {
+      return;
+    }
+    _isNavigating = true;
+    // The dialogue route reads the save from storage so that reloading the
+    // page (or opening a deep link) can still resume it.
+    context.go('/dialogue?resume=1');
   }
 
   @override
@@ -97,17 +114,20 @@ class _ContinuePageState extends ConsumerState<ContinuePage> {
           final save = snapshot.data;
           if (save == null) {
             // Nothing to continue: skip the prompt and start a new dialogue.
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) {
-                _startFromBeginning(discardSave: false);
-              }
-            });
+            if (!_autoStartScheduled) {
+              _autoStartScheduled = true;
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) {
+                  _startFromBeginning(discardSave: false);
+                }
+              });
+            }
             return const Center(child: CircularProgressIndicator());
           }
 
           return _ContinuePrompt(
             save: save,
-            onContinue: () => _continue(save),
+            onContinue: _continue,
             onStartFromBeginning: () => _startFromBeginning(),
           );
         },

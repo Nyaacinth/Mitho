@@ -107,7 +107,14 @@ class DialogueController extends ChangeNotifier with DialogueView {
   String? get currentNodeTitle => _currentNodeTitle;
 
   /// The display name of the current executing node.
-  Map<String, String>? get currentNodeTags => _currentNodeTags;
+  Map<String, String>? get currentNodeTags {
+    final current = _currentNodeTags;
+    if (current != null) {
+      return Map.unmodifiable(current);
+    } else {
+      return null;
+    }
+  }
 
   /// True while the dialogue runner is executing.
   bool get isRunning => _isRunning;
@@ -124,6 +131,12 @@ class DialogueController extends ChangeNotifier with DialogueView {
   /// The error that stopped the dialogue, if any.
   Object? get error => _error;
 
+  /// True once [dispose] has been called.
+  ///
+  /// Long-running command callbacks should check this before (and after
+  /// each `await`) performing side effects such as writing a save.
+  bool get isDisposed => _disposed;
+
   /// The parsed project, available after [start] has begun.
   ///
   /// This can be used to inspect variables once the dialogue has finished.
@@ -134,7 +147,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
   /// A controller can only be started once. Create a new controller to replay
   /// the dialogue with fresh variables.
   Future<void> start() async {
-    if (_hasStarted) {
+    if (_hasStarted || _disposed) {
       return;
     }
     _hasStarted = true;
@@ -164,8 +177,13 @@ class DialogueController extends ChangeNotifier with DialogueView {
       _isRunning = true;
       _notify();
       await runner.startDialogue(resume?.nodeTitle ?? entryNode);
+    } on _DialogueCancelled {
+      // Disposal unwinds the runner by throwing from a DialogueView callback.
+      // There is nothing to report on a controller nobody listens to anymore.
     } catch (error) {
-      _error = error;
+      if (!_disposed) {
+        _error = error;
+      }
     } finally {
       _isRunning = false;
       _isWaitingForAdvance = false;
@@ -174,7 +192,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
       _choiceCompleter = null;
       _choiceOptions = const [];
       _dialogueOptions = const [];
-      if (_error == null) {
+      if (_error == null && !_disposed) {
         _isFinished = true;
       }
       _notify();
@@ -217,11 +235,16 @@ class DialogueController extends ChangeNotifier with DialogueView {
   }
 
   @override
-  Future<bool> onLineStart(DialogueLine line) async {
+  Future<bool> onLineStart(DialogueLine line) {
+    // Jenny's line pipeline registers the returned future without an error
+    // handler, must throw synchronously.
     if (_disposed) {
-      return true;
+      throw const _DialogueCancelled();
     }
+    return _presentLine(line);
+  }
 
+  Future<bool> _presentLine(DialogueLine line) async {
     _messages.add(
       DialogueMessage(
         text: line.text,
@@ -253,12 +276,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
   @override
   Future<int?> onChoiceStart(DialogueChoice choice) {
     if (_disposed) {
-      for (var i = 0; i < choice.options.length; i++) {
-        if (choice.options[i].isAvailable) {
-          return Future<int?>.value(i);
-        }
-      }
-      return Future<int?>.value(null);
+      throw const _DialogueCancelled();
     }
 
     _dialogueOptions = List.unmodifiable(choice.options);
@@ -305,6 +323,9 @@ class DialogueController extends ChangeNotifier with DialogueView {
 
   @override
   void onNodeStart(Node node) {
+    if (_disposed) {
+      throw const _DialogueCancelled();
+    }
     _nodeStack.add(_NodeFrame(node.title, {...node.tags}));
     _updateCurrentNode();
     _notify();
@@ -312,9 +333,9 @@ class DialogueController extends ChangeNotifier with DialogueView {
 
   @override
   void onNodeFinish(Node node) {
-    // A `<<visit>>` runs a node without calling `onNodeStart` again when it
-    // returns to the caller. Keep a stack of nodes so the current node (and
-    // therefore the node saved by `<<save>>`) returns to the caller afterwards.
+    if (_disposed) {
+      throw const _DialogueCancelled();
+    }
     final finishedTags = {...node.tags};
     final index = _nodeStack.lastIndexWhere((frame) => frame.title == node.title);
     if (index >= 0) {
@@ -323,7 +344,6 @@ class DialogueController extends ChangeNotifier with DialogueView {
     if (_nodeStack.isNotEmpty) {
       _updateCurrentNode();
     } else {
-      // Keep the last node visible after the dialogue ends.
       _currentNodeTitle = node.title;
       _currentNodeTags = finishedTags;
     }
@@ -340,10 +360,8 @@ class DialogueController extends ChangeNotifier with DialogueView {
   void dispose() {
     _disposed = true;
 
-    // Jenny does not expose a public cancellation API. Clearing the current
-    // iterator makes the runner stop as soon as the pending presentation
-    // future completes, instead of executing the rest of the script after the
-    // widget has gone away.
+    // Jenny does not expose a public cancellation API. This makes the runner stop as soon as the
+    // pending presentation future completes
     // ignore: invalid_use_of_internal_member
     _runner?.jumpToNode(null);
 
@@ -386,6 +404,12 @@ class DialogueController extends ChangeNotifier with DialogueView {
       attributes.map(DialogueMarkupSpan.fromAttribute),
     );
   }
+}
+
+/// Internal signal used to unwind Jenny's runner after [DialogueController]
+/// has been disposed. It is swallowed by [DialogueController.start].
+final class _DialogueCancelled implements Exception {
+  const _DialogueCancelled();
 }
 
 class _NodeFrame {
