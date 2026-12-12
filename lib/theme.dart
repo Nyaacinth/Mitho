@@ -1,15 +1,5 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flex_color_scheme/flex_color_scheme.dart';
 
-final appThemeDataLight = ThemeData.from(
-  colorScheme: ColorScheme.fromSeed(
-    brightness: .light,
-    seedColor: Color(0xFFF2EAE3),
-  ),
-);
+final appThemeDataLight = FlexThemeData.light(scheme: FlexScheme.amber);
 
-final appThemeDataDark = ThemeData.from(
-  colorScheme: ColorScheme.fromSeed(
-    brightness: .dark,
-    seedColor: Color(0xFFF2EAE3),
-  ),
-);
+final appThemeDataDark = FlexThemeData.dark(scheme: FlexScheme.amber);
