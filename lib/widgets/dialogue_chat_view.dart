@@ -461,6 +461,13 @@ class _InteractionPanel extends StatelessWidget {
     if (controller.error != null) {
       content = _ErrorPanel(error: controller.error!);
     } else if (controller.isAwaitingChoice) {
+      int? firstAvailableIndex;
+      for (final option in controller.choiceOptions) {
+        if (option.isAvailable) {
+          firstAvailableIndex = option.index;
+          break;
+        }
+      }
       content = Column(
         mainAxisSize: .min,
         crossAxisAlignment: .stretch,
@@ -479,7 +486,7 @@ class _InteractionPanel extends StatelessWidget {
             Padding(
               padding: const .only(bottom: 6),
               child: OutlinedButton(
-                autofocus: true,
+                autofocus: option.index == firstAvailableIndex,
                 onPressed: option.isAvailable ? () => controller.choose(option.index) : null,
                 child: Align(
                   alignment: .centerLeft,

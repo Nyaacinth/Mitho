@@ -25,6 +25,7 @@ class const LocalizationTexts({
   required final String widgetDialogueChatViewTheEnd,
   required final String widgetDialogueChatViewReplay,
   required final String widgetDialogueChatViewDialogueError,
+  required final String widgetDialogueChatViewImageWithoutDescription,
   required final String widgetDialoguePageNoTitle,
   required final String widgetDialoguePageRestartDialogue,
   required final String widgetDialoguePageCouldNotLoadTheYarnScript,
@@ -49,6 +50,8 @@ class const LocalizationTexts({
       widgetDialogueChatViewTheEnd: json['widgetDialogueChatViewTheEnd'] as String,
       widgetDialogueChatViewReplay: json['widgetDialogueChatViewReplay'] as String,
       widgetDialogueChatViewDialogueError: json['widgetDialogueChatViewDialogueError'] as String,
+      widgetDialogueChatViewImageWithoutDescription:
+          json['widgetDialogueChatViewImageWithoutDescription'] as String,
       widgetDialoguePageNoTitle: json['widgetDialoguePageNoTitle'] as String,
       widgetDialoguePageRestartDialogue: json['widgetDialoguePageRestartDialogue'] as String,
       widgetDialoguePageCouldNotLoadTheYarnScript:

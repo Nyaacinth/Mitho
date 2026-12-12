@@ -17,6 +17,7 @@ class ContinuePage extends ConsumerStatefulWidget {
 
 class _ContinuePageState extends ConsumerState<ContinuePage> {
   late Future<DialogueSaveData?> _saveFuture;
+  DialogueSaveStore? _store;
 
   @override
   void initState() {
@@ -26,6 +27,7 @@ class _ContinuePageState extends ConsumerState<ContinuePage> {
 
   Future<DialogueSaveData?> _loadSave() async {
     final store = await ref.read(saveStoreWithPrefsProvider.future);
+    _store = store;
     return store.load();
   }
 
@@ -36,7 +38,18 @@ class _ContinuePageState extends ConsumerState<ContinuePage> {
     });
   }
 
-  void _startFromBeginning() {
+  Future<void> _startFromBeginning({bool discardSave = true}) async {
+    final store = _store;
+    if (discardSave && store != null) {
+      try {
+        await store.clear();
+      } on DialogueSaveException {
+        // Starting over is still better than being stuck on a bad save.
+      }
+    }
+    if (!mounted) {
+      return;
+    }
     context.go('/dialogue');
   }
 
@@ -72,7 +85,7 @@ class _ContinuePageState extends ConsumerState<ContinuePage> {
                       child: Text(t.value?.widgetContinueRetryLoading ?? 'Retry Loading'),
                     ),
                     OutlinedButton(
-                      onPressed: _startFromBeginning,
+                      onPressed: () => _startFromBeginning(),
                       child: Text(t.value?.widgetContinueStartOver ?? 'Start Over'),
                     ),
                   ],
@@ -86,7 +99,7 @@ class _ContinuePageState extends ConsumerState<ContinuePage> {
             // Nothing to continue: skip the prompt and start a new dialogue.
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (mounted) {
-                _startFromBeginning();
+                _startFromBeginning(discardSave: false);
               }
             });
             return const Center(child: CircularProgressIndicator());
@@ -95,7 +108,7 @@ class _ContinuePageState extends ConsumerState<ContinuePage> {
           return _ContinuePrompt(
             save: save,
             onContinue: () => _continue(save),
-            onStartFromBeginning: _startFromBeginning,
+            onStartFromBeginning: () => _startFromBeginning(),
           );
         },
       ),
@@ -117,6 +130,10 @@ class _ContinuePrompt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = TextTheme.of(context);
+    final headingTheme = textTheme.headlineSmall;
+    final headingStyle = headingTheme?.copyWith(
+      fontSize: (headingTheme.fontSize ?? 24) * 0.85,
+    );
     return Center(
       child: SingleChildScrollView(
         padding: const .all(24),
@@ -132,8 +149,7 @@ class _ContinuePrompt extends StatelessWidget {
                   return Text(
                     t.value?.widgetContinueContinueFromWhereYouLeft ??
                         'Continue from where you left?',
-                    style: textTheme.headlineSmall,
-                    textScaler: .linear(0.85),
+                    style: headingStyle,
                     textAlign: .center,
                   );
                 },

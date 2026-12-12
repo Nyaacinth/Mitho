@@ -27,7 +27,8 @@ class DialoguePage extends StatefulWidget {
   final List<String> yarnSourcePaths;
   final String entryNode;
 
-  /// Saved dialogue to resume instead of starting from [entryNode].
+  /// Saved dialogue to resume when this page is first created. Restarting the
+  /// dialogue starts from [entryNode] instead.
   final DialogueSaveData? resumeFrom;
 
   final Duration bubbleAnimationDuration;
@@ -49,10 +50,12 @@ class _DialoguePageState extends State<DialoguePage> {
   Object? _loadError;
   bool _isLoading = true;
   int _loadGeneration = 0;
+  DialogueSaveData? _resumeFrom;
 
   @override
   void initState() {
     super.initState();
+    _resumeFrom = widget.resumeFrom;
     _load();
   }
 
@@ -82,12 +85,17 @@ class _DialoguePageState extends State<DialoguePage> {
         return;
       }
 
+      final resumeFrom = _resumeFrom;
       final controller = DialogueController(
         yarnSources: sources,
         entryNode: widget.entryNode,
-        resumeFrom: widget.resumeFrom,
+        resumeFrom: resumeFrom,
         configureProject: widget.configureProject,
       );
+      // Only the initial controller resumes the save. Restarting/replaying
+      // the dialogue starts from the entry node, so a broken save cannot trap
+      // the player in an error/restart loop.
+      _resumeFrom = null;
       setState(() {
         _controller = controller;
         _isLoading = false;
@@ -107,6 +115,10 @@ class _DialoguePageState extends State<DialoguePage> {
   @override
   Widget build(BuildContext context) {
     final controller = _controller;
+    final titleTheme = Theme.of(context).textTheme.titleLarge;
+    final titleStyle = titleTheme?.copyWith(
+      fontSize: (titleTheme.fontSize ?? 22) * 0.8,
+    );
 
     return Scaffold(
       appBar: AppBar(
@@ -117,7 +129,7 @@ class _DialoguePageState extends State<DialoguePage> {
                   final t = ref.watch(localizationTextsProvider);
                   return Text(
                     t.value?.widgetDialoguePageNoTitle ?? '<No Title>',
-                    textScaler: .linear(0.8),
+                    style: titleStyle,
                   );
                 },
               )
@@ -134,7 +146,7 @@ class _DialoguePageState extends State<DialoguePage> {
                             nodeTitle ??
                             t.value?.widgetDialoguePageNoTitle ??
                             '<No Title>',
-                        textScaler: .linear(0.8),
+                        style: titleStyle,
                       );
                     },
                   );

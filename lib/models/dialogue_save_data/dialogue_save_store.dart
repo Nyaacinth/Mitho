@@ -55,9 +55,15 @@ final class DialogueSaveStoreWithSharedPrefs implements DialogueSaveStore {
 
   @override
   Future<DialogueSaveData?> load() async {
-    final Object? raw;
+    final String? raw;
     try {
       raw = await prefs.getString(key);
+    } on TypeError catch (error, stackTrace) {
+      throw DialogueSaveCorruptedException(
+        'Stored save data has an unexpected type.',
+        error,
+        stackTrace,
+      );
     } on Exception catch (error, stackTrace) {
       throw DialogueSaveStorageException(
         'Could not read save data from preferences.',
@@ -68,11 +74,6 @@ final class DialogueSaveStoreWithSharedPrefs implements DialogueSaveStore {
 
     if (raw == null) {
       return null;
-    }
-    if (raw is! String) {
-      throw DialogueSaveCorruptedException(
-        'Stored save data has type ${raw.runtimeType}, expected String.',
-      );
     }
     return DialogueSaveData.fromJsonString(raw);
   }

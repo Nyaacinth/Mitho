@@ -25,7 +25,7 @@
     },
     {
       "yarnName": "visit",
-      "documentation": "(Jenny Runtime Specific) Temporarily push the target onto stack, resume once said target finishes",
+      "documentation": "(Jenny Runtime Specific) Temporarily push the target onto stack, resume once said target finishes. Be aware that if <<save>> is called inside a visited node before returning, save file would not contain the call stack, thus corrupts saves.",
       "parameters": [
         {
           "name": "target",
@@ -33,6 +33,22 @@
           "type": "string"
         }
       ]
+    },
+    {
+      "yarnName": "save",
+      "documentation": "(Mitho App Specific) Save the current dialogue. Pass a quoted continue message, e.g. <<save \"Welcome back\">>; interpolate variables with <<save \"Hello {$name}\">>.",
+      "parameters": [
+        {
+          "name": "message",
+          "documentation": "Message shown when resuming this save",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "yarnName": "clearsave",
+      "documentation": "(Mitho App Specific) Delete the current save slot.",
+      "parameters": []
     }
   ],
   "functions": [

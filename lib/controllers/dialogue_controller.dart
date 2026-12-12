@@ -93,6 +93,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
   bool _isFinished = false;
   bool _disposed = false;
   Object? _error;
+  final List<_NodeFrame> _nodeStack = [];
   String? _currentNodeTitle;
   Map<String, String>? _currentNodeTags;
 
@@ -304,15 +305,29 @@ class DialogueController extends ChangeNotifier with DialogueView {
 
   @override
   void onNodeStart(Node node) {
-    _currentNodeTitle = node.title;
-    _currentNodeTags = {...node.tags};
+    _nodeStack.add(_NodeFrame(node.title, {...node.tags}));
+    _updateCurrentNode();
     _notify();
   }
 
   @override
   void onNodeFinish(Node node) {
-    // Keep the node title visible until the next node starts, or the dialogue
-    // ends. This avoids the app bar flickering between jumped nodes.
+    // A `<<visit>>` runs a node without calling `onNodeStart` again when it
+    // returns to the caller. Keep a stack of nodes so the current node (and
+    // therefore the node saved by `<<save>>`) returns to the caller afterwards.
+    final finishedTags = {...node.tags};
+    final index = _nodeStack.lastIndexWhere((frame) => frame.title == node.title);
+    if (index >= 0) {
+      _nodeStack.removeRange(index, _nodeStack.length);
+    }
+    if (_nodeStack.isNotEmpty) {
+      _updateCurrentNode();
+    } else {
+      // Keep the last node visible after the dialogue ends.
+      _currentNodeTitle = node.title;
+      _currentNodeTags = finishedTags;
+    }
+    _notify();
   }
 
   @override
@@ -349,6 +364,17 @@ class DialogueController extends ChangeNotifier with DialogueView {
     super.dispose();
   }
 
+  void _updateCurrentNode() {
+    if (_nodeStack.isEmpty) {
+      _currentNodeTitle = null;
+      _currentNodeTags = null;
+      return;
+    }
+    final frame = _nodeStack.last;
+    _currentNodeTitle = frame.title;
+    _currentNodeTags = frame.tags;
+  }
+
   void _notify() {
     if (!_disposed) {
       notifyListeners();
@@ -360,4 +386,11 @@ class DialogueController extends ChangeNotifier with DialogueView {
       attributes.map(DialogueMarkupSpan.fromAttribute),
     );
   }
+}
+
+class _NodeFrame {
+  const _NodeFrame(this.title, this.tags);
+
+  final String title;
+  final Map<String, String> tags;
 }

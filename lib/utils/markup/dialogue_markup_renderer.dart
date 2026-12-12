@@ -16,11 +16,9 @@ typedef DialogueEmbedWidgetBuilder = Widget Function(
 /// Supported tags:
 /// - `[b]...[/b]`, `[i]...[/i]`, `[u]...[/u]`, `[s]...[/s]`
 /// - `[color value="0xFFFF0000"]...[/color]`
-/// - `[size value="big"]...[/size]`
+/// - `[size value="large"]...[/size]` (supported values: `xsmall`/`xs`,
+///   `small`/`s`, `normal`/`medium`/`m`, `large`/`l`, `xbig`/`xl`)
 /// - `[br/]`
-///
-/// Jenny's markup grammar does not accept `[size=big]`; the value must be a
-/// quoted expression.
 class DialogueMarkupRenderer {
   const new({
     this.embedBuilders = const {},

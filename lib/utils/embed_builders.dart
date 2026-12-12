@@ -1,5 +1,7 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../models/localization_texts_provider.dart';
 import 'markup/dialogue_markup_renderer.dart';
 
 /// Currently supports:
@@ -27,12 +29,20 @@ final Map<String, DialogueEmbedWidgetBuilder> embedBuilders = {
     final width = node.parameters['width'];
     final height = node.parameters['height'];
     final alt = node.parameters['alt'];
-    return Image.asset(
-      assetKey,
-      width: width is num ? width.toDouble() : null,
-      height: height is num ? height.toDouble() : null,
-      fit: .contain,
-      semanticLabel: alt is String ? alt : 'an image without description, sorry',
+    return Consumer(
+      builder: (context, ref, child) {
+        final t = ref.watch(localizationTextsProvider);
+        return Image.asset(
+          assetKey,
+          width: width is num ? width.toDouble() : null,
+          height: height is num ? height.toDouble() : null,
+          fit: .contain,
+          semanticLabel: alt is String
+              ? alt
+              : t.value?.widgetDialogueChatViewImageWithoutDescription ??
+                    'An image without a description.',
+        );
+      },
     );
   },
 };
