@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mitho/models/localization_texts_provider.dart';
 
 import '../models/dialogue_save_data/dialogue_save_data.dart';
 import '../models/dialogue_save_data/dialogue_save_store.dart';
+import '../models/localization_texts_provider.dart';
 import '../utils/embed_builders.dart';
 import '../utils/markup/dialogue_markup_renderer.dart';
 import '../widgets/dialogue_page.dart';

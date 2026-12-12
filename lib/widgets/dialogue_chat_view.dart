@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mitho/models/localization_texts_provider.dart';
 
 import '../controllers/dialogue_controller.dart';
+import '../models/localization_texts_provider.dart';
 import '../utils/markup/dialogue_markup.dart';
 import '../utils/markup/dialogue_markup_renderer.dart';
 import '../utils/name_colors.dart';

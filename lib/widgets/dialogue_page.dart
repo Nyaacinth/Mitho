@@ -3,10 +3,10 @@ import 'dart:async';
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mitho/models/localization_texts_provider.dart';
 
 import '../controllers/dialogue_controller.dart';
 import '../models/dialogue_save_data/dialogue_save_data.dart';
+import '../models/localization_texts_provider.dart';
 import '../utils/markup/dialogue_markup_renderer.dart';
 import 'dialogue_chat_view.dart';
 
@@ -115,7 +115,7 @@ class _DialoguePageState extends State<DialoguePage> {
   @override
   Widget build(BuildContext context) {
     final controller = _controller;
-    final titleTheme = Theme.of(context).textTheme.titleLarge;
+    final titleTheme = TextTheme.of(context).titleLarge;
     final titleStyle = titleTheme?.copyWith(
       fontSize: (titleTheme.fontSize ?? 22) * 0.8,
     );
