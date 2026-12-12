@@ -11,6 +11,10 @@
   "[yaml]": {
     "editor.defaultFormatter": "redhat.vscode-yaml"
   },
+  "[yarnspinner]": {
+    "editor.defaultFormatter": "SecretLab.yarn-spinner",
+    "editor.wordWrap": "on"
+  },
   "explorer.fileNesting.patterns": {
     "pubspec.yaml": "pubspec.lock,pubspec_overrides.yaml,.packages,.flutter-plugins,.flutter-plugins-dependencies,.metadata,.fvmrc",
     "*.dart": "${capture}.g.dart"
