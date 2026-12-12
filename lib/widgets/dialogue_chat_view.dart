@@ -3,8 +3,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../controllers/dialogue_controller.dart';
 import '../models/localization_texts_provider.dart';
-import '../utils/markup/dialogue_markup.dart';
-import '../utils/markup/dialogue_markup_renderer.dart';
+import '../utils/dialogue_markup/dialogue_markup.dart';
+import '../utils/dialogue_markup/dialogue_markup_renderer.dart';
 import '../utils/name_colors.dart';
 
 const _markupParser = DialogueMarkupParser();

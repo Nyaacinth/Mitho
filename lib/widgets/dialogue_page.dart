@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../controllers/dialogue_controller.dart';
 import '../models/dialogue_save_data/dialogue_save_data.dart';
 import '../models/localization_texts_provider.dart';
-import '../utils/markup/dialogue_markup_renderer.dart';
+import '../utils/dialogue_markup/dialogue_markup_renderer.dart';
 import 'dialogue_chat_view.dart';
 
 /// Loads `__Jenny_Header`, with one or more `.yarn` assets and displays them

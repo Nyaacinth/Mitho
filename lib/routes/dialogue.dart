@@ -5,8 +5,8 @@ import 'package:material_ui/material_ui.dart';
 import '../models/dialogue_save_data/dialogue_save_data.dart';
 import '../models/dialogue_save_data/dialogue_save_store.dart';
 import '../models/localization_texts_provider.dart';
+import '../utils/dialogue_markup/dialogue_markup_renderer.dart';
 import '../utils/embed_builders.dart';
-import '../utils/markup/dialogue_markup_renderer.dart';
 import '../widgets/dialogue_page.dart';
 
 const _yarnHeaderPath = 'assets/dialogue/@header.yarn';

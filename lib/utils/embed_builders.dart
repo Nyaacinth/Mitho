@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/localization_texts_provider.dart';
-import 'markup/dialogue_markup_renderer.dart';
+import 'dialogue_markup/dialogue_markup_renderer.dart';
 
 /// Currently supports:
 ///
