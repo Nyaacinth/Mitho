@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:collection' show UnmodifiableListView;
 import 'dart:math' show Random;
 
 import 'package:flutter/foundation.dart';
@@ -62,7 +63,9 @@ class DialogueController extends ChangeNotifier with DialogueView {
     this.resumeFrom,
     this.configureProject,
     this.strictCharacterNames = true,
-  }) : _yarnSources = List.unmodifiable(yarnSources);
+    this.maxMessages = 500,
+  }) : assert(maxMessages > 0),
+       _yarnSources = List.unmodifiable(yarnSources);
 
   final List<String> _yarnSources;
 
@@ -82,8 +85,14 @@ class DialogueController extends ChangeNotifier with DialogueView {
 
   final bool strictCharacterNames;
 
+  /// Number of recent messages kept in the log. Older ones are dropped in
+  /// batches; the chat view animates those removals (off-screen, since it is
+  /// pinned to the bottom) and keeps its own diff bounded by this value.
+  final int maxMessages;
+
   YarnProject? _project;
   final List<DialogueMessage> _messages = [];
+  int _trimmedMessageCount = 0;
   List<DialogueChoiceOption> _choiceOptions = const [];
   List<DialogueOption> _dialogueOptions = const [];
 
@@ -102,8 +111,17 @@ class DialogueController extends ChangeNotifier with DialogueView {
   String? _currentNodeTitle;
   Map<String, String>? _currentNodeTags;
 
-  /// All dialogue lines and selected options, in the order they occurred.
-  List<DialogueMessage> get messages => List.unmodifiable(_messages);
+  /// Recent dialogue lines and selected options, in the order they occurred.
+  ///
+  /// The log is capped at [maxMessages]; see [trimmedMessageCount].
+  List<DialogueMessage> get messages => UnmodifiableListView(_messages);
+
+  /// Total number of messages dropped from the front of the log by trimming.
+  ///
+  /// The only mutations of the log are appending one message and removing a
+  /// batch from the front, so the chat view can use this count to apply the
+  /// exact delta instead of rescanning the whole log.
+  int get trimmedMessageCount => _trimmedMessageCount;
 
   /// The options of the current choice set, or an empty list.
   List<DialogueChoiceOption> get choiceOptions => _choiceOptions;
@@ -163,6 +181,12 @@ class DialogueController extends ChangeNotifier with DialogueView {
       configureProject?.call(project, this);
       for (final source in _yarnSources) {
         project.parse(source);
+        // Yield to the event loop between files so the loading UI can still
+        // paint while a large story is being parsed on this isolate.
+        await Future<void>.delayed(Duration.zero);
+        if (_disposed) {
+          throw const _DialogueCancelled();
+        }
       }
       _project = project;
 
@@ -254,7 +278,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
   }
 
   Future<bool> _presentLine(DialogueLine line) async {
-    _messages.add(
+    _addMessage(
       DialogueMessage(
         text: line.text,
         role: line.character == null
@@ -318,7 +342,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
     _choiceCompleter = null;
     _choiceOptions = const [];
     _dialogueOptions = const [];
-    _messages.add(
+    _addMessage(
       DialogueMessage(
         text: option.text,
         role: DialogueMessageRole.playerChoice,
@@ -417,6 +441,19 @@ class DialogueController extends ChangeNotifier with DialogueView {
     final frame = _nodeStack.last;
     _currentNodeTitle = frame.title;
     _currentNodeTags = frame.tags;
+  }
+
+  void _addMessage(DialogueMessage message) {
+    _messages.add(message);
+    // Trim in batches so most controller notifications are append-only (the
+    // chat view has an O(delta) fast path for those) and removal animations
+    // happen rarely. With maxMessages = 500 the slack is 51 messages.
+    final slack = maxMessages ~/ 10 + 1;
+    if (_messages.length > maxMessages + slack) {
+      final removed = _messages.length - maxMessages;
+      _messages.removeRange(0, removed);
+      _trimmedMessageCount += removed;
+    }
   }
 
   void _notify() {

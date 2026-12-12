@@ -31,6 +31,7 @@ class DialoguePage extends StatefulWidget {
     required this.entryNode,
     this.resumeFrom,
     this.bubbleAnimationDuration = const Duration(milliseconds: 300),
+    this.maxMessages = 500,
     this.configureProject,
     this.markupRenderer = const DialogueMarkupRenderer(),
   });
@@ -44,6 +45,7 @@ class DialoguePage extends StatefulWidget {
   final DialogueSaveData? resumeFrom;
 
   final Duration bubbleAnimationDuration;
+  final int maxMessages;
 
   /// Optional hook for registering characters, commands, and functions before
   /// the scripts are parsed.
@@ -103,6 +105,7 @@ class _DialoguePageState extends State<DialoguePage> {
         entryNode: widget.entryNode,
         resumeFrom: resumeFrom,
         configureProject: widget.configureProject,
+        maxMessages: widget.maxMessages,
       );
       // Only the initial controller resumes the save. Restarting/replaying
       // the dialogue starts from the entry node, so a broken save cannot trap

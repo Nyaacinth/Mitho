@@ -47,6 +47,7 @@ class _DialogueChatViewState extends State<DialogueChatView> {
   GlobalKey<AnimatedListState> _listKey = GlobalKey<AnimatedListState>();
   int _removingMessageCount = 0;
   bool _followScheduled = false;
+  int? _syncedTrimmedCount;
   final nameColorsUtilityDarkMode = NameColors(lightness: 0.58);
   final nameColorsUtilityLightMode = NameColors(lightness: 0.45);
 
@@ -66,6 +67,7 @@ class _DialogueChatViewState extends State<DialogueChatView> {
       _messages.clear();
       _listKey = GlobalKey<AnimatedListState>();
       _removingMessageCount = 0;
+      _syncedTrimmedCount = null;
       _scheduleInitialMessages();
       _scrollToBottom();
     }
@@ -114,13 +116,55 @@ class _DialogueChatViewState extends State<DialogueChatView> {
 
   /// Brings [_messages] in sync with the controller and animates the difference.
   ///
-  /// The controller exposes immutable snapshots, so messages can be matched by
-  /// identity. Keeping the common prefix and suffix means appends, removals and
-  /// replacements each produce the smallest possible animated change.
+  /// The controller's log only ever appends one message or removes a batch
+  /// from the front, so [DialogueController.trimmedMessageCount] lets us apply
+  /// that exact delta in O(delta) instead of rescanning the log on every
+  /// notification. The identity-based prefix/suffix diff is kept as a
+  /// fallback until the first sync (or after the controller is replaced).
   ///
   /// Returns true when at least one message was inserted.
   bool _syncMessages() {
-    final target = widget.controller.messages;
+    final controller = widget.controller;
+    final target = controller.messages;
+    final trimmed = controller.trimmedMessageCount;
+    final synced = _syncedTrimmedCount;
+
+    if (synced != null) {
+      final leadingRemovals = trimmed - synced;
+      final appends = target.length - (_messages.length - leadingRemovals);
+      if (leadingRemovals >= 0 && leadingRemovals <= _messages.length && appends >= 0) {
+        _syncedTrimmedCount = trimmed;
+        if (leadingRemovals == 0 && appends == 0) {
+          return false;
+        }
+        final listState = _listKey.currentState;
+        // Remove from the end of the leading range so the earlier indices
+        // stay valid for each subsequent removal.
+        for (var index = leadingRemovals - 1; index >= 0; index--) {
+          final message = _messages.removeAt(index);
+          if (listState == null) {
+            continue;
+          }
+          _removingMessageCount++;
+          listState.removeItem(
+            index,
+            (context, animation) => _buildAnimatedBubble(
+              context,
+              message,
+              animation,
+              onAnimationEnd: _handleMessageRemoved,
+            ),
+            duration: widget.bubbleAnimationDuration,
+          );
+        }
+        final start = _messages.length;
+        for (var index = start; index < target.length; index++) {
+          _messages.add(target[index]);
+          listState?.insertItem(index, duration: widget.bubbleAnimationDuration);
+        }
+        return appends > 0;
+      }
+    }
 
     var prefix = 0;
     while (prefix < _messages.length &&
@@ -140,6 +184,7 @@ class _DialogueChatViewState extends State<DialogueChatView> {
     }
 
     if (prefix == _messages.length && prefix == target.length) {
+      _syncedTrimmedCount = trimmed;
       return false;
     }
 
@@ -170,6 +215,7 @@ class _DialogueChatViewState extends State<DialogueChatView> {
       listState?.insertItem(index, duration: widget.bubbleAnimationDuration);
     }
 
+    _syncedTrimmedCount = trimmed;
     return prefix < target.length - suffix;
   }
 

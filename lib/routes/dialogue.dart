@@ -9,14 +9,9 @@ import '../utils/embed_builders.dart';
 import '../utils/markup/dialogue_markup_renderer.dart';
 import '../widgets/dialogue_page.dart';
 
-/// To make sure a browser reload or a deep link can still resume the dialogue.
-final dialogueResumeProvider = FutureProvider<DialogueSaveData?>(
-  isAutoDispose: true,
-  (ref) async {
-    final store = await ref.watch(saveStoreWithPrefsProvider.future);
-    return store.load();
-  },
-);
+const _yarnHeaderPath = 'assets/dialogue/@header.yarn';
+const _yarnSourcePaths = <String>['assets/dialogue/@main.yarn'];
+const _entryNode = 'Start';
 
 class Dialogue extends ConsumerWidget {
   const new({super.key, this.resume = false});
@@ -52,9 +47,9 @@ class Dialogue extends ConsumerWidget {
         .watch(saveStoreWithPrefsProvider)
         .when(
           data: (_) => DialoguePage(
-            yarnHeaderPath: 'assets/dialogue/@header.yarn',
-            yarnSourcePaths: ['assets/dialogue/@main.yarn'],
-            entryNode: 'Start',
+            yarnHeaderPath: _yarnHeaderPath,
+            yarnSourcePaths: _yarnSourcePaths,
+            entryNode: _entryNode,
             resumeFrom: resumeFrom,
             markupRenderer: DialogueMarkupRenderer(embedBuilders: embedBuilders),
             configureProject: (project, controller) {
@@ -124,6 +119,15 @@ class Dialogue extends ConsumerWidget {
         );
   }
 }
+
+/// To make sure a browser reload or a deep link can still resume the dialogue.
+final dialogueResumeProvider = FutureProvider<DialogueSaveData?>(
+  isAutoDispose: true,
+  (ref) async {
+    final store = await ref.watch(saveStoreWithPrefsProvider.future);
+    return store.load();
+  },
+);
 
 /// Drops the stale `?resume=1` flag when the save slot is empty.
 class _ResumeFallback extends StatefulWidget {
