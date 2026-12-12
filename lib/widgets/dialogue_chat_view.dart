@@ -15,6 +15,9 @@ const _markupParser = DialogueMarkupParser();
 /// view shows a "Continue" button; when it is waiting on a choice set the view
 /// shows the available options. Those two interactions are the only things the
 /// UI needs to do for a dialogue to progress.
+///
+/// Note 1: All-disabled choice set deadlocks the UI, make sure you have an
+/// always avaliable escape option when authoring dialogue.
 class DialogueChatView extends StatefulWidget {
   const new({
     super.key,

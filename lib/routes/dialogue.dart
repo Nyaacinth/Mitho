@@ -64,9 +64,14 @@ class Dialogue extends ConsumerWidget {
               Future<DialogueSaveStore> currentStore() =>
                   ref.read(saveStoreWithPrefsProvider.future);
 
-              // Saves have per-node granularity: Jenny can only resume a node from
-              // its first line, so scripts must only call this command on the first
-              // line of a node.
+              // Saves have per-node granularity: Jenny can only resume a node
+              // from its first line, so scripts must only call this command on
+              // the first line of a node.
+              //
+              // Scripts shall not call this command while visiting a node and
+              // relying on the call stack to pop the node and go back to call
+              // site, as call stack is not saved to save data, which cannot be
+              // implemented due to runtime implementations.
               project.commands.addCommand1<String>('save', (
                 welcomeBackMessage,
               ) async {
@@ -95,6 +100,10 @@ class Dialogue extends ConsumerWidget {
               });
 
               // Clears existing save data
+              // You might not know that save slot is not automatically cleared
+              // when dialogue ends, which is meant to give flexibility to
+              // dialogue author. If you actually want to clear the save data,
+              // please call <<clearsave>> at the end of your story.
               project.commands.addCommand0('clearsave', () async {
                 if (controller.isDisposed) {
                   return;

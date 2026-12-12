@@ -24,6 +24,9 @@ final class DialogueSaveData {
   final Map<String, Object> variables;
 
   /// The node to resume from. This must be a valid node title in the project.
+  ///
+  /// Saved [nodeTitle] is only checked for non-emptiness, causing DialogueError
+  /// to be shown. Hopefully player would pick "Start Over" after a few tries.
   final String nodeTitle;
 
   /// Message authored by the Yarn script and shown when the save is loaded.
