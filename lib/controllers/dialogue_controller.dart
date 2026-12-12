@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' show Random;
 
 import 'package:flutter/foundation.dart';
 import 'package:jenny/jenny.dart';
@@ -73,6 +74,10 @@ class DialogueController extends ChangeNotifier with DialogueView {
 
   /// Optional hook for declaring characters, commands, and functions before
   /// the scripts are parsed.
+  ///
+  /// Important: functions shall be pure compute functions without side effects,
+  /// or only read external information without writing to external. Failing to
+  /// to comply would likely cause unintended external mutations after disposal.
   final ProjectConfigurator? configureProject;
 
   final bool strictCharacterNames;
@@ -84,6 +89,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
 
   Completer<bool>? _lineCompleter;
   Completer<int?>? _choiceCompleter;
+  final Completer<void> _disposalSignal = Completer<void>();
 
   bool _hasStarted = false;
   bool _isRunning = false;
@@ -174,7 +180,12 @@ class DialogueController extends ChangeNotifier with DialogueView {
 
       _isRunning = true;
       _notify();
-      await runner.startDialogue(resume?.nodeTitle ?? entryNode);
+      // Race the runner against disposal. Making start() still returns promptly
+      // instead of dangling forever.
+      await Future.any<void>([
+        runner.startDialogue(resume?.nodeTitle ?? entryNode),
+        _disposalSignal.future,
+      ]);
     } on _DialogueCancelled {
       // Disposal unwinds the runner by throwing from a DialogueView callback.
       // There is nothing to report on a controller nobody listens to anymore.
@@ -365,21 +376,27 @@ class DialogueController extends ChangeNotifier with DialogueView {
   void dispose() {
     _disposed = true;
 
-    _project?.commands.clear();
-
-    final lineCompleter = _lineCompleter;
-    if (lineCompleter != null && !lineCompleter.isCompleted) {
-      lineCompleter.complete(true);
+    final project = _project;
+    if (project != null) {
+      project.commands.clear();
+      project.random = Random();
+      // Impure functions cannot be handled, because it's captured while project
+      // setup, we can only inform users to not write impure functions,
+      // especially those writing to external.
+    }
+    if (!_disposalSignal.isCompleted) {
+      _disposalSignal.complete();
     }
     _lineCompleter = null;
-
-    final choiceCompleter = _choiceCompleter;
-    if (choiceCompleter != null && !choiceCompleter.isCompleted) {
-      // A null selection makes Jenny abort the choice, which is the quickest
-      // way to unwind the runner after disposal.
-      choiceCompleter.complete(null);
-    }
     _choiceCompleter = null;
+
+    // Shall not make lines or choices or any other stuffs progress after
+    // disposal, to starve runner, because we cannot actually halt it.
+
+    // start() function may be called later, starvation will cause it to hang
+    // forever before this change. So we race the runner against disposal to
+    // hopefully make that future still finishes after disposal to keep other
+    // part of the project function normally.
 
     super.dispose();
   }

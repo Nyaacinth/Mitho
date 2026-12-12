@@ -10,7 +10,19 @@ import '../models/localization_texts_provider.dart';
 import '../utils/markup/dialogue_markup_renderer.dart';
 import 'dialogue_chat_view.dart';
 
-/// Loads `__Jenny_Header`, with one or more `.yarn` assets and displays them with [DialogueChatView].
+/// Loads `__Jenny_Header`, with one or more `.yarn` assets and displays them
+/// with [DialogueChatView].
+///
+/// - Notes on ctor param [configureProject]
+///
+/// Users **Shall NOT** register impure functions, especially those writes to
+/// external environment (compared to dialogue). Because each function in
+/// function storage is captured while setting up project, there's no way to
+/// prevent them from running after [DialogueController] disposal. Failing to
+/// comply with this will result in unintended mutations or OS interactions.
+///
+/// In short, bad things will happen in disposal if you register impure
+/// functions or functions writes to external.
 class DialoguePage extends StatefulWidget {
   const new({
     super.key,
