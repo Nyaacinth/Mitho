@@ -387,7 +387,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
       // Also: slow commands on the fly (awaiting something) could still run
       // its remaining parts, we have no way to deal with that. Bad luck if you
       // encountered this and has came here for solutions. Maybe adjust the
-      // scripts timing or re-implement the slow function, like separating
+      // scripts timing or re-implement the slow command, like separating
       // dialogue and external side-effects parts and make side-effects run as
       // fast as possible.
     }
