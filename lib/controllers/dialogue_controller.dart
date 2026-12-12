@@ -78,7 +78,6 @@ class DialogueController extends ChangeNotifier with DialogueView {
   final bool strictCharacterNames;
 
   YarnProject? _project;
-  DialogueRunner? _runner;
   final List<DialogueMessage> _messages = [];
   List<DialogueChoiceOption> _choiceOptions = const [];
   List<DialogueOption> _dialogueOptions = const [];
@@ -172,7 +171,6 @@ class DialogueController extends ChangeNotifier with DialogueView {
         yarnProject: project,
         dialogueViews: <DialogueView>[this],
       );
-      _runner = runner;
 
       _isRunning = true;
       _notify();
@@ -357,13 +355,17 @@ class DialogueController extends ChangeNotifier with DialogueView {
   }
 
   @override
+  void onCommand(UserDefinedCommand command) {
+    if (_disposed) {
+      throw const _DialogueCancelled();
+    }
+  }
+
+  @override
   void dispose() {
     _disposed = true;
 
-    // Jenny does not expose a public cancellation API. This makes the runner stop as soon as the
-    // pending presentation future completes
-    // ignore: invalid_use_of_internal_member
-    _runner?.jumpToNode(null);
+    _project?.commands.clear();
 
     final lineCompleter = _lineCompleter;
     if (lineCompleter != null && !lineCompleter.isCompleted) {
