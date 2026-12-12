@@ -161,13 +161,13 @@ class _SaveStoreErrorPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    final textTheme = TextTheme.of(context);
     return Scaffold(
       body: Center(
         child: Padding(
           padding: const .all(24),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisSize: .min,
             children: [
               Consumer(
                 builder: (context, ref, child) {
@@ -175,16 +175,16 @@ class _SaveStoreErrorPage extends StatelessWidget {
                   return Text(
                     t.value?.widgetDialogueCouldNotOpenSaveStorage ??
                         'Could not open save storage.',
-                    style: theme.textTheme.titleMedium,
-                    textAlign: TextAlign.center,
+                    style: textTheme.titleMedium,
+                    textAlign: .center,
                   );
                 },
               ),
               const SizedBox(height: 8),
               SelectableText(
                 '$error',
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall,
+                textAlign: .center,
+                style: textTheme.bodySmall,
               ),
               const SizedBox(height: 16),
               FilledButton.icon(

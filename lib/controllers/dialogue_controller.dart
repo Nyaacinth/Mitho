@@ -7,7 +7,7 @@ import 'package:jenny/jenny.dart';
 import '../models/dialogue_save_data/dialogue_save_data.dart';
 import '../utils/markup/dialogue_markup.dart';
 
-/// Who is responsible for a message shown in a dialogue log.
+/// States that who is responsible for a message shown in a dialogue log.
 enum DialogueMessageRole {
   /// Text without a speaker, for example a description of the scene.
   narration,

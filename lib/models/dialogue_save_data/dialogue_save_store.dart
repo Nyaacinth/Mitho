@@ -24,6 +24,10 @@ abstract interface class DialogueSaveStore {
   Future<void> clear();
 }
 
+/// Provides [DialogueSaveStoreWithSharedPrefs]
+///
+/// Intentionally typed [DialogueSaveStore] so users cannot rely on its
+/// internals without casting. If you're reading this, suggestion: DON'T cast!
 final saveStoreWithPrefsProvider = FutureProvider<DialogueSaveStore>(
   isAutoDispose: false,
   (ref) async {
