@@ -30,7 +30,7 @@
         {
           "name": "target",
           "documentation": "Target to visit, same rules as <<jump {target}>>",
-          "type": "string"
+          "type": "node"
         }
       ]
     },
