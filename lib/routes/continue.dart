@@ -79,10 +79,10 @@ class _ContinueRouteState extends ConsumerState<ContinueRoute> {
   Widget build(BuildContext context) {
     final t = ref.watch(localizationTextsProvider);
     return Scaffold(
-      body: FutureBuilder<DialogueSaveData?>(
+      body: FutureBuilder(
         future: _saveFuture,
         builder: (context, snapshot) {
-          if (snapshot.connectionState != ConnectionState.done) {
+          if (snapshot.connectionState != .done) {
             return const Center(child: CircularProgressIndicator());
           }
 
@@ -233,13 +233,13 @@ class _MessagePage extends StatelessWidget {
               Text(
                 title,
                 style: textTheme.headlineSmall,
-                textAlign: TextAlign.center,
+                textAlign: .center,
               ),
               const SizedBox(height: 12),
               Text(
                 message,
                 style: textTheme.bodyMedium,
-                textAlign: TextAlign.center,
+                textAlign: .center,
               ),
               const SizedBox(height: 24),
               for (var i = 0; i < actions.length; i++) ...[

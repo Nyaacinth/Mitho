@@ -306,7 +306,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
   Future<bool> _presentLine(DialogueLine line) async {
     final message = DialogueMessage(
       text: line.text,
-      role: line.character == null ? DialogueMessageRole.narration : DialogueMessageRole.character,
+      role: line.character == null ? .narration : .character,
       speaker: line.character?.name,
       tags: List.unmodifiable(line.tags),
       markup: _markupSnapshot(line.attributes),
@@ -370,7 +370,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
     }
 
     _dialogueOptions = List.unmodifiable(choice.options);
-    _choiceOptions = List.unmodifiable(<DialogueChoiceOption>[
+    _choiceOptions = List.unmodifiable([
       for (var i = 0; i < choice.options.length; i++)
         DialogueChoiceOption(
           index: i,
@@ -402,7 +402,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
     _addMessage(
       DialogueMessage(
         text: option.text,
-        role: DialogueMessageRole.playerChoice,
+        role: .playerChoice,
         speaker: option.character?.name,
         tags: List.unmodifiable(option.tags),
         markup: _markupSnapshot(option.attributes),
@@ -522,7 +522,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
   }
 
   List<DialogueMarkupSpan> _markupSnapshot(List<MarkupAttribute> attributes) {
-    return List<DialogueMarkupSpan>.unmodifiable(
+    return List.unmodifiable(
       attributes.map(DialogueMarkupSpan.fromAttribute),
     );
   }

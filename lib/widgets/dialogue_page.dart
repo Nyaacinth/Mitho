@@ -228,11 +228,12 @@ class _DialoguePageState extends State<DialoguePage> {
       return const Center(child: CircularProgressIndicator());
     }
     if (_loadError != null) {
+      final textTheme = TextTheme.of(context);
       return Center(
         child: Padding(
           padding: const .all(24),
           child: Column(
-            mainAxisSize: MainAxisSize.min,
+            mainAxisSize: .min,
             children: [
               Consumer(
                 builder: (context, ref, child) {
@@ -240,16 +241,16 @@ class _DialoguePageState extends State<DialoguePage> {
                   return Text(
                     t.value?.widgetDialoguePageCouldNotLoadTheYarnScript ??
                         'Could not load the yarn script.',
-                    style: TextTheme.of(context).titleMedium,
-                    textAlign: TextAlign.center,
+                    style: textTheme.titleMedium,
+                    textAlign: .center,
                   );
                 },
               ),
               const SizedBox(height: 8),
               SelectableText(
                 '$_loadError',
-                textAlign: TextAlign.center,
-                style: TextTheme.of(context).bodySmall,
+                textAlign: .center,
+                style: textTheme.bodySmall,
               ),
               const SizedBox(height: 16),
               FilledButton.icon(

@@ -130,22 +130,22 @@ class DialogueMarkupRenderer {
   ) {
     switch (span.name.toLowerCase()) {
       case 'b':
-        return style.copyWith(fontWeight: FontWeight.bold);
+        return style.copyWith(fontWeight: .bold);
       case 'i':
-        return style.copyWith(fontStyle: FontStyle.italic);
+        return style.copyWith(fontStyle: .italic);
       case 'u':
         return style.copyWith(
-          decoration: _addDecoration(style.decoration, TextDecoration.underline),
+          decoration: _addDecoration(style.decoration, .underline),
         );
       case 's':
         return style.copyWith(
           decoration: _addDecoration(
             style.decoration,
-            TextDecoration.lineThrough,
+            .lineThrough,
           ),
         );
       case 'r':
-        return style.copyWith(fontStyle: FontStyle.normal);
+        return style.copyWith(fontStyle: .normal);
       case 'color':
         final color = _parseColor(_parameterValue(span.parameters));
         return color == null ? style : style.copyWith(color: color);

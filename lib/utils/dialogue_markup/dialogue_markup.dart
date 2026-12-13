@@ -120,7 +120,7 @@ class const DialogueMarkupParser() {
       nodes.add(
         DialogueTextNode(
           text: text.substring(position, next),
-          markup: List<DialogueMarkupSpan>.unmodifiable(
+          markup: List.unmodifiable(
             active.map((entry) => entry.span),
           ),
         ),

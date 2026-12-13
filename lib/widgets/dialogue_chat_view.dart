@@ -33,7 +33,7 @@ bool _isForegroundState(AppLifecycleState? state) =>
 /// next one is "typed".
 ///
 /// Note 1: All-disabled choice set deadlocks the UI, make sure you have an
-/// always avaliable escape option when authoring dialogue.
+/// always available escape option when authoring dialogue.
 class DialogueChatView extends StatefulWidget {
   const new({
     super.key,
@@ -92,7 +92,7 @@ class _DialogueChatViewState extends State<DialogueChatView> with WidgetsBinding
   bool _isForeground = true;
   Completer<void>? _typingDelayCompleter;
   Timer? _typingDelayTimer;
-  Duration _typingDelayDuration = Duration.zero;
+  Duration _typingDelayDuration = .zero;
   int? _syncedTrimmedCount;
   final nameColorsUtilityDarkMode = NameColors(lightness: 0.58);
   final nameColorsUtilityLightMode = NameColors(lightness: 0.45);
@@ -167,9 +167,9 @@ class _DialogueChatViewState extends State<DialogueChatView> with WidgetsBinding
       return Duration.zero;
     }
 
-    final theme = Theme.of(context);
-    final textStyle = theme.textTheme.bodyMedium?.copyWith(
-      fontStyle: message.role == DialogueMessageRole.narration ? FontStyle.italic : null,
+    final textTheme = TextTheme.of(context);
+    final textStyle = textTheme.bodyMedium?.copyWith(
+      fontStyle: message.role == .narration ? .italic : null,
     );
     final content = _markupParser.parse(message.text, message.markup);
     final span = widget.markupRenderer.buildTextSpan(
@@ -680,8 +680,8 @@ class _DialogueBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final isPlayer = message.role == DialogueMessageRole.playerChoice;
-    final isNarration = message.role == DialogueMessageRole.narration;
+    final isPlayer = message.role == .playerChoice;
+    final isNarration = message.role == .narration;
     final maxWidth = MediaQuery.sizeOf(context).width * 0.78;
 
     final Color background;
@@ -696,7 +696,7 @@ class _DialogueBubble extends StatelessWidget {
 
     final textStyle = theme.textTheme.bodyMedium?.copyWith(
       color: foreground,
-      fontStyle: isNarration ? FontStyle.italic : null,
+      fontStyle: isNarration ? .italic : null,
     );
     final content = _markupParser.parse(message.text, message.markup);
 
@@ -726,7 +726,7 @@ class _DialogueBubble extends StatelessWidget {
                   color: nameColorsUtility == null
                       ? theme.colorScheme.primary
                       : Color(nameColorsUtility!.of(message.speaker!)),
-                  fontWeight: FontWeight.w600,
+                  fontWeight: .w600,
                 ),
               ),
               const SizedBox(height: 2),
@@ -976,7 +976,7 @@ class _TypingDotsState extends State<_TypingDots> with SingleTickerProviderState
         child: Container(
           width: _dotSize,
           height: _dotSize,
-          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+          decoration: BoxDecoration(color: color, shape: .circle),
         ),
       ),
     );
