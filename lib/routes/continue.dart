@@ -92,18 +92,18 @@ class _ContinueRouteState extends ConsumerState<ContinueRoute> {
                 final t = ref.watch(localizationTextsProvider);
                 return _MessagePage(
                   title:
-                      t.value?.widgetContinueCouldNotLoadSavedDialogue ??
+                      t.value?.routeContinueCouldNotLoadSavedDialogue ??
                       'Could not load saved dialogue',
                   message: error is DialogueSaveException ? error.message : '$error',
                   actions: [
                     OutlinedButton(
                       autofocus: true,
                       onPressed: _retry,
-                      child: Text(t.value?.widgetContinueRetryLoading ?? 'Retry Loading'),
+                      child: Text(t.value?.routeContinueRetryLoading ?? 'Retry Loading'),
                     ),
                     OutlinedButton(
                       onPressed: () => _startFromBeginning(),
-                      child: Text(t.value?.widgetContinueStartOver ?? 'Start Over'),
+                      child: Text(t.value?.routeContinueStartOver ?? 'Start Over'),
                     ),
                   ],
                 );
@@ -167,7 +167,7 @@ class _ContinuePrompt extends StatelessWidget {
                 builder: (context, ref, child) {
                   final t = ref.watch(localizationTextsProvider);
                   return Text(
-                    t.value?.widgetContinueContinueFromWhereYouLeft ??
+                    t.value?.routeContinueContinueFromWhereYouLeft ??
                         'Continue from where you left?',
                     style: headingStyle,
                     textAlign: .center,
@@ -188,7 +188,7 @@ class _ContinuePrompt extends StatelessWidget {
                 label: Consumer(
                   builder: (context, ref, child) {
                     final t = ref.watch(localizationTextsProvider);
-                    return Text(t.value?.widgetContinueContinue ?? 'Continue');
+                    return Text(t.value?.routeContinueContinue ?? 'Continue');
                   },
                 ),
               ),
@@ -198,7 +198,7 @@ class _ContinuePrompt extends StatelessWidget {
                 label: Consumer(
                   builder: (context, ref, child) {
                     final t = ref.watch(localizationTextsProvider);
-                    return Text(t.value?.widgetContinueStartOver ?? 'Start Over');
+                    return Text(t.value?.routeContinueStartOver ?? 'Start Over');
                   },
                 ),
                 icon: const Icon(Icons.restart_alt),

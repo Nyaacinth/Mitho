@@ -15,14 +15,14 @@ final localizationTextsProvider = FutureProvider<LocalizationTexts>(
 );
 
 class const LocalizationTexts({
-  required final String widgetInitialStartPlaying,
-  required final String widgetContinueCouldNotLoadSavedDialogue,
-  required final String widgetContinueRetryLoading,
-  required final String widgetContinueStartOver,
-  required final String widgetContinueContinueFromWhereYouLeft,
-  required final String widgetContinueContinue,
-  required final String widgetDialogueCouldNotOpenSaveStorage,
-  required final String widgetDialogueRetry,
+  required final String routeInitialStartPlaying,
+  required final String routeContinueCouldNotLoadSavedDialogue,
+  required final String routeContinueRetryLoading,
+  required final String routeContinueStartOver,
+  required final String routeContinueContinueFromWhereYouLeft,
+  required final String routeContinueContinue,
+  required final String routeDialogueCouldNotOpenSaveStorage,
+  required final String routeDialogueRetry,
   required final String widgetDialogueChatViewTheDialogueIsStarting,
   required final String widgetDialogueChatViewChoose,
   required final String widgetDialogueChatViewContinue,
@@ -37,17 +37,16 @@ class const LocalizationTexts({
 }) {
   factory fromJson(Map<String, dynamic> json) {
     return .new(
-      widgetInitialStartPlaying: json['widgetInitialStartPlaying'] as String,
-      widgetContinueCouldNotLoadSavedDialogue:
-          json['widgetContinueCouldNotLoadSavedDialogue'] as String,
-      widgetContinueRetryLoading: json['widgetContinueRetryLoading'] as String,
-      widgetContinueStartOver: json['widgetContinueStartOver'] as String,
-      widgetContinueContinueFromWhereYouLeft:
-          json['widgetContinueContinueFromWhereYouLeft'] as String,
-      widgetContinueContinue: json['widgetContinueContinue'] as String,
-      widgetDialogueCouldNotOpenSaveStorage:
-          json['widgetDialogueCouldNotOpenSaveStorage'] as String,
-      widgetDialogueRetry: json['widgetDialogueRetry'] as String,
+      routeInitialStartPlaying: json['routeInitialStartPlaying'] as String,
+      routeContinueCouldNotLoadSavedDialogue:
+          json['routeContinueCouldNotLoadSavedDialogue'] as String,
+      routeContinueRetryLoading: json['routeContinueRetryLoading'] as String,
+      routeContinueStartOver: json['routeContinueStartOver'] as String,
+      routeContinueContinueFromWhereYouLeft:
+          json['routeContinueContinueFromWhereYouLeft'] as String,
+      routeContinueContinue: json['routeContinueContinue'] as String,
+      routeDialogueCouldNotOpenSaveStorage: json['routeDialogueCouldNotOpenSaveStorage'] as String,
+      routeDialogueRetry: json['routeDialogueRetry'] as String,
       widgetDialogueChatViewTheDialogueIsStarting:
           json['widgetDialogueChatViewTheDialogueIsStarting'] as String,
       widgetDialogueChatViewChoose: json['widgetDialogueChatViewChoose'] as String,

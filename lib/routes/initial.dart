@@ -17,7 +17,7 @@ class InitialRoute extends ConsumerWidget {
           padding: .all(16),
           iconSize: 48,
           onPressed: () => context.go('/continue'),
-          tooltip: t.value?.widgetInitialStartPlaying ?? 'Start Playing',
+          tooltip: t.value?.routeInitialStartPlaying ?? 'Start Playing',
           icon: const Icon(Icons.arrow_forward),
         ),
       ),

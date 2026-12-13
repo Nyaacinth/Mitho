@@ -186,8 +186,7 @@ class _SaveStoreErrorPage extends StatelessWidget {
                 builder: (context, ref, child) {
                   final t = ref.watch(localizationTextsProvider);
                   return Text(
-                    t.value?.widgetDialogueCouldNotOpenSaveStorage ??
-                        'Could not open save storage.',
+                    t.value?.routeDialogueCouldNotOpenSaveStorage ?? 'Could not open save storage.',
                     style: textTheme.titleMedium,
                     textAlign: .center,
                   );
@@ -206,7 +205,7 @@ class _SaveStoreErrorPage extends StatelessWidget {
                 label: Consumer(
                   builder: (context, ref, child) {
                     final t = ref.watch(localizationTextsProvider);
-                    return Text(t.value?.widgetDialogueRetry ?? 'Retry');
+                    return Text(t.value?.routeDialogueRetry ?? 'Retry');
                   },
                 ),
               ),
@@ -219,7 +218,7 @@ class _SaveStoreErrorPage extends StatelessWidget {
                     builder: (context, ref, child) {
                       final t = ref.watch(localizationTextsProvider);
                       return Text(
-                        t.value?.widgetContinueStartOver ?? 'Start Over',
+                        t.value?.routeContinueStartOver ?? 'Start Over',
                       );
                     },
                   ),
