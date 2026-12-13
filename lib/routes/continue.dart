@@ -77,6 +77,7 @@ class _ContinueRouteState extends ConsumerState<ContinueRoute> {
 
   @override
   Widget build(BuildContext context) {
+    final t = ref.watch(localizationTextsProvider);
     return Scaffold(
       body: FutureBuilder<DialogueSaveData?>(
         future: _saveFuture,
@@ -87,27 +88,22 @@ class _ContinueRouteState extends ConsumerState<ContinueRoute> {
 
           if (snapshot.hasError) {
             final error = snapshot.error!;
-            return Consumer(
-              builder: (context, ref, child) {
-                final t = ref.watch(localizationTextsProvider);
-                return _MessagePage(
-                  title:
-                      t.value?.routeContinueCouldNotLoadSavedDialogue ??
-                      'Could not load saved dialogue',
-                  message: error is DialogueSaveException ? error.message : '$error',
-                  actions: [
-                    OutlinedButton(
-                      autofocus: true,
-                      onPressed: _retry,
-                      child: Text(t.value?.routeContinueRetryLoading ?? 'Retry Loading'),
-                    ),
-                    OutlinedButton(
-                      onPressed: () => _startFromBeginning(),
-                      child: Text(t.value?.routeContinueStartOver ?? 'Start Over'),
-                    ),
-                  ],
-                );
-              },
+            return _MessagePage(
+              title:
+                  t.value?.routeContinueCouldNotLoadSavedDialogue ??
+                  'Could not load saved dialogue',
+              message: error is DialogueSaveException ? error.message : '$error',
+              actions: [
+                OutlinedButton(
+                  autofocus: true,
+                  onPressed: _retry,
+                  child: Text(t.value?.routeContinueRetryLoading ?? 'Retry Loading'),
+                ),
+                OutlinedButton(
+                  onPressed: () => _startFromBeginning(),
+                  child: Text(t.value?.routeContinueStartOver ?? 'Start Over'),
+                ),
+              ],
             );
           }
 
