@@ -8,14 +8,14 @@ import '../models/dialogue_save_data/dialogue_save_store.dart';
 import '../models/localization_texts_provider.dart';
 
 /// Asks the player whether to resume the dialogue found in the save slot.
-class ContinuePage extends ConsumerStatefulWidget {
+class ContinueRoute extends ConsumerStatefulWidget {
   const new({super.key});
 
   @override
-  ConsumerState<ContinuePage> createState() => _ContinuePageState();
+  ConsumerState<ContinueRoute> createState() => _ContinueRouteState();
 }
 
-class _ContinuePageState extends ConsumerState<ContinuePage> {
+class _ContinueRouteState extends ConsumerState<ContinueRoute> {
   late Future<DialogueSaveData?> _saveFuture;
   DialogueSaveStore? _store;
   int _loadGeneration = 0;

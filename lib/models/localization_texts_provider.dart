@@ -15,6 +15,7 @@ final localizationTextsProvider = FutureProvider<LocalizationTexts>(
 );
 
 class const LocalizationTexts({
+  required final String widgetInitialStartPlaying,
   required final String widgetContinueCouldNotLoadSavedDialogue,
   required final String widgetContinueRetryLoading,
   required final String widgetContinueStartOver,
@@ -36,6 +37,7 @@ class const LocalizationTexts({
 }) {
   factory fromJson(Map<String, dynamic> json) {
     return .new(
+      widgetInitialStartPlaying: json['widgetInitialStartPlaying'] as String,
       widgetContinueCouldNotLoadSavedDialogue:
           json['widgetContinueCouldNotLoadSavedDialogue'] as String,
       widgetContinueRetryLoading: json['widgetContinueRetryLoading'] as String,

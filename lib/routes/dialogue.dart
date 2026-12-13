@@ -13,7 +13,7 @@ const _yarnHeaderPath = 'assets/dialogue/@header.yarn';
 const _yarnSourcePaths = <String>['assets/dialogue/@main.yarn'];
 const _entryNode = 'Start';
 
-class Dialogue extends ConsumerWidget {
+class DialogueRoute extends ConsumerWidget {
   const new({super.key, this.resume = false});
 
   /// Whether to load the save slot and resume it.

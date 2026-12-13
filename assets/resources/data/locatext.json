@@ -1,4 +1,5 @@
 {
+    "widgetInitialStartPlaying": "Start Playing",
     "widgetContinueCouldNotLoadSavedDialogue": "Could not load saved dialogue",
     "widgetContinueRetryLoading": "Retry Loading",
     "widgetContinueStartOver": "Start Over",
