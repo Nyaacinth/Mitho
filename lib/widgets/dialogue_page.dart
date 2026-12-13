@@ -13,6 +13,13 @@ import 'dialogue_chat_view.dart';
 /// Loads `__Jenny_Header`, with one or more `.yarn` assets and displays them
 /// with [DialogueChatView].
 ///
+/// - Notes on ctor param [yarnSourcePaths]
+///
+/// Please do split scripts, don't just load one single over-sized script
+/// because that will block main thread (`compute()` cannot help). That can go
+/// to a point where OS would ask the user to kill the app or straight kill the
+/// app for the user.
+///
 /// - Notes on ctor param [configureProject]
 ///
 /// Users **Shall NOT** register impure functions, especially those writes to
