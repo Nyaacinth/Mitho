@@ -36,6 +36,7 @@ class DialoguePage extends StatefulWidget {
     required this.yarnHeaderPath,
     required this.yarnSourcePaths,
     required this.entryNode,
+    this.titleOverride,
     this.resumeFrom,
     this.autoAdvance = true,
     this.bubbleAnimationDuration = const Duration(milliseconds: 300),
@@ -51,6 +52,9 @@ class DialoguePage extends StatefulWidget {
   /// Saved dialogue to resume when this page is first created. Restarting the
   /// dialogue starts from [entryNode] instead.
   final DialogueSaveData? resumeFrom;
+
+  /// Override title with given content
+  final String? titleOverride;
 
   /// Whether lines should advance without waiting user to press
   /// "Continue".
@@ -159,7 +163,7 @@ class _DialoguePageState extends State<DialoguePage> {
                 builder: (context, ref, child) {
                   final t = ref.watch(localizationTextsProvider);
                   return Text(
-                    t.value?.widgetDialoguePageNoTitle ?? '<No Title>',
+                    widget.titleOverride ?? t.value?.widgetDialoguePageNoTitle ?? '<No Title>',
                     style: titleStyle,
                   );
                 },
@@ -173,7 +177,8 @@ class _DialoguePageState extends State<DialoguePage> {
                     builder: (context, ref, child) {
                       final t = ref.watch(localizationTextsProvider);
                       return Text(
-                        nodeDisplayName ??
+                        widget.titleOverride ??
+                            nodeDisplayName ??
                             nodeTitle ??
                             t.value?.widgetDialoguePageNoTitle ??
                             '<No Title>',
