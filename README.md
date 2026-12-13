@@ -16,7 +16,7 @@ For example:
 
 And more...
 
-Since upstream Yarn Spinner tooling does not allow writing commands (and many other things) in top level. This project uses a hacky method, `__Jenny_Header` to make upstream tooling happy while in runtime strips out that node declaration and instead make everything inside top-level. So `__Jenny_Header` is not a real node, don't try to jump to or to interact with it by any methods, it won't work. Also don't "define" any other nodes in header file, also because everything else is stripped out.
+Since upstream Yarn Spinner tooling does not allow writing commands (and many other things) in top level. This project uses a hacky method, `__Jenny_Header` to make upstream tooling happy while in runtime strips out that node declaration and instead make everything inside top-level. So `__Jenny_Header` is not a real node, don't try to jump to or to interact with it by any methods, it won't work. Also don't "define" any other nodes in header file, because everything else is stripped out.
 
 While upstream have different solutions to the same problem, [Visit Command](https://docs.flame-engine.org/latest/other_modules/jenny/language/commands/visit.html) is jenny's solution to stack-like node navigation. Check it out among other useful [Misc Commands Docs](https://docs.flame-engine.org/latest/other_modules/jenny/language/expressions/functions/misc.html#).
 

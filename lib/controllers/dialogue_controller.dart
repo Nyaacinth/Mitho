@@ -80,7 +80,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
   ///
   /// Important: functions shall be pure compute functions without side effects,
   /// or only read external information without writing to external. Failing to
-  /// to comply would likely cause unintended external mutations after disposal.
+  /// comply would likely cause unintended external mutations after disposal.
   final ProjectConfigurator? configureProject;
 
   final bool strictCharacterNames;
