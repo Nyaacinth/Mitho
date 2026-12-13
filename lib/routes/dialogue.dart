@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/dialogue_save_data/dialogue_save_data.dart';
+import '../models/dialogue_save_data/dialogue_save_exception.dart';
 import '../models/dialogue_save_data/dialogue_save_store.dart';
 import '../models/localization_texts_provider.dart';
 import '../utils/dialogue_markup/dialogue_markup_renderer.dart';
@@ -21,6 +22,7 @@ class DialogueRoute extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final t = ref.watch(localizationTextsProvider);
     if (resume) {
       return ref
           .watch(dialogueResumeProvider)
@@ -29,9 +31,25 @@ class DialogueRoute extends ConsumerWidget {
                 save == null ? const _ResumeFallback() : _dialoguePage(context, ref, save),
             loading: () => const _SaveStoreLoadingPage(),
             error: (error, stackTrace) => _SaveStoreErrorPage(
+              title:
+                  t.value?.routeContinueCouldNotLoadSavedDialogue ??
+                  'Could not load saved dialogue',
               error: error,
               onRetry: () => ref.invalidate(saveStoreWithPrefsProvider),
-              onStartOver: () => context.replace('/dialogue'),
+              onStartOver: () async {
+                final store = ref.read(saveStoreWithPrefsProvider).value;
+                if (store != null) {
+                  try {
+                    await store.clear();
+                  } on DialogueSaveException {
+                    // Starting over is still better than being stuck on a bad
+                    // save.
+                  }
+                }
+                if (context.mounted) {
+                  context.replace('/dialogue');
+                }
+              },
             ),
           );
     }
@@ -115,6 +133,7 @@ class DialogueRoute extends ConsumerWidget {
           ),
           loading: () => const _SaveStoreLoadingPage(),
           error: (error, stackTrace) => _SaveStoreErrorPage(
+            title: t.value?.routeDialogueCouldNotOpenSaveStorage ?? 'Could not open save storage.',
             error: error,
             onRetry: () => ref.invalidate(saveStoreWithPrefsProvider),
           ),
@@ -166,8 +185,14 @@ class _SaveStoreLoadingPage extends StatelessWidget {
 }
 
 class _SaveStoreErrorPage extends StatelessWidget {
-  const new({required this.error, required this.onRetry, this.onStartOver});
+  const new({
+    required this.title,
+    required this.error,
+    required this.onRetry,
+    this.onStartOver,
+  });
 
+  final String title;
   final Object error;
   final VoidCallback onRetry;
 
@@ -184,15 +209,10 @@ class _SaveStoreErrorPage extends StatelessWidget {
           child: Column(
             mainAxisSize: .min,
             children: [
-              Consumer(
-                builder: (context, ref, child) {
-                  final t = ref.watch(localizationTextsProvider);
-                  return Text(
-                    t.value?.routeDialogueCouldNotOpenSaveStorage ?? 'Could not open save storage.',
-                    style: textTheme.titleMedium,
-                    textAlign: .center,
-                  );
-                },
+              Text(
+                title,
+                style: textTheme.titleMedium,
+                textAlign: .center,
               ),
               const SizedBox(height: 8),
               SelectableText(

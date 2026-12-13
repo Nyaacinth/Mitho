@@ -317,15 +317,32 @@ class DialogueController extends ChangeNotifier with DialogueView {
       _isTyping = true;
       _notify();
       // Race against disposal so a view that goes away cannot keep the dialogue
-      // alive while its delay future is suspended.
-      await Future.any<void>([
-        delay(message),
-        _disposalSignal.future,
-      ]);
-      if (_disposed) {
-        throw const _DialogueCancelled();
+      // alive while its delay future is suspended. Presentation failures must
+      // not stop the dialogue (and must not leave Jenny's runner waiting on a
+      // future that will never complete), so they are reported and ignored.
+      try {
+        await Future.any<void>([
+          Future<void>.sync(() => delay(message)),
+          _disposalSignal.future,
+        ]);
+      } catch (error, stackTrace) {
+        if (!_disposed) {
+          FlutterError.reportError(
+            FlutterErrorDetails(
+              exception: error,
+              stack: stackTrace,
+              library: 'mitho',
+              context: ErrorDescription(
+                'while waiting for a dialogue line delay',
+              ),
+            ),
+          );
+        }
       }
       _isTyping = false;
+      if (_disposed) {
+        return Completer<bool>().future;
+      }
     }
 
     _addMessage(message);

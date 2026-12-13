@@ -11,36 +11,28 @@ final Map<String, DialogueEmbedWidgetBuilder> embedBuilders = {
   'image': (context, node) {
     final assetKey = node.parameters['key'];
     if (assetKey is! String) {
-      return Container(
-        width: 80,
-        height: 80,
-        alignment: .center,
-        color: Colors.red,
-        child: const Text(
-          'ERR_KEY',
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: .w600,
-            fontSize: 16.0,
-          ),
-        ),
-      );
+      return _imageEmbedErrorPlaceholder('ERR_KEY');
     }
     final width = node.parameters['width'];
     final height = node.parameters['height'];
     final alt = node.parameters['alt'];
+    final imageWidth = (width is num && width.isFinite && width >= 0) ? width.toDouble() : null;
+    final imageHeight = (height is num && height.isFinite && height >= 0)
+        ? height.toDouble()
+        : null;
     return Consumer(
       builder: (context, ref, child) {
         final t = ref.watch(localizationTextsProvider);
         return Image.asset(
           assetKey,
-          width: (width is num && width.isFinite && !width.isNaN && width >= 0)
-              ? width.toDouble()
-              : null,
-          height: (height is num && height.isFinite && !height.isNaN && height >= 0)
-              ? height.toDouble()
-              : null,
+          width: imageWidth,
+          height: imageHeight,
           fit: .contain,
+          errorBuilder: (context, error, stackTrace) => _imageEmbedErrorPlaceholder(
+            'ERR_RES',
+            width: imageWidth,
+            height: imageHeight,
+          ),
           semanticLabel: alt is String
               ? alt
               : t.value?.widgetDialogueChatViewImageWithoutDescription ??
@@ -50,3 +42,20 @@ final Map<String, DialogueEmbedWidgetBuilder> embedBuilders = {
     );
   },
 };
+
+Widget _imageEmbedErrorPlaceholder(String label, {double? width, double? height}) {
+  return Container(
+    width: width ?? 80,
+    height: height ?? 80,
+    alignment: .center,
+    color: Colors.red,
+    child: Text(
+      label,
+      style: const TextStyle(
+        color: Colors.white,
+        fontWeight: .w600,
+        fontSize: 16.0,
+      ),
+    ),
+  );
+}

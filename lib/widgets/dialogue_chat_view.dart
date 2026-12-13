@@ -71,7 +71,8 @@ class DialogueChatView extends StatefulWidget {
   /// Upper bounds applied to the computed typing delay.
   final Duration maxTypingDelay;
 
-  /// When provided, a replay button is shown after the dialogue finishes.
+  /// When provided, a replay button is shown after the dialogue finishes or
+  /// stops with an error.
   final VoidCallback? onRestart;
 
   /// Renderer used for Jenny markup in lines and options.
@@ -549,7 +550,12 @@ class _DialogueChatViewState extends State<DialogueChatView> with WidgetsBinding
                   );
                 },
               ),
-              if (_messages.isEmpty && _removingMessageCount == 0 && !controller.isTyping)
+              if (_messages.isEmpty &&
+                  _removingMessageCount == 0 &&
+                  !controller.isTyping &&
+                  !controller.isAwaitingChoice &&
+                  !controller.isFinished &&
+                  controller.error == null)
                 IgnorePointer(
                   child: Center(
                     child: Consumer(
@@ -752,7 +758,7 @@ class _InteractionPanel extends StatelessWidget {
     final Widget? content;
 
     if (controller.error != null) {
-      content = _ErrorPanel(error: controller.error!);
+      content = _ErrorPanel(error: controller.error!, onRestart: onRestart);
     } else if (controller.isAwaitingChoice) {
       int? firstAvailableIndex;
       for (final option in controller.choiceOptions) {
@@ -978,9 +984,13 @@ class _TypingDotsState extends State<_TypingDots> with SingleTickerProviderState
 }
 
 class _ErrorPanel extends StatelessWidget {
-  const new({required this.error});
+  const new({required this.error, this.onRestart});
 
   final Object error;
+
+  /// Restarts the dialogue from its entry node, so a script error is not a
+  /// dead end.
+  final VoidCallback? onRestart;
 
   @override
   Widget build(BuildContext context) {
@@ -1007,6 +1017,22 @@ class _ErrorPanel extends StatelessWidget {
             color: theme.colorScheme.onErrorContainer,
           ),
         ),
+        if (onRestart != null) ...[
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            autofocus: true,
+            onPressed: onRestart,
+            icon: const Icon(Icons.replay),
+            label: Consumer(
+              builder: (context, ref, child) {
+                final t = ref.watch(localizationTextsProvider);
+                return Text(
+                  t.value?.widgetDialoguePageRestartDialogue ?? 'Restart Dialogue',
+                );
+              },
+            ),
+          ),
+        ],
       ],
     );
   }
