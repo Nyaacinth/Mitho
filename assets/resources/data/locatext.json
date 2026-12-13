@@ -1,4 +1,5 @@
 {
+    "routeInitialTopicTitle": null,
     "routeInitialStartPlaying": "Start Playing",
     "routeContinueCouldNotLoadSavedDialogue": "Could not load saved dialogue",
     "routeContinueRetryLoading": "Retry Loading",
@@ -7,6 +8,7 @@
     "routeContinueContinue": "Continue",
     "routeDialogueCouldNotOpenSaveStorage": "Could not open save storage.",
     "routeDialogueRetry": "Retry",
+    "routeDialogueTitleOverride": null,
     "widgetDialogueChatViewTheDialogueIsStarting": "Starting...",
     "widgetDialogueChatViewChoose": "Choose...",
     "widgetDialogueChatViewContinue": "Continue",

@@ -15,6 +15,7 @@ final localizationTextsProvider = FutureProvider<LocalizationTexts>(
 );
 
 class const LocalizationTexts({
+  required final String? routeInitialTopicTitle,
   required final String routeInitialStartPlaying,
   required final String routeContinueCouldNotLoadSavedDialogue,
   required final String routeContinueRetryLoading,
@@ -23,6 +24,7 @@ class const LocalizationTexts({
   required final String routeContinueContinue,
   required final String routeDialogueCouldNotOpenSaveStorage,
   required final String routeDialogueRetry,
+  required final String? routeDialogueTitleOverride,
   required final String widgetDialogueChatViewTheDialogueIsStarting,
   required final String widgetDialogueChatViewChoose,
   required final String widgetDialogueChatViewContinue,
@@ -37,6 +39,7 @@ class const LocalizationTexts({
 }) {
   factory fromJson(Map<String, dynamic> json) {
     return .new(
+      routeInitialTopicTitle: json['routeInitialTopicTitle'] as String?,
       routeInitialStartPlaying: json['routeInitialStartPlaying'] as String,
       routeContinueCouldNotLoadSavedDialogue:
           json['routeContinueCouldNotLoadSavedDialogue'] as String,
@@ -47,6 +50,7 @@ class const LocalizationTexts({
       routeContinueContinue: json['routeContinueContinue'] as String,
       routeDialogueCouldNotOpenSaveStorage: json['routeDialogueCouldNotOpenSaveStorage'] as String,
       routeDialogueRetry: json['routeDialogueRetry'] as String,
+      routeDialogueTitleOverride: json['routeDialogueTitleOverride'] as String?,
       widgetDialogueChatViewTheDialogueIsStarting:
           json['widgetDialogueChatViewTheDialogueIsStarting'] as String,
       widgetDialogueChatViewChoose: json['widgetDialogueChatViewChoose'] as String,

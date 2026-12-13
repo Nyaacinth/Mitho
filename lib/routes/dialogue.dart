@@ -43,6 +43,7 @@ class DialogueRoute extends ConsumerWidget {
     WidgetRef ref,
     DialogueSaveData? resumeFrom,
   ) {
+    final t = ref.watch(localizationTextsProvider);
     return ref
         .watch(saveStoreWithPrefsProvider)
         .when(
@@ -51,6 +52,7 @@ class DialogueRoute extends ConsumerWidget {
             yarnSourcePaths: _yarnSourcePaths,
             entryNode: _entryNode,
             resumeFrom: resumeFrom,
+            titleOverride: t.value?.routeDialogueTitleOverride,
             markupRenderer: DialogueMarkupRenderer(embedBuilders: embedBuilders),
             configureProject: (project, controller) {
               // Resolve the store when the command runs. A running dialogue
