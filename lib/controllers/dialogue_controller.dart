@@ -50,6 +50,13 @@ typedef ProjectConfigurator = void Function(
   DialogueController controller,
 );
 
+/// Waits before a line is appended to the dialogue log.
+///
+/// The future may stay pending for as long as the presentation needs; the
+/// chat view uses that to pause a typing delay while the app is backgrounded.
+/// See [DialogueController.lineDelay].
+typedef DialogueLineDelay = Future<void> Function(DialogueMessage message);
+
 /// Drives a Jenny dialogue and exposes its state as plain values for Flutter.
 ///
 /// The controller is itself a [DialogueView]: Jenny sends it lines and choice
@@ -90,6 +97,18 @@ class DialogueController extends ChangeNotifier with DialogueView {
   /// pinned to the bottom) and keeps its own diff bounded by this value.
   final int maxMessages;
 
+  /// Optional presentation delay applied just before a line is appended.
+  ///
+  /// The line is withheld while the returned future is pending, [isTyping] is
+  /// true, and the line is not yet in [messages]. Chat views can use that to
+  /// show a "typing" indicator and keep the line hidden until the delay is
+  /// over. Suspending the future (for example while the app is backgrounded)
+  /// suspends the dialogue without losing the line.
+  ///
+  /// Set this before the line is delivered. The chat view owns the value and
+  /// clears it when it is disposed.
+  DialogueLineDelay? lineDelay;
+
   YarnProject? _project;
   final List<DialogueMessage> _messages = [];
   int _trimmedMessageCount = 0;
@@ -102,6 +121,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
 
   bool _hasStarted = false;
   bool _isRunning = false;
+  bool _isTyping = false;
   bool _isWaitingForAdvance = false;
   bool _isAwaitingChoice = false;
   bool _isFinished = false;
@@ -141,6 +161,11 @@ class DialogueController extends ChangeNotifier with DialogueView {
 
   /// True while the dialogue runner is executing.
   bool get isRunning => _isRunning;
+
+  /// True while a line is being "typed" before it is added to [messages].
+  ///
+  /// This is only ever true when a [lineDelay] is added.
+  bool get isTyping => _isTyping;
 
   /// True when the dialogue is paused on a line and waiting for the player.
   bool get isWaitingForAdvance => _isWaitingForAdvance;
@@ -219,6 +244,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
       }
     } finally {
       _isRunning = false;
+      _isTyping = false;
       _isWaitingForAdvance = false;
       _isAwaitingChoice = false;
       _lineCompleter = null;
@@ -278,17 +304,31 @@ class DialogueController extends ChangeNotifier with DialogueView {
   }
 
   Future<bool> _presentLine(DialogueLine line) async {
-    _addMessage(
-      DialogueMessage(
-        text: line.text,
-        role: line.character == null
-            ? DialogueMessageRole.narration
-            : DialogueMessageRole.character,
-        speaker: line.character?.name,
-        tags: List.unmodifiable(line.tags),
-        markup: _markupSnapshot(line.attributes),
-      ),
+    final message = DialogueMessage(
+      text: line.text,
+      role: line.character == null ? DialogueMessageRole.narration : DialogueMessageRole.character,
+      speaker: line.character?.name,
+      tags: List.unmodifiable(line.tags),
+      markup: _markupSnapshot(line.attributes),
     );
+
+    final delay = lineDelay;
+    if (delay != null) {
+      _isTyping = true;
+      _notify();
+      // Race against disposal so a view that goes away cannot keep the dialogue
+      // alive while its delay future is suspended.
+      await Future.any<void>([
+        delay(message),
+        _disposalSignal.future,
+      ]);
+      if (_disposed) {
+        throw const _DialogueCancelled();
+      }
+      _isTyping = false;
+    }
+
+    _addMessage(message);
 
     final completer = Completer<bool>();
     _lineCompleter = completer;
@@ -399,6 +439,8 @@ class DialogueController extends ChangeNotifier with DialogueView {
   @override
   void dispose() {
     _disposed = true;
+    _isTyping = false;
+    lineDelay = null;
 
     final project = _project;
     if (project != null) {

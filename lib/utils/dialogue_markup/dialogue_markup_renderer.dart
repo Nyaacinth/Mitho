@@ -32,59 +32,81 @@ class DialogueMarkupRenderer {
     TextStyle? style,
     TextAlign? textAlign,
   }) {
+    final span = buildTextSpan(context, content, style: style);
+    if (span == null) {
+      return const SizedBox.shrink();
+    }
+    return Text.rich(span, textAlign: textAlign);
+  }
+
+  /// Builds the [InlineSpan] that [build] renders.
+  ///
+  /// Returns null when [content] would render nothing.
+  ///
+  /// When [forMeasurement] is true, embedded widgets are replaced with a
+  /// single space. [TextPainter] cannot lay out a [WidgetSpan] without
+  /// placeholder dimensions, so this variant is safe to use for measuring the
+  /// text with a [TextPainter].
+  InlineSpan? buildTextSpan(
+    BuildContext context,
+    DialogueContent content, {
+    TextStyle? style,
+    bool forMeasurement = false,
+  }) {
     final baseStyle = style ?? DefaultTextStyle.of(context).style;
 
     if (content.isEmpty) {
-      return const SizedBox.shrink();
+      return null;
     }
 
     final isPlainText = content.nodes.every(
       (node) => node is DialogueTextNode && node.markup.isEmpty,
     );
+    final spans = <InlineSpan>[];
     if (isPlainText) {
       final text = content.nodes.whereType<DialogueTextNode>().map((node) => node.text).join();
-      return Text(text, style: baseStyle, textAlign: textAlign);
-    }
-
-    final spans = <InlineSpan>[];
-    for (final node in content.nodes) {
-      switch (node) {
-        case DialogueTextNode():
-          spans.add(
-            TextSpan(
-              text: node.text,
-              style: resolveStyle(node.markup, baseStyle),
-            ),
-          );
-        case DialogueZeroWidthNode() when node.name.toLowerCase() == 'br':
-          // handles line break tags [br/], which is not possible with plain yarn scripts
-          spans.add(
-            TextSpan(
-              text: '\n',
-              style: baseStyle,
-            ),
-          );
-        case DialogueZeroWidthNode():
-          // handles embed nodes
-          final builder = embedBuilders[node.name.toLowerCase()];
-          if (builder != null) {
+      spans.add(TextSpan(text: text, style: baseStyle));
+    } else {
+      for (final node in content.nodes) {
+        switch (node) {
+          case DialogueTextNode():
             spans.add(
-              WidgetSpan(
-                alignment: .middle,
-                child: builder(context, node),
+              TextSpan(
+                text: node.text,
+                style: resolveStyle(node.markup, baseStyle),
               ),
             );
-          }
+          case DialogueZeroWidthNode() when node.name.toLowerCase() == 'br':
+            // handles line break tags [br/], which is not possible with plain yarn scripts
+            spans.add(
+              TextSpan(
+                text: '\n',
+                style: baseStyle,
+              ),
+            );
+          case DialogueZeroWidthNode():
+            // handles embed nodes
+            final builder = embedBuilders[node.name.toLowerCase()];
+            if (builder != null) {
+              if (forMeasurement) {
+                spans.add(TextSpan(text: ' ', style: baseStyle));
+              } else {
+                spans.add(
+                  WidgetSpan(
+                    alignment: .middle,
+                    child: builder(context, node),
+                  ),
+                );
+              }
+            }
+        }
       }
     }
 
     if (spans.isEmpty) {
-      return const SizedBox.shrink();
+      return null;
     }
-    return Text.rich(
-      TextSpan(style: baseStyle, children: spans),
-      textAlign: textAlign,
-    );
+    return TextSpan(style: baseStyle, children: spans);
   }
 
   /// Applies the supported tags from outer to inner.

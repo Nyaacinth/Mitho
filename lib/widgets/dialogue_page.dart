@@ -37,6 +37,7 @@ class DialoguePage extends StatefulWidget {
     required this.yarnSourcePaths,
     required this.entryNode,
     this.resumeFrom,
+    this.autoAdvance = true,
     this.bubbleAnimationDuration = const Duration(milliseconds: 300),
     this.maxMessages = 500,
     this.configureProject,
@@ -50,6 +51,14 @@ class DialoguePage extends StatefulWidget {
   /// Saved dialogue to resume when this page is first created. Restarting the
   /// dialogue starts from [entryNode] instead.
   final DialogueSaveData? resumeFrom;
+
+  /// Whether lines should advance without waiting user to press
+  /// "Continue".
+  ///
+  /// The chat view shows a typing indicator whose delay is derived from the
+  /// next line's rendered text size. Auto-advance is suspended while the app
+  /// is not in the foreground.
+  final bool autoAdvance;
 
   final Duration bubbleAnimationDuration;
   final int maxMessages;
@@ -259,6 +268,7 @@ class _DialoguePageState extends State<DialoguePage> {
     return DialogueChatView(
       controller: controller,
       onRestart: _load,
+      autoAdvance: widget.autoAdvance,
       bubbleAnimationDuration: widget.bubbleAnimationDuration,
       markupRenderer: widget.markupRenderer,
     );

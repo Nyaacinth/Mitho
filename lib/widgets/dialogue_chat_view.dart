@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,12 +12,25 @@ import '../utils/name_colors.dart';
 
 const _markupParser = DialogueMarkupParser();
 
+/// Horizontal padding inside a dialogue bubble, used to measure text with the
+/// same width the bubble will give it.
+const _bubbleHorizontalPadding = 14.0;
+
+/// Unknown lifecycle state (for example in tests) is treated as foreground.
+bool _isForegroundState(AppLifecycleState? state) =>
+    state == null || state == AppLifecycleState.resumed;
+
 /// A chat-like view for a [DialogueController].
 ///
 /// Lines appear in a scrolling history. When Jenny is waiting on a line the
 /// view shows a "Continue" button; when it is waiting on a choice set the view
 /// shows the available options. Those two interactions are the only things the
 /// UI needs to do for a dialogue to progress.
+///
+/// When [autoAdvance] is true, lines are advanced automatically. Before each
+/// line appears, a typing indicator is shown for a delay derived from the size
+/// of the line's rendered text, so the previous line stays readable while the
+/// next one is "typed".
 ///
 /// Note 1: All-disabled choice set deadlocks the UI, make sure you have an
 /// always avaliable escape option when authoring dialogue.
@@ -23,13 +39,37 @@ class DialogueChatView extends StatefulWidget {
     super.key,
     required this.controller,
     this.onRestart,
+    this.autoAdvance = false,
+    this.typingAreaPerSecond = 5000,
+    this.minTypingDelay = const Duration(milliseconds: 350),
+    this.maxTypingDelay = const Duration(seconds: 4),
     this.markupRenderer = const DialogueMarkupRenderer(),
     this.bubbleAnimationDuration = const Duration(milliseconds: 300),
-  });
+  }) : assert(typingAreaPerSecond > 0),
+       assert(maxTypingDelay >= minTypingDelay);
 
   final DialogueController controller;
 
   final Duration bubbleAnimationDuration;
+
+  /// When true, lines are advanced without waiting for a "Continue" press.
+  ///
+  /// The delay before each line is shown acts as the reading time for the
+  /// previous line.
+  /// Auto-advance and the typing delay are suspended while the app is not in
+  /// [AppLifecycleState.resumed].
+  final bool autoAdvance;
+
+  /// Rendered text area, in logical pixels squared, that is "typed" per second.
+  ///
+  /// Larger values make the typing indicator shorter. Used by [autoAdvance]
+  final double typingAreaPerSecond;
+
+  /// Lower bounds applied to the computed typing delay.
+  final Duration minTypingDelay;
+
+  /// Upper bounds applied to the computed typing delay.
+  final Duration maxTypingDelay;
 
   /// When provided, a replay button is shown after the dialogue finishes.
   final VoidCallback? onRestart;
@@ -41,12 +81,17 @@ class DialogueChatView extends StatefulWidget {
   State<DialogueChatView> createState() => _DialogueChatViewState();
 }
 
-class _DialogueChatViewState extends State<DialogueChatView> {
+class _DialogueChatViewState extends State<DialogueChatView> with WidgetsBindingObserver {
   final ScrollController _scrollController = ScrollController();
   final List<DialogueMessage> _messages = [];
   GlobalKey<AnimatedListState> _listKey = GlobalKey<AnimatedListState>();
   int _removingMessageCount = 0;
   bool _followScheduled = false;
+  bool _autoAdvanceScheduled = false;
+  bool _isForeground = true;
+  Completer<void>? _typingDelayCompleter;
+  Timer? _typingDelayTimer;
+  Duration _typingDelayDuration = Duration.zero;
   int? _syncedTrimmedCount;
   final nameColorsUtilityDarkMode = NameColors(lightness: 0.58);
   final nameColorsUtilityLightMode = NameColors(lightness: 0.45);
@@ -54,7 +99,10 @@ class _DialogueChatViewState extends State<DialogueChatView> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _isForeground = _isForegroundState(WidgetsBinding.instance.lifecycleState);
     widget.controller.addListener(_handleControllerChange);
+    _addLineDelay();
     _scheduleInitialMessages();
   }
 
@@ -62,14 +110,172 @@ class _DialogueChatViewState extends State<DialogueChatView> {
   void didUpdateWidget(covariant DialogueChatView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.controller != widget.controller) {
+      _cancelTypingDelay();
       oldWidget.controller.removeListener(_handleControllerChange);
+      oldWidget.controller.lineDelay = null;
       widget.controller.addListener(_handleControllerChange);
       _messages.clear();
       _listKey = GlobalKey<AnimatedListState>();
       _removingMessageCount = 0;
+      _autoAdvanceScheduled = false;
       _syncedTrimmedCount = null;
+      _addLineDelay();
       _scheduleInitialMessages();
       _scrollToBottom();
+    } else if (oldWidget.autoAdvance != widget.autoAdvance) {
+      _addLineDelay();
+      _maybeAutoAdvance();
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final isForeground = _isForegroundState(state);
+    if (_isForeground == isForeground) {
+      return;
+    }
+    _isForeground = isForeground;
+    if (isForeground) {
+      _resumeTypingDelay();
+      _maybeAutoAdvance();
+    } else {
+      _pauseTypingDelay();
+    }
+  }
+
+  /// Adds (or removes) the line delay used by typing mode.
+  ///
+  /// The delay needs this view's theme, text scale, and viewport width, so the
+  /// controller asks the view for it.
+  void _addLineDelay() {
+    if (widget.autoAdvance) {
+      widget.controller.lineDelay = _waitForTypingDelay;
+    } else {
+      widget.controller.lineDelay = null;
+      _cancelTypingDelay();
+    }
+  }
+
+  /// Computes how long to keep the next line hidden behind the typing bubble.
+  ///
+  /// The text is measured with the styling props of this widget instance.
+  /// The delay is proportional to the rendered ink area, so longer or wrapped lines take longer
+  /// to appear.
+  Duration _computeTypingDelay(DialogueMessage message) {
+    if (!mounted) {
+      return Duration.zero;
+    }
+
+    final theme = Theme.of(context);
+    final textStyle = theme.textTheme.bodyMedium?.copyWith(
+      fontStyle: message.role == DialogueMessageRole.narration ? FontStyle.italic : null,
+    );
+    final content = _markupParser.parse(message.text, message.markup);
+    final span = widget.markupRenderer.buildTextSpan(
+      context,
+      content,
+      style: textStyle,
+      forMeasurement: true,
+    );
+    if (span == null) {
+      return Duration.zero;
+    }
+
+    final size = MediaQuery.sizeOf(context);
+    final maxWidth = math.max(
+      1.0,
+      size.width * 0.78 - _bubbleHorizontalPadding * 2,
+    );
+    final painter = TextPainter(
+      text: span,
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout(maxWidth: maxWidth);
+
+    // LineMetrics.width is the actual ink width of that line, unlike
+    // TextPainter.width which can be the full layout width for wrapped text.
+    var area = 0.0;
+    for (final line in painter.computeLineMetrics()) {
+      area += line.width * line.height;
+    }
+    painter.dispose();
+
+    final milliseconds = (area / widget.typingAreaPerSecond * 1000).round();
+    final readingTime = milliseconds
+        .clamp(
+          widget.minTypingDelay.inMilliseconds,
+          widget.maxTypingDelay.inMilliseconds,
+        )
+        .toInt();
+
+    // The previous bubble might still be animating into place when this
+    // delay starts.
+    return widget.bubbleAnimationDuration + Duration(milliseconds: readingTime);
+  }
+
+  /// Withholds a line for the computed typing delay.
+  ///
+  /// The timer is suspended while the app is not resumed or in background to
+  /// prevent off-screen auto progressing.
+  Future<void> _waitForTypingDelay(DialogueMessage message) {
+    final delay = _computeTypingDelay(message);
+    if (!mounted || delay <= Duration.zero) {
+      return Future<void>.value();
+    }
+
+    _cancelTypingDelay();
+    final completer = Completer<void>();
+    _typingDelayCompleter = completer;
+    _typingDelayDuration = delay;
+    if (_isForeground) {
+      _startTypingDelayTimer();
+    }
+    return completer.future;
+  }
+
+  void _startTypingDelayTimer() {
+    if (_typingDelayTimer != null || _typingDelayCompleter == null) {
+      return;
+    }
+    _typingDelayTimer = Timer(_typingDelayDuration, _finishTypingDelay);
+  }
+
+  void _finishTypingDelay() {
+    _typingDelayTimer = null;
+    _typingDelayDuration = Duration.zero;
+    final completer = _typingDelayCompleter;
+    _typingDelayCompleter = null;
+    if (completer != null && !completer.isCompleted) {
+      completer.complete();
+    }
+  }
+
+  void _pauseTypingDelay() {
+    _typingDelayTimer?.cancel();
+    _typingDelayTimer = null;
+  }
+
+  void _resumeTypingDelay() {
+    if (_typingDelayCompleter == null) {
+      return;
+    }
+    _typingDelayTimer?.cancel();
+    _typingDelayTimer = null;
+    _startTypingDelayTimer();
+  }
+
+  /// Releases a pending delay without waiting for it to finish.
+  ///
+  /// Used when the view is disposed or auto-advance is turned off, so the
+  /// controller is not left waiting on a future nobody will complete.
+  void _cancelTypingDelay() {
+    _typingDelayTimer?.cancel();
+    _typingDelayTimer = null;
+    _typingDelayDuration = Duration.zero;
+    final completer = _typingDelayCompleter;
+    _typingDelayCompleter = null;
+    if (completer != null && !completer.isCompleted) {
+      completer.complete();
     }
   }
 
@@ -87,15 +293,19 @@ class _DialogueChatViewState extends State<DialogueChatView> {
       }
       final messagesAdded = _syncMessages();
       setState(() {});
-      if (messagesAdded) {
+      if (messagesAdded || widget.controller.isTyping) {
         _followBottom();
       }
+      _maybeAutoAdvance();
     });
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _cancelTypingDelay();
     widget.controller.removeListener(_handleControllerChange);
+    widget.controller.lineDelay = null;
     _scrollController.dispose();
     super.dispose();
   }
@@ -106,12 +316,41 @@ class _DialogueChatViewState extends State<DialogueChatView> {
     }
     final messagesAdded = _syncMessages();
     setState(() {});
-    if (messagesAdded) {
+    if (messagesAdded || widget.controller.isTyping) {
       _followBottom();
     }
     if (widget.controller.isAwaitingChoice) {
       _scrollToBottom();
     }
+    _maybeAutoAdvance();
+  }
+
+  /// Advances the current line once the view has rendered it.
+  ///
+  /// This is scheduled as a microtask so the bubble is in [_messages] before
+  /// the controller moves on. The next line's typing delay is what keeps the
+  /// new bubble on screen for the player to read.
+  void _maybeAutoAdvance() {
+    if (!mounted || !widget.autoAdvance || !_isForeground || _autoAdvanceScheduled) {
+      return;
+    }
+    final controller = widget.controller;
+    if (!controller.isWaitingForAdvance) {
+      return;
+    }
+    _autoAdvanceScheduled = true;
+    scheduleMicrotask(() {
+      _autoAdvanceScheduled = false;
+      if (!mounted ||
+          !widget.autoAdvance ||
+          !_isForeground ||
+          !identical(controller, widget.controller)) {
+        return;
+      }
+      if (controller.isWaitingForAdvance) {
+        controller.advance();
+      }
+    });
   }
 
   /// Brings [_messages] in sync with the controller and animates the difference.
@@ -310,7 +549,7 @@ class _DialogueChatViewState extends State<DialogueChatView> {
                   );
                 },
               ),
-              if (_messages.isEmpty && _removingMessageCount == 0)
+              if (_messages.isEmpty && _removingMessageCount == 0 && !controller.isTyping)
                 IgnorePointer(
                   child: Center(
                     child: Consumer(
@@ -327,9 +566,12 @@ class _DialogueChatViewState extends State<DialogueChatView> {
             ],
           ),
         ),
+        if (controller.isTyping)
+          const _TypingIndicatorRow(key: ValueKey('dialogue-typing-indicator')),
         _InteractionPanel(
           controller: controller,
           onRestart: widget.onRestart,
+          autoAdvance: widget.autoAdvance,
           markupRenderer: widget.markupRenderer,
         ),
       ],
@@ -457,7 +699,7 @@ class _DialogueBubble extends StatelessWidget {
       child: Container(
         constraints: BoxConstraints(maxWidth: maxWidth),
         margin: const .only(bottom: 12),
-        padding: const .symmetric(horizontal: 14, vertical: 10),
+        padding: const .symmetric(horizontal: _bubbleHorizontalPadding, vertical: 10),
         decoration: BoxDecoration(
           color: background,
           borderRadius: .only(
@@ -495,17 +737,19 @@ class _InteractionPanel extends StatelessWidget {
   const new({
     required this.controller,
     required this.markupRenderer,
+    required this.autoAdvance,
     this.onRestart,
   });
 
   final DialogueController controller;
   final DialogueMarkupRenderer markupRenderer;
+  final bool autoAdvance;
   final VoidCallback? onRestart;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final Widget content;
+    final Widget? content;
 
     if (controller.error != null) {
       content = _ErrorPanel(error: controller.error!);
@@ -549,20 +793,25 @@ class _InteractionPanel extends StatelessWidget {
         ],
       );
     } else if (controller.isWaitingForAdvance) {
-      content = SizedBox(
-        width: double.infinity,
-        child: OutlinedButton.icon(
-          autofocus: true,
-          onPressed: controller.advance,
-          icon: const Icon(Icons.arrow_forward),
-          label: Consumer(
-            builder: (context, ref, child) {
-              final t = ref.watch(localizationTextsProvider);
-              return Text(t.value?.widgetDialogueChatViewContinue ?? 'Continue');
-            },
-          ),
-        ),
-      );
+      content = autoAdvance
+          ? null
+          : SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                autofocus: true,
+                onPressed: controller.advance,
+                icon: const Icon(Icons.arrow_forward),
+                label: Consumer(
+                  builder: (context, ref, child) {
+                    final t = ref.watch(localizationTextsProvider);
+                    return Text(t.value?.widgetDialogueChatViewContinue ?? 'Continue');
+                  },
+                ),
+              ),
+            );
+    } else if (controller.isTyping) {
+      // The chat view renders the typing bubble above this panel instead.
+      content = null;
     } else if (controller.isFinished) {
       content = Row(
         children: [
@@ -593,19 +842,15 @@ class _InteractionPanel extends StatelessWidget {
         ],
       );
     } else if (controller.isRunning) {
-      content = Row(
-        children: [
-          const SizedBox(
-            width: 16,
-            height: 16,
-            child: CircularProgressIndicator(strokeWidth: 1),
-          ),
-          const SizedBox(width: 12),
-          Text('...', style: theme.textTheme.bodyMedium),
-        ],
-      );
+      // shall not display anything while the script <<wait ...>>
+      // ... and that includes typing bubble
+      content = null;
     } else {
-      content = const SizedBox.shrink();
+      content = null;
+    }
+
+    if (content == null) {
+      return const SizedBox.shrink();
     }
 
     final computedSize = MediaQuery.sizeOf(context);
@@ -630,6 +875,102 @@ class _InteractionPanel extends StatelessWidget {
               child: content,
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TypingIndicatorRow extends StatelessWidget {
+  const new({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const .fromLTRB(16, 0, 16, 12),
+        child: Align(
+          alignment: .centerLeft,
+          child: Container(
+            padding: const .symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerLow,
+              borderRadius: const .only(
+                topLeft: .circular(16),
+                topRight: .circular(16),
+                bottomLeft: .circular(4),
+                bottomRight: .circular(16),
+              ),
+            ),
+            child: const _TypingDots(),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _TypingDots extends StatefulWidget {
+  const new();
+
+  @override
+  State<_TypingDots> createState() => _TypingDotsState();
+}
+
+class _TypingDotsState extends State<_TypingDots> with SingleTickerProviderStateMixin {
+  static const _dotCount = 3;
+  static const _dotSize = 6.0;
+
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.onSurfaceVariant;
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        return Row(
+          mainAxisSize: .min,
+          children: [
+            for (var index = 0; index < _dotCount; index++)
+              Padding(
+                padding: .only(left: index == 0 ? 0 : 4),
+                child: _buildDot(index, color),
+              ),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _buildDot(int index, Color color) {
+    final phase = (_controller.value + index * 0.16) % 1.0;
+    final wave = math.sin(phase * math.pi * 2);
+    return Transform.translate(
+      offset: Offset(0, -1.5 * (0.5 + 0.5 * wave)),
+      child: Opacity(
+        opacity: 0.35 + 0.45 * (0.5 + 0.5 * wave),
+        child: Container(
+          width: _dotSize,
+          height: _dotSize,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
         ),
       ),
     );
