@@ -2,10 +2,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../configurable_constants/loca.dart';
 import '../models/dialogue_save_data/dialogue_save_data.dart';
 import '../models/dialogue_save_data/dialogue_save_exception.dart';
 import '../models/dialogue_save_data/dialogue_save_store.dart';
-import '../models/localization_texts_provider.dart';
 
 /// Asks the player whether to resume the dialogue found in the save slot.
 class ContinueRoute extends ConsumerStatefulWidget {
@@ -77,7 +77,6 @@ class _ContinueRouteState extends ConsumerState<ContinueRoute> {
 
   @override
   Widget build(BuildContext context) {
-    final t = ref.watch(localizationTextsProvider);
     return Scaffold(
       body: FutureBuilder(
         future: _saveFuture,
@@ -89,19 +88,17 @@ class _ContinueRouteState extends ConsumerState<ContinueRoute> {
           if (snapshot.hasError) {
             final error = snapshot.error!;
             return _MessagePage(
-              title:
-                  t.value?.routeContinueCouldNotLoadSavedDialogue ??
-                  'Could not load saved dialogue',
+              title: loca.routeContinueCouldNotLoadSavedDialogue,
               message: error is DialogueSaveException ? error.message : '$error',
               actions: [
                 OutlinedButton(
                   autofocus: true,
                   onPressed: _retry,
-                  child: Text(t.value?.routeContinueRetryLoading ?? 'Retry Loading'),
+                  child: Text(loca.routeContinueRetryLoading),
                 ),
                 OutlinedButton(
                   onPressed: () => _startFromBeginning(),
-                  child: Text(t.value?.routeContinueStartOver ?? 'Start Over'),
+                  child: Text(loca.routeContinueStartOver),
                 ),
               ],
             );
@@ -159,16 +156,10 @@ class _ContinuePrompt extends StatelessWidget {
             mainAxisSize: .min,
             crossAxisAlignment: .center,
             children: [
-              Consumer(
-                builder: (context, ref, child) {
-                  final t = ref.watch(localizationTextsProvider);
-                  return Text(
-                    t.value?.routeContinueContinueFromWhereYouLeft ??
-                        'Continue from where you left?',
-                    style: headingStyle,
-                    textAlign: .center,
-                  );
-                },
+              Text(
+                loca.routeContinueContinueFromWhereYouLeft,
+                style: headingStyle,
+                textAlign: .center,
               ),
               const SizedBox(height: 16),
               Text(
@@ -181,22 +172,12 @@ class _ContinuePrompt extends StatelessWidget {
                 autofocus: true,
                 onPressed: onContinue,
                 icon: const Icon(Icons.play_arrow),
-                label: Consumer(
-                  builder: (context, ref, child) {
-                    final t = ref.watch(localizationTextsProvider);
-                    return Text(t.value?.routeContinueContinue ?? 'Continue');
-                  },
-                ),
+                label: Text(loca.routeContinueContinue),
               ),
               const SizedBox(height: 8),
               OutlinedButton.icon(
                 onPressed: onStartFromBeginning,
-                label: Consumer(
-                  builder: (context, ref, child) {
-                    final t = ref.watch(localizationTextsProvider);
-                    return Text(t.value?.routeContinueStartOver ?? 'Start Over');
-                  },
-                ),
+                label: Text(loca.routeContinueStartOver),
                 icon: const Icon(Icons.restart_alt),
               ),
             ],

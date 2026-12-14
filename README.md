@@ -35,3 +35,7 @@ In addition to everything above, this project defined `<<save "...msg">>` comman
 - `[image key="...assetKey" width=123? height=456? alt="...optional...desc" /]`
 
 In some cases, you might need to consult source code in this project or jenny.dart for actual runtime behaviour.
+
+## Configurable UI Content
+
+Check out `lib/configurable_constants` and edit.

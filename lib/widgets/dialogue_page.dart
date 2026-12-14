@@ -1,12 +1,11 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../configurable_constants/loca.dart';
 import '../controllers/dialogue_controller.dart';
 import '../models/dialogue_save_data/dialogue_save_data.dart';
-import '../models/localization_texts_provider.dart';
 import '../utils/dialogue_markup/dialogue_markup_renderer.dart';
 import 'dialogue_chat_view.dart';
 
@@ -159,63 +158,47 @@ class _DialoguePageState extends State<DialoguePage> {
       appBar: AppBar(
         toolbarHeight: kToolbarHeight * 0.8,
         title: controller == null
-            ? Consumer(
-                builder: (context, ref, child) {
-                  final t = ref.watch(localizationTextsProvider);
-                  return Text(
-                    widget.titleOverride ?? t.value?.widgetDialoguePageNoTitle ?? '<No Title>',
-                    style: titleStyle,
-                  );
-                },
+            ? Text(
+                widget.titleOverride ?? loca.widgetDialoguePageNoTitle,
+                style: titleStyle,
               )
             : ListenableBuilder(
                 listenable: controller,
                 builder: (context, _) {
                   final nodeTitle = controller.currentNodeTitle;
                   final nodeDisplayName = controller.currentNodeTags?['displayName'];
-                  return Consumer(
-                    builder: (context, ref, child) {
-                      final t = ref.watch(localizationTextsProvider);
-                      return Text(
-                        widget.titleOverride ??
-                            nodeDisplayName ??
-                            nodeTitle ??
-                            t.value?.widgetDialoguePageNoTitle ??
-                            '<No Title>',
-                        style: titleStyle,
-                      );
-                    },
+                  return Text(
+                    widget.titleOverride ??
+                        nodeDisplayName ??
+                        nodeTitle ??
+                        loca.widgetDialoguePageNoTitle,
+                    style: titleStyle,
                   );
                 },
               ),
         actions: [
-          Consumer(
-            builder: (context, ref, child) {
-              final t = ref.watch(localizationTextsProvider);
-              return MenuAnchor(
-                builder: (context, controller, child) {
-                  return IconButton(
-                    onPressed: () {
-                      if (controller.isOpen) {
-                        controller.close();
-                      } else {
-                        controller.open();
-                      }
-                    },
-                    tooltip: t.value?.widgetDialoguePageRestartDialogue ?? 'Restart Dialogue',
-                    icon: const Icon(Icons.refresh),
-                  );
+          MenuAnchor(
+            builder: (context, controller, child) {
+              return IconButton(
+                onPressed: () {
+                  if (controller.isOpen) {
+                    controller.close();
+                  } else {
+                    controller.open();
+                  }
                 },
-                menuChildren: [
-                  MenuItemButton(
-                    onPressed: _isLoading ? null : _load,
-                    child: Text(
-                      t.value?.widgetDialoguePageRestartDialogue ?? 'Restart Dialogue',
-                    ),
-                  ),
-                ],
+                tooltip: loca.widgetDialoguePageRestartDialogue,
+                icon: const Icon(Icons.refresh),
               );
             },
+            menuChildren: [
+              MenuItemButton(
+                onPressed: _isLoading ? null : _load,
+                child: Text(
+                  loca.widgetDialoguePageRestartDialogue,
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -235,16 +218,10 @@ class _DialoguePageState extends State<DialoguePage> {
           child: Column(
             mainAxisSize: .min,
             children: [
-              Consumer(
-                builder: (context, ref, child) {
-                  final t = ref.watch(localizationTextsProvider);
-                  return Text(
-                    t.value?.widgetDialoguePageCouldNotLoadTheYarnScript ??
-                        'Could not load the yarn script.',
-                    style: textTheme.titleMedium,
-                    textAlign: .center,
-                  );
-                },
+              Text(
+                loca.widgetDialoguePageCouldNotLoadTheYarnScript,
+                style: textTheme.titleMedium,
+                textAlign: .center,
               ),
               const SizedBox(height: 8),
               SelectableText(
@@ -256,12 +233,7 @@ class _DialoguePageState extends State<DialoguePage> {
               FilledButton.icon(
                 onPressed: _load,
                 icon: const Icon(Icons.refresh),
-                label: Consumer(
-                  builder: (context, ref, child) {
-                    final t = ref.watch(localizationTextsProvider);
-                    return Text(t.value?.widgetDialoguePageRetry ?? 'Retry');
-                  },
-                ),
+                label: Text(loca.widgetDialoguePageRetry),
               ),
             ],
           ),

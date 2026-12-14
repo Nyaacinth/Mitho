@@ -2,11 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../configurable_constants/jenny_configs.dart';
+import '../configurable_constants/loca.dart';
 import '../models/dialogue_save_data/dialogue_save_data.dart';
 import '../models/dialogue_save_data/dialogue_save_exception.dart';
 import '../models/dialogue_save_data/dialogue_save_store.dart';
-import '../models/localization_texts_provider.dart';
-import '../utils/asset_paths.dart';
 import '../utils/dialogue_markup/dialogue_markup_renderer.dart';
 import '../utils/embed_builders.dart';
 import '../widgets/dialogue_page.dart';
@@ -19,7 +19,6 @@ class DialogueRoute extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = ref.watch(localizationTextsProvider);
     if (resume) {
       return ref
           .watch(dialogueResumeProvider)
@@ -28,9 +27,7 @@ class DialogueRoute extends ConsumerWidget {
                 save == null ? const _ResumeFallback() : _dialoguePage(context, ref, save),
             loading: () => const _SaveStoreLoadingPage(),
             error: (error, stackTrace) => _SaveStoreErrorPage(
-              title:
-                  t.value?.routeContinueCouldNotLoadSavedDialogue ??
-                  'Could not load saved dialogue',
+              title: loca.routeContinueCouldNotLoadSavedDialogue,
               error: error,
               onRetry: () => ref.invalidate(saveStoreWithPrefsProvider),
               onStartOver: () async {
@@ -58,16 +55,15 @@ class DialogueRoute extends ConsumerWidget {
     WidgetRef ref,
     DialogueSaveData? resumeFrom,
   ) {
-    final t = ref.watch(localizationTextsProvider);
     return ref
         .watch(saveStoreWithPrefsProvider)
         .when(
           data: (_) => DialoguePage(
-            yarnHeaderPath: assetPaths.yarnHeaderPath,
-            yarnSourcePaths: assetPaths.yarnSourcePaths,
-            entryNode: assetPaths.entryNode,
+            yarnHeaderPath: jennyConfigs.yarnHeaderPath,
+            yarnSourcePaths: jennyConfigs.yarnSourcePaths,
+            entryNode: jennyConfigs.entryNode,
             resumeFrom: resumeFrom,
-            titleOverride: t.value?.routeDialogueTitleOverride,
+            titleOverride: loca.routeDialogueTitleOverride,
             markupRenderer: DialogueMarkupRenderer(embedBuilders: embedBuilders),
             configureProject: (project, controller) {
               // Resolve the store when the command runs. A running dialogue
@@ -130,7 +126,7 @@ class DialogueRoute extends ConsumerWidget {
           ),
           loading: () => const _SaveStoreLoadingPage(),
           error: (error, stackTrace) => _SaveStoreErrorPage(
-            title: t.value?.routeDialogueCouldNotOpenSaveStorage ?? 'Could not open save storage.',
+            title: loca.routeDialogueCouldNotOpenSaveStorage,
             error: error,
             onRetry: () => ref.invalidate(saveStoreWithPrefsProvider),
           ),
@@ -221,26 +217,14 @@ class _SaveStoreErrorPage extends StatelessWidget {
               FilledButton.icon(
                 onPressed: onRetry,
                 icon: const Icon(Icons.refresh),
-                label: Consumer(
-                  builder: (context, ref, child) {
-                    final t = ref.watch(localizationTextsProvider);
-                    return Text(t.value?.routeDialogueRetry ?? 'Retry');
-                  },
-                ),
+                label: Text(loca.routeDialogueRetry),
               ),
               if (onStartOver != null) ...[
                 const SizedBox(height: 8),
                 OutlinedButton.icon(
                   onPressed: onStartOver,
                   icon: const Icon(Icons.restart_alt),
-                  label: Consumer(
-                    builder: (context, ref, child) {
-                      final t = ref.watch(localizationTextsProvider);
-                      return Text(
-                        t.value?.routeContinueStartOver ?? 'Start Over',
-                      );
-                    },
-                  ),
+                  label: Text(loca.routeContinueStartOver),
                 ),
               ],
             ],

@@ -1,11 +1,10 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../configurable_constants/loca.dart';
 import '../controllers/dialogue_controller.dart';
-import '../models/localization_texts_provider.dart';
 import '../utils/dialogue_markup/dialogue_markup.dart';
 import '../utils/dialogue_markup/dialogue_markup_renderer.dart';
 import '../utils/name_colors.dart';
@@ -558,14 +557,8 @@ class _DialogueChatViewState extends State<DialogueChatView> with WidgetsBinding
                   controller.error == null)
                 IgnorePointer(
                   child: Center(
-                    child: Consumer(
-                      builder: (context, ref, child) {
-                        final t = ref.watch(localizationTextsProvider);
-                        return Text(
-                          t.value?.widgetDialogueChatViewTheDialogueIsStarting ??
-                              '(The dialogue is starting...)',
-                        );
-                      },
+                    child: Text(
+                      loca.widgetDialogueChatViewTheDialogueIsStarting,
                     ),
                   ),
                 ),
@@ -771,14 +764,9 @@ class _InteractionPanel extends StatelessWidget {
         mainAxisSize: .min,
         crossAxisAlignment: .stretch,
         children: [
-          Consumer(
-            builder: (context, ref, child) {
-              final t = ref.watch(localizationTextsProvider);
-              return Text(
-                t.value?.widgetDialogueChatViewChoose ?? 'Choose...',
-                style: theme.textTheme.labelLarge,
-              );
-            },
+          Text(
+            loca.widgetDialogueChatViewChoose,
+            style: theme.textTheme.labelLarge,
           ),
           const SizedBox(height: 8),
           for (final option in controller.choiceOptions)
@@ -807,12 +795,7 @@ class _InteractionPanel extends StatelessWidget {
                 autofocus: true,
                 onPressed: controller.advance,
                 icon: const Icon(Icons.arrow_forward),
-                label: Consumer(
-                  builder: (context, ref, child) {
-                    final t = ref.watch(localizationTextsProvider);
-                    return Text(t.value?.widgetDialogueChatViewContinue ?? 'Continue');
-                  },
-                ),
+                label: Text(loca.widgetDialogueChatViewContinue),
               ),
             );
     } else if (controller.isTyping) {
@@ -823,14 +806,9 @@ class _InteractionPanel extends StatelessWidget {
         children: [
           Padding(
             padding: const .fromLTRB(10, 0, 10, 0),
-            child: Consumer(
-              builder: (context, ref, child) {
-                final t = ref.watch(localizationTextsProvider);
-                return Text(
-                  t.value?.widgetDialogueChatViewTheEnd ?? 'The end.',
-                  style: theme.textTheme.bodyMedium,
-                );
-              },
+            child: Text(
+              loca.widgetDialogueChatViewTheEnd,
+              style: theme.textTheme.bodyMedium,
             ),
           ),
           if (onRestart != null)
@@ -838,12 +816,7 @@ class _InteractionPanel extends StatelessWidget {
               autofocus: true,
               onPressed: onRestart,
               icon: const Icon(Icons.replay),
-              label: Consumer(
-                builder: (context, ref, child) {
-                  final t = ref.watch(localizationTextsProvider);
-                  return Text(t.value?.widgetDialogueChatViewReplay ?? 'Replay');
-                },
-              ),
+              label: Text(loca.widgetDialogueChatViewReplay),
             ),
         ],
       );
@@ -999,16 +972,11 @@ class _ErrorPanel extends StatelessWidget {
       mainAxisSize: .min,
       crossAxisAlignment: .stretch,
       children: [
-        Consumer(
-          builder: (context, ref, child) {
-            final t = ref.watch(localizationTextsProvider);
-            return Text(
-              t.value?.widgetDialogueChatViewDialogueError ?? 'Dialogue error',
-              style: theme.textTheme.titleSmall?.copyWith(
-                color: theme.colorScheme.error,
-              ),
-            );
-          },
+        Text(
+          loca.widgetDialogueChatViewDialogueError,
+          style: theme.textTheme.titleSmall?.copyWith(
+            color: theme.colorScheme.error,
+          ),
         ),
         const SizedBox(height: 8),
         SelectableText(
@@ -1023,13 +991,8 @@ class _ErrorPanel extends StatelessWidget {
             autofocus: true,
             onPressed: onRestart,
             icon: const Icon(Icons.replay),
-            label: Consumer(
-              builder: (context, ref, child) {
-                final t = ref.watch(localizationTextsProvider);
-                return Text(
-                  t.value?.widgetDialoguePageRestartDialogue ?? 'Restart Dialogue',
-                );
-              },
+            label: Text(
+              loca.widgetDialoguePageRestartDialogue,
             ),
           ),
         ],

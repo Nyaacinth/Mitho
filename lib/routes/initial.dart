@@ -1,17 +1,15 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../models/localization_texts_provider.dart';
+import '../configurable_constants/loca.dart';
 
-class InitialRoute extends ConsumerWidget {
+class InitialRoute extends StatelessWidget {
   const new({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final textTheme = TextTheme.of(context);
-    final t = ref.watch(localizationTextsProvider);
-    final topicTitle = t.value?.routeInitialTopicTitle;
+    final topicTitle = loca.routeInitialTopicTitle;
     return Scaffold(
       body: Center(
         child: switch (topicTitle) {
@@ -20,7 +18,7 @@ class InitialRoute extends ConsumerWidget {
             padding: .all(16),
             iconSize: 48,
             onPressed: () => context.go('/continue'),
-            tooltip: t.value?.routeInitialStartPlaying ?? 'Start Playing',
+            tooltip: loca.routeInitialStartPlaying,
             icon: const Icon(Icons.arrow_forward),
           ),
           _ => Column(
@@ -34,7 +32,7 @@ class InitialRoute extends ConsumerWidget {
                 padding: .all(16),
                 iconSize: 48,
                 onPressed: () => context.go('/continue'),
-                tooltip: t.value?.routeInitialStartPlaying ?? 'Start Playing',
+                tooltip: loca.routeInitialStartPlaying,
                 icon: const Icon(Icons.arrow_forward),
               ),
             ],

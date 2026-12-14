@@ -1,8 +1,5 @@
-/// Asset paths central
-const assetPaths = (
-  /// L10n text asset
-  locatext: 'assets/resources/data/locatext.json',
-
+/// Jenny runtime configs
+const jennyConfigs = (
   /// __Jenny_Header container
   yarnHeaderPath: 'assets/dialogue/@header.yarn',
 
