@@ -3,13 +3,15 @@ import 'dart:convert' show jsonDecode;
 import 'package:flutter/services.dart' show rootBundle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../utils/asset_paths.dart';
+
 /// Localization load failures are silent. If you as an author see the default
 /// English UI after an edit, go check your file and compare it with the class
 /// [LocalizationTexts] as the file is probably invalid.
 final localizationTextsProvider = FutureProvider<LocalizationTexts>(
   isAutoDispose: false,
   (ref) async {
-    final jsonStr = await rootBundle.loadString('assets/resources/data/locatext.json');
+    final jsonStr = await rootBundle.loadString(assetPaths.locatext);
     return LocalizationTexts.fromJson(jsonDecode(jsonStr));
   },
 );

@@ -6,13 +6,10 @@ import '../models/dialogue_save_data/dialogue_save_data.dart';
 import '../models/dialogue_save_data/dialogue_save_exception.dart';
 import '../models/dialogue_save_data/dialogue_save_store.dart';
 import '../models/localization_texts_provider.dart';
+import '../utils/asset_paths.dart';
 import '../utils/dialogue_markup/dialogue_markup_renderer.dart';
 import '../utils/embed_builders.dart';
 import '../widgets/dialogue_page.dart';
-
-const _yarnHeaderPath = 'assets/dialogue/@header.yarn';
-const _yarnSourcePaths = <String>['assets/dialogue/@main.yarn'];
-const _entryNode = 'Start';
 
 class DialogueRoute extends ConsumerWidget {
   const new({super.key, this.resume = false});
@@ -66,9 +63,9 @@ class DialogueRoute extends ConsumerWidget {
         .watch(saveStoreWithPrefsProvider)
         .when(
           data: (_) => DialoguePage(
-            yarnHeaderPath: _yarnHeaderPath,
-            yarnSourcePaths: _yarnSourcePaths,
-            entryNode: _entryNode,
+            yarnHeaderPath: assetPaths.yarnHeaderPath,
+            yarnSourcePaths: assetPaths.yarnSourcePaths,
+            entryNode: assetPaths.entryNode,
             resumeFrom: resumeFrom,
             titleOverride: t.value?.routeDialogueTitleOverride,
             markupRenderer: DialogueMarkupRenderer(embedBuilders: embedBuilders),
