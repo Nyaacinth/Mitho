@@ -1,11 +1,17 @@
-/// Jenny runtime configs
-const jennyConfigs = (
-  /// __Jenny_Header container
+const jennyConfigs = JennyConfigs(
   yarnHeaderPath: 'assets/dialogue/@header.yarn',
-
-  /// Other Yarn Spinner scripts
-  yarnSourcePaths: <String>['assets/dialogue/@main.yarn'],
-
-  /// Yarn Spinner starting point
+  yarnSourcePaths: ['assets/dialogue/@main.yarn'],
   entryNode: 'Start',
 );
+
+/// Jenny runtime configs
+class const JennyConfigs({
+  /// __Jenny_Header container
+  required final String yarnHeaderPath,
+
+  /// Other Yarn Spinner scripts
+  required final List<String> yarnSourcePaths,
+
+  /// Yarn Spinner starting point
+  required final String entryNode,
+});
