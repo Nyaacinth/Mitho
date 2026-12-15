@@ -1,12 +1,14 @@
 import 'dart:async';
 
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../configurable_constants/loca.dart';
 import '../controllers/dialogue_controller.dart';
 import '../models/dialogue_save_data/dialogue_save_data.dart';
-import '../utils/dialogue_markup/dialogue_markup_renderer.dart';
+import '../utils/dialogue_markup_renderer.dart';
+import '../utils/dialogue_page_session.dart';
+import '../utils/dialogue_script_loader.dart';
 import 'dialogue_chat_view.dart';
 
 /// Loads `__Jenny_Header`, with one or more `.yarn` assets and displays them
@@ -27,9 +29,9 @@ import 'dialogue_chat_view.dart';
 /// prevent them from running after [DialogueController] disposal. Failing to
 /// comply with this will result in unintended mutations or OS interactions.
 ///
-/// In short, bad things will happen in disposal if you register impure
+/// *TLDR:* bad things will happen in disposal if you register impure
 /// functions or functions writes to external.
-class DialoguePage extends StatefulWidget {
+class DialoguePage extends HookWidget {
   const new({
     super.key,
     required this.yarnHeaderPath,
@@ -42,6 +44,7 @@ class DialoguePage extends StatefulWidget {
     this.maxMessages = 500,
     this.configureProject,
     this.markupRenderer = const DialogueMarkupRenderer(),
+    this.scriptLoader = const DialogueScriptLoader(),
   });
 
   final String yarnHeaderPath;
@@ -74,92 +77,57 @@ class DialoguePage extends StatefulWidget {
   /// builders (for example, inline images) without changing the chat view.
   final DialogueMarkupRenderer markupRenderer;
 
-  @override
-  State<DialoguePage> createState() => _DialoguePageState();
-}
-
-class _DialoguePageState extends State<DialoguePage> {
-  DialogueController? _controller;
-  Object? _loadError;
-  bool _isLoading = true;
-  int _loadGeneration = 0;
-  DialogueSaveData? _resumeFrom;
-
-  @override
-  void initState() {
-    super.initState();
-    _resumeFrom = widget.resumeFrom;
-    _load();
-  }
-
-  @override
-  void dispose() {
-    _loadGeneration += 1;
-    _controller?.dispose();
-    super.dispose();
-  }
-
-  Future<void> _load() async {
-    final generation = ++_loadGeneration;
-    _controller?.dispose();
-    _controller = null;
-
-    setState(() {
-      _isLoading = true;
-      _loadError = null;
-    });
-
-    try {
-      final sources = await Future.wait(
-        [widget.yarnHeaderPath, ...widget.yarnSourcePaths].map(rootBundle.loadString),
-      );
-      sources[0] = _parseHeader(sources[0]);
-      if (!mounted || generation != _loadGeneration) {
-        return;
-      }
-
-      final resumeFrom = _resumeFrom;
-      final controller = DialogueController(
-        yarnSources: sources,
-        entryNode: widget.entryNode,
-        resumeFrom: resumeFrom,
-        configureProject: widget.configureProject,
-        maxMessages: widget.maxMessages,
-      );
-      // Only the initial controller resumes the save. Restarting/replaying
-      // the dialogue starts from the entry node, so a broken save cannot trap
-      // the player in an error/restart loop.
-      _resumeFrom = null;
-      setState(() {
-        _controller = controller;
-        _isLoading = false;
-      });
-      unawaited(controller.start());
-    } catch (error) {
-      if (!mounted || generation != _loadGeneration) {
-        return;
-      }
-      setState(() {
-        _loadError = error;
-        _isLoading = false;
-      });
-    }
-  }
+  /// Loads the Yarn header and source scripts. Injectable for tests.
+  final DialogueScriptLoader scriptLoader;
 
   @override
   Widget build(BuildContext context) {
-    final controller = _controller;
+    final session = useMemoized(
+      () => DialoguePageSession(
+        loader: scriptLoader,
+        resumeFrom: resumeFrom,
+      ),
+      const [],
+    );
+    useListenable(session);
+    useEffect(() {
+      unawaited(
+        session.load(
+          yarnHeaderPath: yarnHeaderPath,
+          yarnSourcePaths: yarnSourcePaths,
+          entryNode: entryNode,
+          configureProject: configureProject,
+          maxMessages: maxMessages,
+          notifyStart: false,
+        ),
+      );
+      return session.dispose;
+    }, const []);
+
+    final controller = session.controller;
     final titleTheme = TextTheme.of(context).titleLarge;
     final titleStyle = titleTheme?.copyWith(
       fontSize: (titleTheme.fontSize ?? 22) * 0.8,
     );
+
+    void restart() {
+      unawaited(
+        session.load(
+          yarnHeaderPath: yarnHeaderPath,
+          yarnSourcePaths: yarnSourcePaths,
+          entryNode: entryNode,
+          configureProject: configureProject,
+          maxMessages: maxMessages,
+        ),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: kToolbarHeight * 0.8,
         title: controller == null
             ? Text(
-                widget.titleOverride ?? loca.widgetDialoguePageNoTitle,
+                titleOverride ?? loca.widgetDialoguePageNoTitle,
                 style: titleStyle,
               )
             : ListenableBuilder(
@@ -168,10 +136,7 @@ class _DialoguePageState extends State<DialoguePage> {
                   final nodeTitle = controller.currentNodeTitle;
                   final nodeDisplayName = controller.currentNodeTags?['displayName'];
                   return Text(
-                    widget.titleOverride ??
-                        nodeDisplayName ??
-                        nodeTitle ??
-                        loca.widgetDialoguePageNoTitle,
+                    titleOverride ?? nodeDisplayName ?? nodeTitle ?? loca.widgetDialoguePageNoTitle,
                     style: titleStyle,
                   );
                 },
@@ -193,7 +158,7 @@ class _DialoguePageState extends State<DialoguePage> {
             },
             menuChildren: [
               MenuItemButton(
-                onPressed: _isLoading ? null : _load,
+                onPressed: session.isLoading ? null : restart,
                 child: Text(
                   loca.widgetDialoguePageRestartDialogue,
                 ),
@@ -202,15 +167,27 @@ class _DialoguePageState extends State<DialoguePage> {
           ),
         ],
       ),
-      body: _buildBody(controller),
+      body: _buildBody(
+        context,
+        controller,
+        session.isLoading,
+        session.loadError,
+        restart,
+      ),
     );
   }
 
-  Widget _buildBody(DialogueController? controller) {
-    if (_isLoading) {
+  Widget _buildBody(
+    BuildContext context,
+    DialogueController? controller,
+    bool isLoading,
+    Object? loadError,
+    VoidCallback restart,
+  ) {
+    if (isLoading) {
       return const Center(child: CircularProgressIndicator());
     }
-    if (_loadError != null) {
+    if (loadError != null) {
       final textTheme = TextTheme.of(context);
       return Center(
         child: Padding(
@@ -225,13 +202,13 @@ class _DialoguePageState extends State<DialoguePage> {
               ),
               const SizedBox(height: 8),
               SelectableText(
-                '$_loadError',
+                '$loadError',
                 textAlign: .center,
                 style: textTheme.bodySmall,
               ),
               const SizedBox(height: 16),
               FilledButton.icon(
-                onPressed: _load,
+                onPressed: restart,
                 icon: const Icon(Icons.refresh),
                 label: Text(loca.widgetDialoguePageRetry),
               ),
@@ -245,26 +222,10 @@ class _DialoguePageState extends State<DialoguePage> {
     }
     return DialogueChatView(
       controller: controller,
-      onRestart: _load,
-      autoAdvance: widget.autoAdvance,
-      bubbleAnimationDuration: widget.bubbleAnimationDuration,
-      markupRenderer: widget.markupRenderer,
+      onRestart: restart,
+      autoAdvance: autoAdvance,
+      bubbleAnimationDuration: bubbleAnimationDuration,
+      markupRenderer: markupRenderer,
     );
-  }
-}
-
-String _parseHeader(String headerSource) {
-  final re = RegExp(
-    r'title\s*:\s*__Jenny_Header\s*'
-    r'-{3,}\s*'
-    r'(?<content>[\s\S]*?)'
-    r'\s*={3,}',
-  );
-
-  final m = re.firstMatch(headerSource);
-  if (m != null) {
-    return m.namedGroup('content')!.trim();
-  } else {
-    throw ArgumentError('Cannot find valid __Jenny_Header block in specified header file.');
   }
 }

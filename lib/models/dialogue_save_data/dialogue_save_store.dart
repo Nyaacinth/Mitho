@@ -1,6 +1,5 @@
 import 'dart:convert' show JsonUnsupportedObjectError, jsonEncode;
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'dialogue_save_data.dart';
@@ -23,17 +22,6 @@ abstract interface class DialogueSaveStore {
   /// when the save cannot be removed.
   Future<void> clear();
 }
-
-/// Provides [DialogueSaveStoreWithSharedPrefs]
-///
-/// Intentionally typed [DialogueSaveStore] so users cannot rely on its
-/// internals without casting. If you're reading this, suggestion: DON'T cast!
-final saveStoreWithPrefsProvider = FutureProvider<DialogueSaveStore>(
-  isAutoDispose: false,
-  (ref) async {
-    return DialogueSaveStoreWithSharedPrefs();
-  },
-);
 
 /// A [DialogueSaveStore] backed by [SharedPreferencesAsync].
 final class DialogueSaveStoreWithSharedPrefs implements DialogueSaveStore {

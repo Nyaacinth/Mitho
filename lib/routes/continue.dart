@@ -1,117 +1,88 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'dart:async';
+
+import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../configurable_constants/loca.dart';
 import '../models/dialogue_save_data/dialogue_save_data.dart';
 import '../models/dialogue_save_data/dialogue_save_exception.dart';
-import '../models/dialogue_save_data/dialogue_save_store.dart';
+import '../providers/dialogue_save_providers.dart';
 
 /// Asks the player whether to resume the dialogue found in the save slot.
-class ContinueRoute extends ConsumerStatefulWidget {
+class ContinueRoute extends HookConsumerWidget {
   const new({super.key});
 
   @override
-  ConsumerState<ContinueRoute> createState() => _ContinueRouteState();
-}
+  Widget build(BuildContext context, WidgetRef ref) {
+    final saveAsync = ref.watch(dialogueResumeProvider);
+    final isNavigating = useState(false);
+    final autoStartScheduled = useRef(false);
 
-class _ContinueRouteState extends ConsumerState<ContinueRoute> {
-  late Future<DialogueSaveData?> _saveFuture;
-  DialogueSaveStore? _store;
-  int _loadGeneration = 0;
-  bool _autoStartScheduled = false;
-  bool _isNavigating = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _saveFuture = _loadSave();
-  }
-
-  Future<DialogueSaveData?> _loadSave() async {
-    final generation = ++_loadGeneration;
-    final store = await ref.read(saveStoreWithPrefsProvider.future);
-    // A slow load must not overwrite the store captured by a newer retry.
-    if (generation == _loadGeneration) {
-      _store = store;
-    }
-    return store.load();
-  }
-
-  void _retry() {
-    ref.invalidate(saveStoreWithPrefsProvider);
-    setState(() {
-      _autoStartScheduled = false;
-      _saveFuture = _loadSave();
-    });
-  }
-
-  Future<void> _startFromBeginning({bool discardSave = true}) async {
-    if (_isNavigating) {
-      return;
-    }
-    _isNavigating = true;
-    final store = _store;
-    if (discardSave && store != null) {
-      try {
-        await store.clear();
-      } on DialogueSaveException {
-        // Starting over is still better than being stuck on a bad save.
+    Future<void> startFromBeginning({bool discardSave = true}) async {
+      if (isNavigating.value) {
+        return;
       }
+      isNavigating.value = true;
+      if (discardSave) {
+        final store = ref.read(saveStoreWithPrefsProvider).value;
+        if (store != null) {
+          try {
+            await store.clear();
+          } on DialogueSaveException {
+            // Starting over is still better than being stuck on a bad save.
+          }
+        }
+      }
+      if (!context.mounted) {
+        return;
+      }
+      context.replace('/dialogue');
     }
-    if (!mounted) {
-      return;
-    }
-    context.replace('/dialogue');
-  }
 
-  void _continue() {
-    if (_isNavigating) {
-      return;
+    void continueDialogue() {
+      if (isNavigating.value) {
+        return;
+      }
+      isNavigating.value = true;
+      // The dialogue route reads the save from storage so that reloading the
+      // page (or opening a deep link) can still resume it.
+      context.go('/dialogue?resume=1');
     }
-    _isNavigating = true;
-    // The dialogue route reads the save from storage so that reloading the
-    // page (or opening a deep link) can still resume it.
-    context.go('/dialogue?resume=1');
-  }
 
-  @override
-  Widget build(BuildContext context) {
+    void retry() {
+      autoStartScheduled.value = false;
+      ref.invalidate(saveStoreWithPrefsProvider);
+      ref.invalidate(dialogueResumeProvider);
+    }
+
     return Scaffold(
-      body: FutureBuilder(
-        future: _saveFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState != .done) {
-            return const Center(child: CircularProgressIndicator());
-          }
-
-          if (snapshot.hasError) {
-            final error = snapshot.error!;
-            return _MessagePage(
-              title: loca.routeContinueCouldNotLoadSavedDialogue,
-              message: error is DialogueSaveException ? error.message : '$error',
-              actions: [
-                OutlinedButton(
-                  autofocus: true,
-                  onPressed: _retry,
-                  child: Text(loca.routeContinueRetryLoading),
-                ),
-                OutlinedButton(
-                  onPressed: () => _startFromBeginning(),
-                  child: Text(loca.routeContinueStartOver),
-                ),
-              ],
-            );
-          }
-
-          final save = snapshot.data;
+      body: saveAsync.when(
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (error, stackTrace) => _MessagePage(
+          title: loca.routeContinueCouldNotLoadSavedDialogue,
+          message: error is DialogueSaveException ? error.message : '$error',
+          actions: [
+            OutlinedButton(
+              autofocus: true,
+              onPressed: retry,
+              child: Text(loca.routeContinueRetryLoading),
+            ),
+            OutlinedButton(
+              onPressed: () => startFromBeginning(),
+              child: Text(loca.routeContinueStartOver),
+            ),
+          ],
+        ),
+        data: (save) {
           if (save == null) {
             // Nothing to continue: skip the prompt and start a new dialogue.
-            if (!_autoStartScheduled) {
-              _autoStartScheduled = true;
+            if (!autoStartScheduled.value) {
+              autoStartScheduled.value = true;
               WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted) {
-                  _startFromBeginning(discardSave: false);
+                if (context.mounted) {
+                  unawaited(startFromBeginning(discardSave: false));
                 }
               });
             }
@@ -120,8 +91,8 @@ class _ContinueRouteState extends ConsumerState<ContinueRoute> {
 
           return _ContinuePrompt(
             save: save,
-            onContinue: _continue,
-            onStartFromBeginning: () => _startFromBeginning(),
+            onContinue: continueDialogue,
+            onStartFromBeginning: () => startFromBeginning(),
           );
         },
       ),
