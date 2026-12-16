@@ -125,22 +125,29 @@ class DialoguePage extends HookWidget {
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: kToolbarHeight * 0.8,
-        title: controller == null
-            ? Text(
-                titleOverride ?? loca.widgetDialoguePageNoTitle,
-                style: titleStyle,
-              )
-            : ListenableBuilder(
-                listenable: controller,
-                builder: (context, _) {
-                  final nodeTitle = controller.currentNodeTitle;
-                  final nodeDisplayName = controller.currentNodeTags?['displayName'];
-                  return Text(
-                    titleOverride ?? nodeDisplayName ?? nodeTitle ?? loca.widgetDialoguePageNoTitle,
-                    style: titleStyle,
-                  );
-                },
-              ),
+        title: switch (titleOverride) {
+          null => switch (controller) {
+            null => Text(
+              titleOverride ?? loca.widgetDialoguePageNoTitle,
+              style: titleStyle,
+            ),
+            _ => ListenableBuilder(
+              listenable: controller,
+              builder: (context, _) {
+                final nodeTitle = controller.currentNodeTitle;
+                final nodeDisplayName = controller.currentNodeTags?['displayName'];
+                return Text(
+                  titleOverride ?? nodeDisplayName ?? nodeTitle ?? loca.widgetDialoguePageNoTitle,
+                  style: titleStyle,
+                );
+              },
+            ),
+          },
+          _ => Text(
+            titleOverride ?? loca.widgetDialoguePageNoTitle,
+            style: titleStyle,
+          ),
+        },
         actions: [
           MenuAnchor(
             builder: (context, controller, child) {
