@@ -53,12 +53,25 @@
   ],
   "functions": [
     {
+      "yarnName": "visited",
+      "documentation": "(Jenny Runtime Specific) Returns true if the [node] was visited",
+      "parameters": [
+        {
+          "name": "nodeName",
+          "type": "string"
+        }
+      ],
+      "return": {
+        "type": "bool"
+      }
+    },
+    {
       "yarnName": "visit_count",
       "documentation": "(Jenny Runtime Specific) Returns the number of times that the [node] was visited",
       "parameters": [
         {
-          "name": "node",
-          "type": "node"
+          "name": "nodeName",
+          "type": "string"
         }
       ],
       "return": {
