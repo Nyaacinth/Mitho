@@ -182,7 +182,7 @@ class _SaveStoreErrorPage extends StatelessWidget {
   final Object error;
   final VoidCallback onRetry;
 
-  /// Offered when the error came from a save that cannot be resumed.
+  /// Offered when failed to load the saved dialogue.
   final VoidCallback? onStartOver;
 
   @override

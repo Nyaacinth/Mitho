@@ -26,7 +26,7 @@ final class const DialogueSaveCorruptedException(
   super.stackTrace,
 ]) extends DialogueSaveException;
 
-/// The save data is structurally valid but not supported by this app version.
+/// The save data has a schema version not supported by current app version.
 final class const DialogueSaveIncompatibleException(
   super.message, [
   super.cause,

@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:jenny/jenny.dart';
 
 /// A snapshot of one Jenny markup attribute.
@@ -6,7 +5,6 @@ import 'package:jenny/jenny.dart';
 /// Jenny stores markup as ranges over the evaluated line text. Taking a
 /// snapshot here keeps a chat message stable even if the same line is later
 /// evaluated again in another dialogue run.
-@immutable
 class const DialogueMarkupSpan({
   required final String name,
   required final int start,
@@ -44,7 +42,6 @@ final class const DialogueZeroWidthNode({
 }) extends DialogueContentNode;
 
 /// Parsed, renderable dialogue content.
-@immutable
 class const DialogueContent(
   final List<DialogueContentNode> nodes,
 ) {

@@ -5,7 +5,19 @@ import 'dialogue_markup_renderer.dart';
 
 /// Currently supports:
 ///
-/// `[image key:String width:num? height:num? alt:String? /]`
+/// * `[image /]`
+///
+/// With only required params:
+/// `[image key="assets/resources/images/example.jpg" /]`
+///
+/// With all possible params:
+/// `[image key="assets/resources/images/example.jpg" width=120 height=80 alt="Description" /]`
+///
+/// Where: `key` is required and shall be a [String], `width` and `height` are
+/// optional and shall be finite and non-negative [num], `alt` is optional and
+/// shall be a [String]. Invalid `key` gives you an `ERR_KEY` placeholder during
+/// rendering, missing assets gives you an `ERR_RES` placeholder. Invalid `width`,
+/// `height` or `alt` would be ignored.
 final Map<String, DialogueEmbedWidgetBuilder> defaultEmbedBuilders = {
   'image': (context, node) {
     final assetKey = node.parameters['key'];

@@ -17,7 +17,8 @@ const _bubbleHorizontalPadding = 14.0;
 ///
 /// The delay is proportional to the rendered ink area, so longer or wrapped
 /// lines take longer to appear. The text is measured with the current theme,
-/// text scale, and viewport width.
+/// text scale, and viewport width. Embedded widgets will be counted as
+/// `'Placeholder' * 3`
 Duration computeDialogueTypingDelay({
   required BuildContext context,
   required DialogueMessage message,
@@ -28,9 +29,7 @@ Duration computeDialogueTypingDelay({
   required Duration bubbleAnimationDuration,
 }) {
   final textTheme = TextTheme.of(context);
-  final textStyle = textTheme.bodyMedium?.copyWith(
-    fontStyle: message.role == .narration ? .italic : null,
-  );
+  final textStyle = textTheme.bodyMedium;
   final content = _markupParser.parse(message.text, message.markup);
   final span = markupRenderer.buildTextSpan(
     context,
@@ -108,8 +107,8 @@ class DialogueTypingDelay {
 
   /// Waits for [duration] unless cancelled or paused by the app lifecycle.
   ///
-  /// A non-positive duration resolves immediately and leaves any previous
-  /// pending delay untouched, matching the original view behavior.
+  /// A non-positive duration resolves immediately, pausing suspends the pending
+  /// future until resumed.
   Future<void> wait(Duration duration) {
     if (duration <= Duration.zero) {
       return Future<void>.value();

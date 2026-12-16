@@ -9,6 +9,8 @@ import 'dialogue_script_loader.dart';
 /// Loads dialogue scripts and owns the [DialogueController] created for them.
 ///
 /// Loading can be restarted; stale in-flight loads are ignored by generation.
+///
+/// [resumeFrom] would be consumed by the first controller.
 class DialoguePageSession extends ChangeNotifier {
   new({
     required this.loader,

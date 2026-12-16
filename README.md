@@ -20,11 +20,11 @@ Since upstream Yarn Spinner tooling does not allow writing commands (and many ot
 
 While upstream have different solutions to the same problem, [Visit Command](https://docs.flame-engine.org/latest/other_modules/jenny/language/commands/visit.html) is jenny's solution to stack-like node navigation. Check it out among other useful [Misc Commands Docs](https://docs.flame-engine.org/latest/other_modules/jenny/language/expressions/functions/misc.html#).
 
-In addition to everything above, this project defined `<<save "...msg">>` command and `<<clearsave>>` command to handle S/L function, formatting attributes for rich text (**).
+In addition to everything above, this project defined formatting attributes for rich text (**)
 
 (**): 
 
-- `[b]...[/b]`, `[i]...[/i]`, `[u]...[/u]`, `[s]...[/s]`, `[r]...[/r]`
+- `[b]...[/b]`, `[i]...[/i]`, `[u]...[/u]`, `[s]...[/s]`
 
 - `[color value="0xFFFF0000"]...[/color]`
 
@@ -33,6 +33,8 @@ In addition to everything above, this project defined `<<save "...msg">>` comman
 - `[br/]`
 
 - `[image key="...assetKey" width=123? height=456? alt="...optional...desc" /]`
+
+...and `<<save "...msg">>` command and `<<clearsave>>` command to handle S/L function (call conventions needed, consult definitions).
 
 In some cases, you might need to consult source code in this project or jenny.dart for actual runtime behaviour.
 

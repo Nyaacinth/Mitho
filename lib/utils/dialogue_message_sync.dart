@@ -1,7 +1,5 @@
 import 'dart:collection' show UnmodifiableListView;
 
-import 'package:flutter/foundation.dart';
-
 import '../controllers/dialogue_controller.dart';
 
 /// A single change to apply to an animated message log.
@@ -17,7 +15,6 @@ final class const RemoveDialogueMessage(
 final class const InsertDialogueMessage(final int index) extends DialogueMessageSyncOperation;
 
 /// The operations needed to bring a message log in sync with a controller.
-@immutable
 class const DialogueMessageSyncResult({
   required final List<DialogueMessageSyncOperation> operations,
   required final bool hasInsertions,
@@ -61,10 +58,9 @@ class DialogueMessageSync() {
   /// Syncs the local log with [target] and returns the operations to apply.
   ///
   /// The controller's log only ever appends one message or removes a batch
-  /// from the front, so [trimmedMessageCount] lets us apply that exact delta in
-  /// O(delta) instead of rescanning the log on every notification. The
-  /// identity-based prefix/suffix diff is kept as a fallback until the first
-  /// sync (or after the controller is replaced).
+  /// from the front, so [trimmedMessageCount] lets us avoids rescanning/diffing
+  /// the whole log. The identity-based prefix/suffix diff is used until the
+  /// first sync (or after the controller is replaced).
   DialogueMessageSyncResult syncMessage({
     required List<DialogueMessage> target,
     required int trimmedMessageCount,

@@ -2,7 +2,7 @@ import 'package:flutter/services.dart' show rootBundle;
 
 typedef DialogueStringLoader = Future<String> Function(String key);
 
-/// The parsed scripts passed to [DialogueController].
+/// The loaded script sources passed to [DialogueController].
 class const DialogueScripts({required final List<String> sources});
 
 /// Loads the Yarn header and source scripts.

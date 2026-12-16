@@ -58,7 +58,7 @@ class DialogueChatView extends StatefulWidget {
   /// The delay before each line is shown acts as the reading time for the
   /// previous line.
   /// Auto-advance and the typing delay are suspended while the app is not in
-  /// [AppLifecycleState.resumed].
+  /// the foreground (resumed; or unknown state -> foreground).
   final bool autoAdvance;
 
   /// Rendered text area, in logical pixels squared, that is "typed" per second.
@@ -505,7 +505,6 @@ class _DialogueBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isPlayer = message.role == .playerChoice;
-    final isNarration = message.role == .narration;
     final maxWidth = MediaQuery.sizeOf(context).width * 0.78;
 
     final Color background;
@@ -520,7 +519,6 @@ class _DialogueBubble extends StatelessWidget {
 
     final textStyle = theme.textTheme.bodyMedium?.copyWith(
       color: foreground,
-      fontStyle: isNarration ? .italic : null,
     );
     final content = _markupParser.parse(message.text, message.markup);
 

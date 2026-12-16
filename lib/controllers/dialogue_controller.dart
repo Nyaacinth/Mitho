@@ -20,11 +20,10 @@ enum DialogueMessageRole {
   playerChoice,
 }
 
-/// An immutable snapshot of a single line of dialogue.
+/// An snapshot of a single line of dialogue.
 ///
 /// Jenny may re-evaluate a [DialogueLine] when the same node is run again, so
 /// chat views should keep a snapshot instead of holding on to the live line.
-@immutable
 class const DialogueMessage({
   required final String text,
   required final DialogueMessageRole role,
@@ -34,7 +33,6 @@ class const DialogueMessage({
 });
 
 /// A selectable option belonging to the currently displayed choice set.
-@immutable
 class const DialogueChoiceOption({
   /// Index of this option in the choice set delivered by Jenny.
   required final int index,
@@ -134,6 +132,10 @@ class DialogueController extends ChangeNotifier with DialogueView {
   /// Recent dialogue lines and selected options, in the order they occurred.
   ///
   /// The log is capped at [maxMessages]; see [trimmedMessageCount].
+  ///
+  /// For performance's sake, [messages] can temporarily exceeds [maxMessages]
+  /// count, by default that's somewhere near 10% of maxMessages,
+  /// e.g. 500 -> ~50 tolerance.
   List<DialogueMessage> get messages => UnmodifiableListView(_messages);
 
   /// Total number of messages dropped from the front of the log by trimming.
@@ -185,7 +187,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
   /// each `await`) performing side effects such as writing a save.
   bool get isDisposed => _disposed;
 
-  /// The parsed project, available after [start] has begun.
+  /// The parsed project, available after [start] finishes parsing the scripts.
   ///
   /// This can be used to inspect variables once the dialogue has finished.
   YarnProject? get project => _project;
@@ -236,8 +238,11 @@ class DialogueController extends ChangeNotifier with DialogueView {
         _disposalSignal.future,
       ]);
     } on _DialogueCancelled {
-      // Disposal unwinds the runner by throwing from a DialogueView callback.
       // There is nothing to report on a controller nobody listens to anymore.
+      // Disposal may unwind the runner via [_DialogueCancelled] when a callback
+      // is called. In other cases, the runner would be starved instead, see the
+      // concrete implementation in [dispose].
+      // [start] shall still returns promptly even after disposal.
     } catch (error) {
       if (!_disposed) {
         _error = error;
@@ -470,9 +475,9 @@ class DialogueController extends ChangeNotifier with DialogueView {
       // Also: slow commands on the fly (awaiting something) could still run
       // its remaining parts, we have no way to deal with that. Bad luck if you
       // encountered this and has came here for solutions. Maybe adjust the
-      // scripts timing or re-implement the slow command, like separating
-      // dialogue and external side-effects parts and make side-effects run as
-      // fast as possible.
+      // scripts timing or re-implement the slow command, you shall check for
+      // `controller.isDisposed` before and after every awaits. Or you could
+      // separate the dialogue side effects and external side effects.
     }
     if (!_disposalSignal.isCompleted) {
       _disposalSignal.complete();
@@ -529,7 +534,8 @@ class DialogueController extends ChangeNotifier with DialogueView {
 }
 
 /// Internal signal used to unwind Jenny's runner after [DialogueController]
-/// has been disposed. It is swallowed by [DialogueController.start].
+/// has been disposed. It is swallowed by [DialogueController.start]. It could
+/// be thrown from callbacks or parse loops.
 final class _DialogueCancelled implements Exception {
   const _DialogueCancelled();
 }

@@ -6,12 +6,13 @@ const jennyConfigs = JennyConfigs(
 
 /// Jenny runtime configs
 class const JennyConfigs({
-  /// __Jenny_Header container
+  /// `__Jenny_Header` container, only the contents inside `__Jenny_Header`
+  /// would be used.
   required final String yarnHeaderPath,
 
-  /// Other Yarn Spinner scripts
+  /// Other Yarn Spinner scripts.
   required final List<String> yarnSourcePaths,
 
-  /// Yarn Spinner starting point
+  /// Yarn Spinner starting point.
   required final String entryNode,
 });

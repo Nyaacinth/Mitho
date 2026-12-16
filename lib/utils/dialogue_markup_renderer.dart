@@ -14,7 +14,7 @@ typedef DialogueEmbedWidgetBuilder = Widget Function(
 /// [embedBuilders] for message extension points (e.g. `[image key="..." /]`)
 ///
 /// Supported tags:
-/// - `[b]...[/b]`, `[i]...[/i]`, `[u]...[/u]`, `[s]...[/s]`, `[r]...[/r]`
+/// - `[b]...[/b]`, `[i]...[/i]`, `[u]...[/u]`, `[s]...[/s]`
 /// - `[color value="0xFFFF0000"]...[/color]`
 /// - `[size value="large"]...[/size]` (supported values: `xsmall`/`xs`,
 ///   `small`/`s`, `normal`/`medium`/`m`, `large`/`l`, `xlarge`/`xl`)
@@ -87,7 +87,7 @@ class const DialogueMarkupRenderer({
             final builder = embedBuilders[node.name.toLowerCase()];
             if (builder != null) {
               if (forMeasurement) {
-                spans.add(TextSpan(text: ' ', style: baseStyle));
+                spans.add(TextSpan(text: 'Placeholder' * 3, style: baseStyle));
               } else {
                 spans.add(
                   WidgetSpan(
@@ -142,8 +142,6 @@ class const DialogueMarkupRenderer({
             .lineThrough,
           ),
         );
-      case 'r':
-        return style.copyWith(fontStyle: .normal);
       case 'color':
         final color = _parseColor(_parameterValue(span.parameters));
         return color == null ? style : style.copyWith(color: color);
