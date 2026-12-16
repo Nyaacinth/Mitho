@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../configurable_constants/loca.dart';
@@ -31,7 +30,7 @@ import 'dialogue_chat_view.dart';
 ///
 /// *TLDR:* bad things will happen in disposal if you register impure
 /// functions or functions writes to external.
-class DialoguePage extends HookWidget {
+class DialoguePage extends StatefulWidget {
   const new({
     super.key,
     required this.yarnHeaderPath,
@@ -81,54 +80,73 @@ class DialoguePage extends HookWidget {
   final DialogueScriptLoader scriptLoader;
 
   @override
-  Widget build(BuildContext context) {
-    final session = useMemoized(
-      () => DialoguePageSession(
-        loader: scriptLoader,
-        resumeFrom: resumeFrom,
-      ),
-      const [],
-    );
-    useListenable(session);
-    useEffect(() {
-      unawaited(
-        session.load(
-          yarnHeaderPath: yarnHeaderPath,
-          yarnSourcePaths: yarnSourcePaths,
-          entryNode: entryNode,
-          configureProject: configureProject,
-          maxMessages: maxMessages,
-          notifyStart: false,
-        ),
-      );
-      return session.dispose;
-    }, const []);
+  State<DialoguePage> createState() => _DialoguePageState();
+}
 
+class _DialoguePageState extends State<DialoguePage> {
+  late final DialoguePageSession _session;
+
+  @override
+  void initState() {
+    super.initState();
+    _session = DialoguePageSession(
+      loader: widget.scriptLoader,
+      resumeFrom: widget.resumeFrom,
+    );
+    _session.addListener(_handleSessionChange);
+    unawaited(
+      _session.load(
+        yarnHeaderPath: widget.yarnHeaderPath,
+        yarnSourcePaths: widget.yarnSourcePaths,
+        entryNode: widget.entryNode,
+        configureProject: widget.configureProject,
+        maxMessages: widget.maxMessages,
+        notifyStart: false,
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _session.removeListener(_handleSessionChange);
+    _session.dispose();
+    super.dispose();
+  }
+
+  void _handleSessionChange() {
+    if (mounted) {
+      setState(() {});
+    }
+  }
+
+  void _restart() {
+    unawaited(
+      _session.load(
+        yarnHeaderPath: widget.yarnHeaderPath,
+        yarnSourcePaths: widget.yarnSourcePaths,
+        entryNode: widget.entryNode,
+        configureProject: widget.configureProject,
+        maxMessages: widget.maxMessages,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final session = _session;
     final controller = session.controller;
     final titleTheme = TextTheme.of(context).titleLarge;
     final titleStyle = titleTheme?.copyWith(
       fontSize: (titleTheme.fontSize ?? 22) * 0.8,
     );
 
-    void restart() {
-      unawaited(
-        session.load(
-          yarnHeaderPath: yarnHeaderPath,
-          yarnSourcePaths: yarnSourcePaths,
-          entryNode: entryNode,
-          configureProject: configureProject,
-          maxMessages: maxMessages,
-        ),
-      );
-    }
-
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: kToolbarHeight * 0.8,
-        title: switch (titleOverride) {
+        title: switch (widget.titleOverride) {
           null => switch (controller) {
             null => Text(
-              titleOverride ?? loca.widgetDialoguePageNoTitle,
+              widget.titleOverride ?? loca.widgetDialoguePageNoTitle,
               style: titleStyle,
             ),
             _ => ListenableBuilder(
@@ -137,14 +155,17 @@ class DialoguePage extends HookWidget {
                 final nodeTitle = controller.currentNodeTitle;
                 final nodeDisplayName = controller.currentNodeTags?['displayName'];
                 return Text(
-                  titleOverride ?? nodeDisplayName ?? nodeTitle ?? loca.widgetDialoguePageNoTitle,
+                  widget.titleOverride ??
+                      nodeDisplayName ??
+                      nodeTitle ??
+                      loca.widgetDialoguePageNoTitle,
                   style: titleStyle,
                 );
               },
             ),
           },
           _ => Text(
-            titleOverride ?? loca.widgetDialoguePageNoTitle,
+            widget.titleOverride ?? loca.widgetDialoguePageNoTitle,
             style: titleStyle,
           ),
         },
@@ -165,7 +186,7 @@ class DialoguePage extends HookWidget {
             },
             menuChildren: [
               MenuItemButton(
-                onPressed: session.isLoading ? null : restart,
+                onPressed: session.isLoading ? null : _restart,
                 child: Text(
                   loca.widgetDialoguePageRestartDialogue,
                 ),
@@ -179,7 +200,7 @@ class DialoguePage extends HookWidget {
         controller,
         session.isLoading,
         session.loadError,
-        restart,
+        _restart,
       ),
     );
   }
@@ -230,9 +251,9 @@ class DialoguePage extends HookWidget {
     return DialogueChatView(
       controller: controller,
       onRestart: restart,
-      autoAdvance: autoAdvance,
-      bubbleAnimationDuration: bubbleAnimationDuration,
-      markupRenderer: markupRenderer,
+      autoAdvance: widget.autoAdvance,
+      bubbleAnimationDuration: widget.bubbleAnimationDuration,
+      markupRenderer: widget.markupRenderer,
     );
   }
 }

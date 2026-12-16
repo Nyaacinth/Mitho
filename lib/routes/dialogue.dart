@@ -1,6 +1,5 @@
-import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../configurable_constants/jenny_configs.dart';
@@ -138,21 +137,26 @@ class DialogueRoute extends ConsumerWidget {
 }
 
 /// Drops the stale `?resume=1` flag when the save slot is empty.
-class _ResumeFallback extends HookWidget {
+class _ResumeFallback extends StatefulWidget {
   const new();
 
   @override
-  Widget build(BuildContext context) {
-    useEffect(() {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (context.mounted) {
-          context.replace('/dialogue');
-        }
-      });
-      return null;
-    }, const []);
-    return const _SaveStoreLoadingPage();
+  State<_ResumeFallback> createState() => _ResumeFallbackState();
+}
+
+class _ResumeFallbackState extends State<_ResumeFallback> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.replace('/dialogue');
+      }
+    });
   }
+
+  @override
+  Widget build(BuildContext context) => const _SaveStoreLoadingPage();
 }
 
 class _SaveStoreLoadingPage extends StatelessWidget {

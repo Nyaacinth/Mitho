@@ -1,8 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter_hooks/flutter_hooks.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../configurable_constants/loca.dart';
@@ -12,51 +11,57 @@ import '../providers/dialogue_resume_provider.dart';
 import '../providers/save_store_provider.dart';
 
 /// Asks the player whether to resume the dialogue found in the save slot.
-class ContinueRoute extends HookConsumerWidget {
+class ContinueRoute extends ConsumerStatefulWidget {
   const new({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final saveAsync = ref.watch(dialogueResumeProvider);
-    final isNavigating = useState(false);
-    final autoStartScheduled = useRef(false);
+  ConsumerState<ContinueRoute> createState() => _ContinueRouteState();
+}
 
-    Future<void> startFromBeginning({bool discardSave = true}) async {
-      if (isNavigating.value) {
-        return;
-      }
-      isNavigating.value = true;
-      if (discardSave) {
-        final store = ref.read(saveStoreWithPrefsProvider).value;
-        if (store != null) {
-          try {
-            await store.clear();
-          } on DialogueSaveException {
-            // Starting over is still better than being stuck on a bad save.
-          }
+class _ContinueRouteState extends ConsumerState<ContinueRoute> {
+  bool _isNavigating = false;
+  bool _autoStartScheduled = false;
+
+  Future<void> _startFromBeginning({bool discardSave = true}) async {
+    if (_isNavigating) {
+      return;
+    }
+    _isNavigating = true;
+    if (discardSave) {
+      final store = ref.read(saveStoreWithPrefsProvider).value;
+      if (store != null) {
+        try {
+          await store.clear();
+        } on DialogueSaveException {
+          // Starting over is still better than being stuck on a bad save.
         }
       }
-      if (!context.mounted) {
-        return;
-      }
-      context.replace('/dialogue');
     }
+    if (!mounted) {
+      return;
+    }
+    context.replace('/dialogue');
+  }
 
-    void continueDialogue() {
-      if (isNavigating.value) {
-        return;
-      }
-      isNavigating.value = true;
-      // The dialogue route reads the save from storage so that reloading the
-      // page (or opening a deep link) can still resume it.
-      context.go('/dialogue?resume=1');
+  void _continueDialogue() {
+    if (_isNavigating) {
+      return;
     }
+    _isNavigating = true;
+    // The dialogue route reads the save from storage so that reloading the
+    // page (or opening a deep link) can still resume it.
+    context.go('/dialogue?resume=1');
+  }
 
-    void retry() {
-      autoStartScheduled.value = false;
-      ref.invalidate(saveStoreWithPrefsProvider);
-      ref.invalidate(dialogueResumeProvider);
-    }
+  void _retry() {
+    _autoStartScheduled = false;
+    ref.invalidate(saveStoreWithPrefsProvider);
+    ref.invalidate(dialogueResumeProvider);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final saveAsync = ref.watch(dialogueResumeProvider);
 
     return Scaffold(
       body: saveAsync.when(
@@ -67,11 +72,11 @@ class ContinueRoute extends HookConsumerWidget {
           actions: [
             OutlinedButton(
               autofocus: true,
-              onPressed: retry,
+              onPressed: _retry,
               child: Text(loca.routeContinueRetryLoading),
             ),
             OutlinedButton(
-              onPressed: () => startFromBeginning(),
+              onPressed: () => _startFromBeginning(),
               child: Text(loca.routeContinueStartOver),
             ),
           ],
@@ -79,11 +84,11 @@ class ContinueRoute extends HookConsumerWidget {
         data: (save) {
           if (save == null) {
             // Nothing to continue: skip the prompt and start a new dialogue.
-            if (!autoStartScheduled.value) {
-              autoStartScheduled.value = true;
+            if (!_autoStartScheduled) {
+              _autoStartScheduled = true;
               WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (context.mounted) {
-                  unawaited(startFromBeginning(discardSave: false));
+                if (mounted) {
+                  unawaited(_startFromBeginning(discardSave: false));
                 }
               });
             }
@@ -92,8 +97,8 @@ class ContinueRoute extends HookConsumerWidget {
 
           return _ContinuePrompt(
             save: save,
-            onContinue: continueDialogue,
-            onStartFromBeginning: () => startFromBeginning(),
+            onContinue: _continueDialogue,
+            onStartFromBeginning: () => _startFromBeginning(),
           );
         },
       ),

@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../configurable_constants/loca.dart';
@@ -36,7 +35,7 @@ bool _isForegroundState(AppLifecycleState? state) =>
 ///
 /// Note 1: All-disabled choice set deadlocks the UI, make sure you have an
 /// always available escape option when authoring dialogue.
-class DialogueChatView extends HookWidget {
+class DialogueChatView extends StatefulWidget {
   const new({
     super.key,
     required this.controller,
@@ -81,263 +80,282 @@ class DialogueChatView extends HookWidget {
   final DialogueMarkupRenderer markupRenderer;
 
   @override
-  Widget build(BuildContext context) {
-    final activeController = controller;
-    final scrollController = useScrollController();
-    final messageSync = useMemoized(DialogueMessageSync.new, const []);
-    final initialForeground = _isForegroundState(
-      WidgetsBinding.instance.lifecycleState,
-    );
-    final typingDelay = useMemoized(
-      () => DialogueTypingDelay(initiallyForeground: initialForeground),
-      const [],
-    );
-    final listKey = useMemoized(
-      () => GlobalKey<AnimatedListState>(),
-      [activeController],
-    );
-    final listKeyRef = useRef(listKey);
-    listKeyRef.value = listKey;
-    final autoAdvanceScheduled = useRef(false);
-    final followScheduled = useRef(false);
-    final isForeground = useRef(initialForeground);
-    final latestWidget = useRef(this);
-    latestWidget.value = this;
-    final rebuildSignal = useState(0);
+  State<DialogueChatView> createState() => _DialogueChatViewState();
+}
 
-    void rebuild() {
-      rebuildSignal.value++;
+class _DialogueChatViewState extends State<DialogueChatView>
+    with WidgetsBindingObserver {
+  late final ScrollController _scrollController;
+  late final DialogueMessageSync _messageSync;
+  late final DialogueTypingDelay _typingDelay;
+  late GlobalKey<AnimatedListState> _listKey;
+  bool _autoAdvanceScheduled = false;
+  bool _followScheduled = false;
+  late bool _isForeground;
+
+  @override
+  void initState() {
+    super.initState();
+    _scrollController = ScrollController();
+    _messageSync = DialogueMessageSync();
+    _isForeground = _isForegroundState(WidgetsBinding.instance.lifecycleState);
+    _typingDelay = DialogueTypingDelay(initiallyForeground: _isForeground);
+    _listKey = GlobalKey<AnimatedListState>();
+    WidgetsBinding.instance.addObserver(this);
+    widget.controller.addListener(_handleControllerChange);
+    _typingDelay.cancel();
+    _messageSync.reset();
+    _autoAdvanceScheduled = false;
+    _scheduleInitialMessages();
+    _scrollToBottom();
+    _applyLineDelay();
+  }
+
+  @override
+  void didUpdateWidget(covariant DialogueChatView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_handleControllerChange);
+      oldWidget.controller.lineDelay = null;
+      _typingDelay.cancel();
+      _messageSync.reset();
+      _autoAdvanceScheduled = false;
+      _listKey = GlobalKey<AnimatedListState>();
+      widget.controller.addListener(_handleControllerChange);
+      _scheduleInitialMessages();
+      _scrollToBottom();
+      _applyLineDelay();
+    } else if (oldWidget.autoAdvance != widget.autoAdvance) {
+      _applyLineDelay();
     }
+  }
 
-    Future<void> waitForTypingDelay(DialogueMessage message) {
-      if (!context.mounted) {
-        return Future<void>.value();
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _typingDelay.cancel();
+    widget.controller.removeListener(_handleControllerChange);
+    widget.controller.lineDelay = null;
+    _scrollController.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final foreground = _isForegroundState(state);
+    if (_isForeground == foreground) {
+      return;
+    }
+    _isForeground = foreground;
+    _typingDelay.setForeground(foreground);
+    if (foreground) {
+      _maybeAutoAdvance();
+    }
+  }
+
+  /// Adds (or removes) the line delay used by typing mode.
+  ///
+  /// The delay needs this view's theme, text scale, and viewport width, so the
+  /// controller asks the view for it.
+  void _applyLineDelay() {
+    widget.controller.lineDelay = widget.autoAdvance
+        ? _waitForTypingDelay
+        : null;
+    if (!widget.autoAdvance) {
+      _typingDelay.cancel();
+    }
+    _maybeAutoAdvance();
+  }
+
+  Future<void> _waitForTypingDelay(DialogueMessage message) {
+    if (!mounted) {
+      return Future<void>.value();
+    }
+    final delay = computeDialogueTypingDelay(
+      context: context,
+      message: message,
+      markupRenderer: widget.markupRenderer,
+      typingAreaPerSecond: widget.typingAreaPerSecond,
+      minTypingDelay: widget.minTypingDelay,
+      maxTypingDelay: widget.maxTypingDelay,
+      bubbleAnimationDuration: widget.bubbleAnimationDuration,
+    );
+    if (!mounted || delay <= Duration.zero) {
+      return Future<void>.value();
+    }
+    return _typingDelay.wait(delay);
+  }
+
+  void _handleMessageRemoved() {
+    if (!mounted) {
+      return;
+    }
+    _messageSync.finishRemovalAnimation();
+    setState(() {});
+  }
+
+  /// Keeps the newest bubble pinned to the bottom while it grows into place.
+  ///
+  /// New bubbles animate their height, so the maximum scroll extent changes on
+  /// every frame of the transition. A single scroll-to-bottom would only reveal
+  /// the bubble after the animation finished.
+  void _followBottom() {
+    if (_followScheduled) {
+      return;
+    }
+    _followScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _followScheduled = false;
+      if (!mounted || !_scrollController.hasClients) {
+        return;
       }
-      final current = latestWidget.value;
-      final delay = computeDialogueTypingDelay(
-        context: context,
+      _scrollController.jumpTo(_scrollController.position.maxScrollExtent);
+    });
+  }
+
+  Widget _buildAnimatedBubble(
+    BuildContext bubbleContext,
+    DialogueMessage message,
+    Animation<double> animation, {
+    VoidCallback? onAnimationEnd,
+    bool followAnimation = false,
+  }) {
+    return _AnimatedDialogueBubble(
+      animation: animation,
+      onAnimationEnd: onAnimationEnd,
+      onAnimationTick: followAnimation ? _followBottom : null,
+      child: _DialogueBubble(
         message: message,
-        markupRenderer: current.markupRenderer,
-        typingAreaPerSecond: current.typingAreaPerSecond,
-        minTypingDelay: current.minTypingDelay,
-        maxTypingDelay: current.maxTypingDelay,
-        bubbleAnimationDuration: current.bubbleAnimationDuration,
+        markupRenderer: widget.markupRenderer,
+        nameColorsUtility: switch (Theme.brightnessOf(bubbleContext)) {
+          .light => _nameColorsUtilityLightMode,
+          .dark => _nameColorsUtilityDarkMode,
+        },
+      ),
+    );
+  }
+
+  bool _syncMessages() {
+    final current = widget.controller;
+    final result = _messageSync.syncMessage(
+      target: current.messages,
+      trimmedMessageCount: current.trimmedMessageCount,
+    );
+    final listState = _listKey.currentState;
+    if (listState != null) {
+      for (final operation in result.operations) {
+        switch (operation) {
+          case RemoveDialogueMessage(:final index, :final message):
+            _messageSync.beginRemovalAnimation();
+            listState.removeItem(
+              index,
+              (bubbleContext, animation) => _buildAnimatedBubble(
+                bubbleContext,
+                message,
+                animation,
+                onAnimationEnd: _handleMessageRemoved,
+              ),
+              duration: widget.bubbleAnimationDuration,
+            );
+          case InsertDialogueMessage(:final index):
+            listState.insertItem(
+              index,
+              duration: widget.bubbleAnimationDuration,
+            );
+        }
+      }
+    }
+    return result.hasInsertions;
+  }
+
+  void _scrollToBottom() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scrollController.hasClients) {
+        return;
+      }
+      _scrollController.animateTo(
+        _scrollController.position.maxScrollExtent,
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
       );
-      if (!context.mounted || delay <= Duration.zero) {
-        return Future<void>.value();
-      }
-      return typingDelay.wait(delay);
-    }
+    });
+  }
 
-    void handleMessageRemoved() {
-      if (!context.mounted) {
+  /// Advances the current line once the view has rendered it.
+  ///
+  /// This is scheduled as a microtask so the bubble is in the log before
+  /// the controller moves on. The next line's typing delay is what keeps the
+  /// new bubble on screen for the player to read.
+  void _maybeAutoAdvance() {
+    if (!mounted ||
+        !widget.autoAdvance ||
+        !_isForeground ||
+        _autoAdvanceScheduled) {
+      return;
+    }
+    final targetController = widget.controller;
+    if (!targetController.isWaitingForAdvance) {
+      return;
+    }
+    _autoAdvanceScheduled = true;
+    scheduleMicrotask(() {
+      _autoAdvanceScheduled = false;
+      if (!mounted) {
         return;
       }
-      messageSync.finishRemovalAnimation();
-      rebuild();
-    }
-
-    /// Keeps the newest bubble pinned to the bottom while it grows into place.
-    ///
-    /// New bubbles animate their height, so the maximum scroll extent changes on
-    /// every frame of the transition. A single scroll-to-bottom would only reveal
-    /// the bubble after the animation finished.
-    void followBottom() {
-      if (followScheduled.value) {
+      if (!widget.autoAdvance ||
+          !_isForeground ||
+          !identical(targetController, widget.controller)) {
         return;
       }
-      followScheduled.value = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        followScheduled.value = false;
-        if (!context.mounted || !scrollController.hasClients) {
-          return;
-        }
-        scrollController.jumpTo(scrollController.position.maxScrollExtent);
-      });
-    }
-
-    Widget buildAnimatedBubble(
-      BuildContext bubbleContext,
-      DialogueMessage message,
-      Animation<double> animation, {
-      VoidCallback? onAnimationEnd,
-      bool followAnimation = false,
-    }) {
-      return _AnimatedDialogueBubble(
-        animation: animation,
-        onAnimationEnd: onAnimationEnd,
-        onAnimationTick: followAnimation ? followBottom : null,
-        child: _DialogueBubble(
-          message: message,
-          markupRenderer: latestWidget.value.markupRenderer,
-          nameColorsUtility: switch (Theme.brightnessOf(bubbleContext)) {
-            .light => _nameColorsUtilityLightMode,
-            .dark => _nameColorsUtilityDarkMode,
-          },
-        ),
-      );
-    }
-
-    bool syncMessages() {
-      final current = latestWidget.value.controller;
-      final result = messageSync.syncMessage(
-        target: current.messages,
-        trimmedMessageCount: current.trimmedMessageCount,
-      );
-      final listState = listKeyRef.value.currentState;
-      if (listState != null) {
-        for (final operation in result.operations) {
-          switch (operation) {
-            case RemoveDialogueMessage(:final index, :final message):
-              messageSync.beginRemovalAnimation();
-              listState.removeItem(
-                index,
-                (bubbleContext, animation) => buildAnimatedBubble(
-                  bubbleContext,
-                  message,
-                  animation,
-                  onAnimationEnd: handleMessageRemoved,
-                ),
-                duration: latestWidget.value.bubbleAnimationDuration,
-              );
-            case InsertDialogueMessage(:final index):
-              listState.insertItem(
-                index,
-                duration: latestWidget.value.bubbleAnimationDuration,
-              );
-          }
-        }
-      }
-      return result.hasInsertions;
-    }
-
-    void scrollToBottom() {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!context.mounted || !scrollController.hasClients) {
-          return;
-        }
-        scrollController.animateTo(
-          scrollController.position.maxScrollExtent,
-          duration: const Duration(milliseconds: 200),
-          curve: Curves.easeOut,
-        );
-      });
-    }
-
-    /// Advances the current line once the view has rendered it.
-    ///
-    /// This is scheduled as a microtask so the bubble is in the log before
-    /// the controller moves on. The next line's typing delay is what keeps the
-    /// new bubble on screen for the player to read.
-    void maybeAutoAdvance() {
-      final current = latestWidget.value;
-      if (!context.mounted ||
-          !current.autoAdvance ||
-          !isForeground.value ||
-          autoAdvanceScheduled.value) {
-        return;
-      }
-      final targetController = current.controller;
-      if (!targetController.isWaitingForAdvance) {
-        return;
-      }
-      autoAdvanceScheduled.value = true;
-      scheduleMicrotask(() {
-        autoAdvanceScheduled.value = false;
-        if (!context.mounted) {
-          return;
-        }
-        final latest = latestWidget.value;
-        if (!latest.autoAdvance ||
-            !isForeground.value ||
-            !identical(targetController, latest.controller)) {
-          return;
-        }
-        if (targetController.isWaitingForAdvance) {
-          targetController.advance();
-        }
-      });
-    }
-
-    /// Animates messages that were already present when this view was created.
-    ///
-    /// The dialogue can deliver its first line before the first frame is built,
-    /// so those bubbles start with an empty list and then join it normally.
-    void scheduleInitialMessages() {
-      final current = latestWidget.value.controller;
-      if (current.messages.isEmpty) {
-        return;
-      }
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (!context.mounted) {
-          return;
-        }
-        final messagesAdded = syncMessages();
-        rebuild();
-        final latest = latestWidget.value.controller;
-        if (messagesAdded || latest.isTyping) {
-          followBottom();
-        }
-        maybeAutoAdvance();
-      });
-    }
-
-    void handleControllerChange() {
-      if (!context.mounted) {
-        return;
-      }
-      final current = latestWidget.value.controller;
-      final messagesAdded = syncMessages();
-      rebuild();
-      if (messagesAdded || current.isTyping) {
-        followBottom();
-      }
-      if (current.isAwaitingChoice) {
-        scrollToBottom();
-      }
-      maybeAutoAdvance();
-    }
-
-    // Reset the local log and controller-owned delay when the controller
-    // changes or the view goes away.
-    useEffect(() {
-      typingDelay.cancel();
-      messageSync.reset();
-      autoAdvanceScheduled.value = false;
-      scheduleInitialMessages();
-      scrollToBottom();
-      return () {
-        activeController.lineDelay = null;
-      };
-    }, [activeController]);
-
-    // Keep the controller's typing delay attached to the current configuration.
-    useEffect(() {
-      activeController.lineDelay = autoAdvance ? waitForTypingDelay : null;
-      if (!autoAdvance) {
-        typingDelay.cancel();
-      }
-      maybeAutoAdvance();
-      return null;
-    }, [activeController, autoAdvance]);
-
-    // Release a pending delay if the view is disposed.
-    useEffect(() => typingDelay.cancel, [typingDelay]);
-
-    useOnListenableChange(activeController, handleControllerChange);
-    useOnAppLifecycleStateChange((previous, current) {
-      final foreground = _isForegroundState(current);
-      if (isForeground.value == foreground) {
-        return;
-      }
-      isForeground.value = foreground;
-      typingDelay.setForeground(foreground);
-      if (foreground) {
-        maybeAutoAdvance();
+      if (targetController.isWaitingForAdvance) {
+        targetController.advance();
       }
     });
+  }
 
-    final messages = messageSync.messages;
+  /// Animates messages that were already present when this view was created.
+  ///
+  /// The dialogue can deliver its first line before the first frame is built,
+  /// so those bubbles start with an empty list and then join it normally.
+  void _scheduleInitialMessages() {
+    if (widget.controller.messages.isEmpty) {
+      return;
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) {
+        return;
+      }
+      final messagesAdded = _syncMessages();
+      setState(() {});
+      final latest = widget.controller;
+      if (messagesAdded || latest.isTyping) {
+        _followBottom();
+      }
+      _maybeAutoAdvance();
+    });
+  }
+
+  void _handleControllerChange() {
+    if (!mounted) {
+      return;
+    }
+    final current = widget.controller;
+    final messagesAdded = _syncMessages();
+    setState(() {});
+    if (messagesAdded || current.isTyping) {
+      _followBottom();
+    }
+    if (current.isAwaitingChoice) {
+      _scrollToBottom();
+    }
+    _maybeAutoAdvance();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final activeController = widget.controller;
+    final messages = _messageSync.messages;
     return Column(
       children: [
         Expanded(
@@ -345,15 +363,15 @@ class DialogueChatView extends HookWidget {
             fit: .expand,
             children: [
               AnimatedList(
-                key: listKey,
-                controller: scrollController,
+                key: _listKey,
+                controller: _scrollController,
                 padding: const .symmetric(
                   horizontal: 16,
                   vertical: 12,
                 ),
                 initialItemCount: messages.length,
                 itemBuilder: (context, index, animation) {
-                  return buildAnimatedBubble(
+                  return _buildAnimatedBubble(
                     context,
                     messages[index],
                     animation,
@@ -362,7 +380,7 @@ class DialogueChatView extends HookWidget {
                 },
               ),
               if (messages.isEmpty &&
-                  messageSync.removingMessageCount == 0 &&
+                  _messageSync.removingMessageCount == 0 &&
                   !activeController.isTyping &&
                   !activeController.isAwaitingChoice &&
                   !activeController.isFinished &&
@@ -381,9 +399,9 @@ class DialogueChatView extends HookWidget {
           const _TypingIndicatorRow(key: ValueKey('dialogue-typing-indicator')),
         _InteractionPanel(
           controller: activeController,
-          onRestart: onRestart,
-          autoAdvance: autoAdvance,
-          markupRenderer: markupRenderer,
+          onRestart: widget.onRestart,
+          autoAdvance: widget.autoAdvance,
+          markupRenderer: widget.markupRenderer,
         ),
       ],
     );
@@ -393,76 +411,8 @@ class DialogueChatView extends HookWidget {
 final _nameColorsUtilityDarkMode = NameColorsUtility(lightness: 0.58);
 final _nameColorsUtilityLightMode = NameColorsUtility(lightness: 0.45);
 
-typedef _AnimatedBubbleCurves = ({
-  Animation<double> fade,
-  Animation<double> size,
-});
-
-class const _AnimatedBubbleHook({
-  required final Animation<double> animation,
-  required final VoidCallback? onAnimationEnd,
-  required final VoidCallback? onAnimationTick,
-}) extends Hook<_AnimatedBubbleCurves> {
-  @override
-  _AnimatedBubbleHookState createState() => _AnimatedBubbleHookState();
-}
-
-class _AnimatedBubbleHookState extends HookState<_AnimatedBubbleCurves, _AnimatedBubbleHook> {
-  late Animation<double> _fadeAnimation;
-  late Animation<double> _sizeAnimation;
-
-  @override
-  void initHook() {
-    super.initHook();
-    _updateAnimations();
-  }
-
-  @override
-  void didUpdateHook(_AnimatedBubbleHook oldHook) {
-    super.didUpdateHook(oldHook);
-    if (oldHook.animation != hook.animation) {
-      _removeListeners(oldHook.animation);
-      _updateAnimations();
-    }
-  }
-
-  @override
-  void dispose() {
-    _removeListeners(hook.animation);
-    super.dispose();
-  }
-
-  void _updateAnimations() {
-    final animation = hook.animation;
-    _fadeAnimation = animation.drive(CurveTween(curve: Curves.easeOut));
-    _sizeAnimation = animation.drive(CurveTween(curve: Curves.easeOutCubic));
-    animation.addListener(_handleAnimationTick);
-    animation.addStatusListener(_handleAnimationStatus);
-  }
-
-  void _removeListeners(Animation<double> animation) {
-    animation.removeListener(_handleAnimationTick);
-    animation.removeStatusListener(_handleAnimationStatus);
-  }
-
-  void _handleAnimationTick() {
-    hook.onAnimationTick?.call();
-  }
-
-  void _handleAnimationStatus(AnimationStatus status) {
-    if (status == .completed || status == .dismissed) {
-      hook.onAnimationEnd?.call();
-    }
-  }
-
-  @override
-  _AnimatedBubbleCurves build(BuildContext context) {
-    return (fade: _fadeAnimation, size: _sizeAnimation);
-  }
-}
-
 /// Fades and resizes a chat bubble as it enters or leaves the dialogue log.
-class _AnimatedDialogueBubble extends HookWidget {
+class _AnimatedDialogueBubble extends StatefulWidget {
   const new({
     required this.animation,
     required this.child,
@@ -480,20 +430,67 @@ class _AnimatedDialogueBubble extends HookWidget {
   final VoidCallback? onAnimationTick;
 
   @override
+  State<_AnimatedDialogueBubble> createState() => _AnimatedDialogueBubbleState();
+}
+
+class _AnimatedDialogueBubbleState extends State<_AnimatedDialogueBubble> {
+  late Animation<double> _animation;
+  late Animation<double> _fadeAnimation;
+  late Animation<double> _sizeAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _updateAnimations();
+  }
+
+  @override
+  void didUpdateWidget(covariant _AnimatedDialogueBubble oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.animation != widget.animation) {
+      _removeListeners(_animation);
+      _updateAnimations();
+    }
+  }
+
+  @override
+  void dispose() {
+    _removeListeners(_animation);
+    super.dispose();
+  }
+
+  void _updateAnimations() {
+    final animation = widget.animation;
+    _animation = animation;
+    _fadeAnimation = animation.drive(CurveTween(curve: Curves.easeOut));
+    _sizeAnimation = animation.drive(CurveTween(curve: Curves.easeOutCubic));
+    animation.addListener(_handleAnimationTick);
+    animation.addStatusListener(_handleAnimationStatus);
+  }
+
+  void _removeListeners(Animation<double> animation) {
+    animation.removeListener(_handleAnimationTick);
+    animation.removeStatusListener(_handleAnimationStatus);
+  }
+
+  void _handleAnimationTick() {
+    widget.onAnimationTick?.call();
+  }
+
+  void _handleAnimationStatus(AnimationStatus status) {
+    if (status == .completed || status == .dismissed) {
+      widget.onAnimationEnd?.call();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final curves = use(
-      _AnimatedBubbleHook(
-        animation: animation,
-        onAnimationEnd: onAnimationEnd,
-        onAnimationTick: onAnimationTick,
-      ),
-    );
     return SizeTransition(
-      sizeFactor: curves.size,
+      sizeFactor: _sizeAnimation,
       alignment: Alignment.topLeft,
       child: FadeTransition(
-        opacity: curves.fade,
-        child: child,
+        opacity: _fadeAnimation,
+        child: widget.child,
       ),
     );
   }
@@ -731,25 +728,40 @@ class _TypingIndicatorRow extends StatelessWidget {
   }
 }
 
-class _TypingDots extends HookWidget {
+class _TypingDots extends StatefulWidget {
   const new();
 
+  @override
+  State<_TypingDots> createState() => _TypingDotsState();
+}
+
+class _TypingDotsState extends State<_TypingDots>
+    with SingleTickerProviderStateMixin {
   static const _dotCount = 3;
   static const _dotSize = 6.0;
 
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final controller = useAnimationController(
-      duration: const Duration(milliseconds: 1200),
-    );
-    useEffect(() {
-      controller.repeat();
-      return null;
-    }, [controller]);
-
     final color = Theme.of(context).colorScheme.onSurfaceVariant;
     return AnimatedBuilder(
-      animation: controller,
+      animation: _controller,
       builder: (context, child) {
         return Row(
           mainAxisSize: .min,
@@ -757,7 +769,7 @@ class _TypingDots extends HookWidget {
             for (var index = 0; index < _dotCount; index++)
               Padding(
                 padding: .only(left: index == 0 ? 0 : 4),
-                child: _buildDot(controller, index, color),
+                child: _buildDot(index, color),
               ),
           ],
         );
@@ -765,12 +777,8 @@ class _TypingDots extends HookWidget {
     );
   }
 
-  Widget _buildDot(
-    AnimationController controller,
-    int index,
-    Color color,
-  ) {
-    final phase = (controller.value + index * 0.16) % 1.0;
+  Widget _buildDot(int index, Color color) {
+    final phase = (_controller.value + index * 0.16) % 1.0;
     final wave = math.sin(phase * math.pi * 2);
     return Transform.translate(
       offset: Offset(0, -1.5 * (0.5 + 0.5 * wave)),
