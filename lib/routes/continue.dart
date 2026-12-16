@@ -6,9 +6,10 @@ import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../configurable_constants/loca.dart';
-import '../models/dialogue_save_data/dialogue_save_data.dart';
-import '../models/dialogue_save_data/dialogue_save_exception.dart';
-import '../providers/dialogue_save_providers.dart';
+import '../models/dialogue_save_data.dart';
+import '../models/dialogue_save_exception.dart';
+import '../providers/dialogue_resume_provider.dart';
+import '../providers/save_store_provider.dart';
 
 /// Asks the player whether to resume the dialogue found in the save slot.
 class ContinueRoute extends HookConsumerWidget {

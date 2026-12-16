@@ -28,9 +28,7 @@ class const DialogueMessageSyncResult({
 /// This owns the incremental diffing and trimming logic used by the chat view.
 /// It only computes operations; applying animations to an [AnimatedList] is the
 /// caller's responsibility.
-class DialogueMessageSync {
-  DialogueMessageSync();
-
+class DialogueMessageSync() {
   final List<DialogueMessage> _messages = [];
   int? _syncedTrimmedCount;
   int _removingMessageCount = 0;
@@ -67,7 +65,7 @@ class DialogueMessageSync {
   /// O(delta) instead of rescanning the log on every notification. The
   /// identity-based prefix/suffix diff is kept as a fallback until the first
   /// sync (or after the controller is replaced).
-  DialogueMessageSyncResult sync({
+  DialogueMessageSyncResult syncMessage({
     required List<DialogueMessage> target,
     required int trimmedMessageCount,
   }) {

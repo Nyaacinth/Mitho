@@ -5,10 +5,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../configurable_constants/jenny_configs.dart';
 import '../configurable_constants/loca.dart';
-import '../models/dialogue_save_data/dialogue_save_data.dart';
-import '../models/dialogue_save_data/dialogue_save_exception.dart';
-import '../models/dialogue_save_data/dialogue_save_store.dart';
-import '../providers/dialogue_save_providers.dart';
+import '../models/dialogue_save_data.dart';
+import '../models/dialogue_save_exception.dart';
+import '../models/dialogue_save_store.dart';
+import '../providers/dialogue_resume_provider.dart';
+import '../providers/save_store_provider.dart';
 import '../utils/dialogue_markup_renderer.dart';
 import '../utils/embed_builders.dart';
 import '../widgets/dialogue_page.dart';

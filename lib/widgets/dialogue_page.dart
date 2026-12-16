@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../configurable_constants/loca.dart';
 import '../controllers/dialogue_controller.dart';
-import '../models/dialogue_save_data/dialogue_save_data.dart';
+import '../models/dialogue_save_data.dart';
 import '../utils/dialogue_markup_renderer.dart';
 import '../utils/dialogue_page_session.dart';
 import '../utils/dialogue_script_loader.dart';

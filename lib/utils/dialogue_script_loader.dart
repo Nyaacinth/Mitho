@@ -9,9 +9,7 @@ class const DialogueScripts({required final List<String> sources});
 ///
 /// The header file is stripped down to the contents of its `__Jenny_Header`
 /// block before it is passed to Jenny.
-class DialogueScriptLoader {
-  const DialogueScriptLoader({this.loadString});
-
+class const DialogueScriptLoader({this.loadString}) {
   final DialogueStringLoader? loadString;
 
   Future<String> _load(String key) {

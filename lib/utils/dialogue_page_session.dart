@@ -3,14 +3,14 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../controllers/dialogue_controller.dart';
-import '../models/dialogue_save_data/dialogue_save_data.dart';
+import '../models/dialogue_save_data.dart';
 import 'dialogue_script_loader.dart';
 
 /// Loads dialogue scripts and owns the [DialogueController] created for them.
 ///
 /// Loading can be restarted; stale in-flight loads are ignored by generation.
 class DialoguePageSession extends ChangeNotifier {
-  DialoguePageSession({
+  new({
     required this.loader,
     DialogueSaveData? resumeFrom,
   }) {

@@ -5,7 +5,7 @@ import 'dart:math' show Random;
 import 'package:flutter/foundation.dart';
 import 'package:jenny/jenny.dart';
 
-import '../models/dialogue_save_data/dialogue_save_data.dart';
+import '../models/dialogue_save_data.dart';
 import '../utils/dialogue_markup.dart';
 
 /// States that who is responsible for a message shown in a dialogue log.

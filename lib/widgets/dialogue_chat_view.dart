@@ -180,7 +180,7 @@ class DialogueChatView extends HookWidget {
 
     bool syncMessages() {
       final current = latestWidget.value.controller;
-      final result = messageSync.sync(
+      final result = messageSync.syncMessage(
         target: current.messages,
         trimmedMessageCount: current.trimmedMessageCount,
       );
