@@ -22,7 +22,7 @@ While upstream have different solutions to the same problem, [Visit Command](htt
 
 In addition to everything above, this project defined formatting attributes for rich text (**)
 
-(**): 
+(**):
 
 - `[b]...[/b]`, `[i]...[/i]`, `[u]...[/u]`, `[s]...[/s]`
 
