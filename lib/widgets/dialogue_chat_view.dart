@@ -83,8 +83,7 @@ class DialogueChatView extends StatefulWidget {
   State<DialogueChatView> createState() => _DialogueChatViewState();
 }
 
-class _DialogueChatViewState extends State<DialogueChatView>
-    with WidgetsBindingObserver {
+class _DialogueChatViewState extends State<DialogueChatView> with WidgetsBindingObserver {
   late final ScrollController _scrollController;
   late final DialogueMessageSync _messageSync;
   late final DialogueTypingDelay _typingDelay;
@@ -158,9 +157,7 @@ class _DialogueChatViewState extends State<DialogueChatView>
   /// The delay needs this view's theme, text scale, and viewport width, so the
   /// controller asks the view for it.
   void _applyLineDelay() {
-    widget.controller.lineDelay = widget.autoAdvance
-        ? _waitForTypingDelay
-        : null;
+    widget.controller.lineDelay = widget.autoAdvance ? _waitForTypingDelay : null;
     if (!widget.autoAdvance) {
       _typingDelay.cancel();
     }
@@ -287,10 +284,7 @@ class _DialogueChatViewState extends State<DialogueChatView>
   /// the controller moves on. The next line's typing delay is what keeps the
   /// new bubble on screen for the player to read.
   void _maybeAutoAdvance() {
-    if (!mounted ||
-        !widget.autoAdvance ||
-        !_isForeground ||
-        _autoAdvanceScheduled) {
+    if (!mounted || !widget.autoAdvance || !_isForeground || _autoAdvanceScheduled) {
       return;
     }
     final targetController = widget.controller;
@@ -735,8 +729,7 @@ class _TypingDots extends StatefulWidget {
   State<_TypingDots> createState() => _TypingDotsState();
 }
 
-class _TypingDotsState extends State<_TypingDots>
-    with SingleTickerProviderStateMixin {
+class _TypingDotsState extends State<_TypingDots> with SingleTickerProviderStateMixin {
   static const _dotCount = 3;
   static const _dotSize = 6.0;
 
