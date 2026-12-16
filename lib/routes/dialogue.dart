@@ -10,8 +10,8 @@ import '../models/dialogue_save_exception.dart';
 import '../models/dialogue_save_store.dart';
 import '../providers/dialogue_resume_provider.dart';
 import '../providers/save_store_provider.dart';
+import '../utils/default_embed_builders.dart';
 import '../utils/dialogue_markup_renderer.dart';
-import '../utils/embed_builders.dart';
 import '../widgets/dialogue_page.dart';
 
 class DialogueRoute extends ConsumerWidget {
@@ -67,7 +67,7 @@ class DialogueRoute extends ConsumerWidget {
             entryNode: jennyConfigs.entryNode,
             resumeFrom: resumeFrom,
             titleOverride: loca.routeDialogueTitleOverride,
-            markupRenderer: DialogueMarkupRenderer(embedBuilders: embedBuilders),
+            markupRenderer: DialogueMarkupRenderer(embedBuilders: defaultEmbedBuilders),
             configureProject: (project, controller) {
               // Resolve the store when the command runs. A running dialogue
               // otherwise keeps the store instance captured when this widget

@@ -1,7 +1,7 @@
 import 'dart:convert' show utf8;
 
-class NameColors {
-  NameColors({this.saturation = 0.62, this.lightness = 0.58});
+class NameColorsUtility {
+  NameColorsUtility({this.saturation = 0.62, this.lightness = 0.58});
   final double saturation;
   final double lightness;
 

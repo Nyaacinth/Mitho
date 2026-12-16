@@ -6,7 +6,7 @@ import 'dialogue_markup_renderer.dart';
 /// Currently supports:
 ///
 /// `[image key:String width:num? height:num? alt:String? /]`
-final Map<String, DialogueEmbedWidgetBuilder> embedBuilders = {
+final Map<String, DialogueEmbedWidgetBuilder> defaultEmbedBuilders = {
   'image': (context, node) {
     final assetKey = node.parameters['key'];
     if (assetKey is! String) {

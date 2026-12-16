@@ -10,7 +10,7 @@ import '../utils/dialogue_markup.dart';
 import '../utils/dialogue_markup_renderer.dart';
 import '../utils/dialogue_message_sync.dart';
 import '../utils/dialogue_typing_delay.dart';
-import '../utils/name_colors.dart';
+import '../utils/name_colors_utility.dart';
 
 const _markupParser = DialogueMarkupParser();
 
@@ -390,8 +390,8 @@ class DialogueChatView extends HookWidget {
   }
 }
 
-final _nameColorsUtilityDarkMode = NameColors(lightness: 0.58);
-final _nameColorsUtilityLightMode = NameColors(lightness: 0.45);
+final _nameColorsUtilityDarkMode = NameColorsUtility(lightness: 0.58);
+final _nameColorsUtilityLightMode = NameColorsUtility(lightness: 0.45);
 
 typedef _AnimatedBubbleCurves = ({
   Animation<double> fade,
@@ -508,7 +508,7 @@ class _DialogueBubble extends StatelessWidget {
 
   final DialogueMessage message;
   final DialogueMarkupRenderer markupRenderer;
-  final NameColors? nameColorsUtility;
+  final NameColorsUtility? nameColorsUtility;
 
   @override
   Widget build(BuildContext context) {

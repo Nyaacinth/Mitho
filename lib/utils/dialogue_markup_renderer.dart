@@ -19,11 +19,9 @@ typedef DialogueEmbedWidgetBuilder = Widget Function(
 /// - `[size value="large"]...[/size]` (supported values: `xsmall`/`xs`,
 ///   `small`/`s`, `normal`/`medium`/`m`, `large`/`l`, `xlarge`/`xl`)
 /// - `[br/]`
-class DialogueMarkupRenderer {
-  const new({
-    this.embedBuilders = const {},
-  });
-
+class const DialogueMarkupRenderer({
+  this.embedBuilders = const {},
+}) {
   final Map<String, DialogueEmbedWidgetBuilder> embedBuilders;
 
   Widget build(
