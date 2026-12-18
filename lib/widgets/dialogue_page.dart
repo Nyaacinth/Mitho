@@ -175,6 +175,10 @@ class _DialoguePageState extends State<DialoguePage> {
           MenuAnchor(
             builder: (context, controller, child) {
               return IconButton(
+                style: IconButton.styleFrom(
+                  side: BorderSide.none,
+                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
+                ),
                 onPressed: () {
                   if (controller.isOpen) {
                     controller.close();
