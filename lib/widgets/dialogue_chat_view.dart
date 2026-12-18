@@ -490,12 +490,23 @@ class _AnimatedDialogueBubbleState extends State<_AnimatedDialogueBubble> {
   }
 }
 
+typedef _DialogueBubblePlayerDisplayOptions = ({bool rightAlignment, bool useDifferentColors});
+typedef _DialogueBubbleNarrationDisplayOptions = ({bool italicByDefault});
+
 class _DialogueBubble extends StatelessWidget {
   const new({
     required this.message,
     required this.markupRenderer,
     this.nameColorsUtility,
   });
+
+  final _DialogueBubblePlayerDisplayOptions playerDisplayOptions = const (
+    rightAlignment: true,
+    useDifferentColors: true,
+  );
+  final _DialogueBubbleNarrationDisplayOptions narrationDisplayOptions = const (
+    italicByDefault: false,
+  );
 
   final DialogueMessage message;
   final DialogueMarkupRenderer markupRenderer;
@@ -505,11 +516,12 @@ class _DialogueBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final isPlayer = message.role == .playerChoice;
+    final isNarration = message.role == .narration;
     final maxWidth = MediaQuery.sizeOf(context).width * 0.78;
 
     final Color background;
     final Color foreground;
-    if (isPlayer) {
+    if (isPlayer && playerDisplayOptions.useDifferentColors) {
       background = theme.colorScheme.primaryContainer;
       foreground = theme.colorScheme.onPrimaryContainer;
     } else {
@@ -519,11 +531,12 @@ class _DialogueBubble extends StatelessWidget {
 
     final textStyle = theme.textTheme.bodyMedium?.copyWith(
       color: foreground,
+      fontStyle: (isNarration && narrationDisplayOptions.italicByDefault) ? .italic : null,
     );
     final content = _markupParser.parse(message.text, message.markup);
 
     return Align(
-      alignment: isPlayer ? .centerRight : .centerLeft,
+      alignment: (isPlayer && playerDisplayOptions.rightAlignment) ? .centerRight : .centerLeft,
       child: Container(
         constraints: BoxConstraints(maxWidth: maxWidth),
         margin: const .only(bottom: 12),
