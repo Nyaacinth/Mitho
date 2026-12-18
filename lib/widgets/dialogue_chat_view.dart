@@ -43,7 +43,7 @@ class DialogueChatView extends StatefulWidget {
     this.onRestart,
     this.autoAdvance = false,
     this.typingAreaPerSecond = 5000,
-    this.minTypingDelay = const Duration(milliseconds: 350),
+    this.minTypingDelay = const Duration(milliseconds: 750),
     this.maxTypingDelay = const Duration(seconds: 5),
     this.markupRenderer = const DialogueMarkupRenderer(),
     this.bubbleAnimationDuration = const Duration(milliseconds: 300),

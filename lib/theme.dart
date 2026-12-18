@@ -3,14 +3,25 @@ import 'package:material_ui/material_ui.dart';
 
 const appBorderWidth = 1.0;
 
+const appFontFamily = 'IBM Plex Mono';
+const appFontFamilyFallback = <String>['Noto Sans Mono CJK HK'];
+
 BorderSide appBorderSide(Color color) => BorderSide(color: color, width: appBorderWidth);
 
 final appThemeDataLight = _processTheme(
-  FlexThemeData.light(scheme: FlexScheme.dellGenoa),
+  FlexThemeData.light(
+    scheme: FlexScheme.dellGenoa,
+    fontFamily: appFontFamily,
+    fontFamilyFallback: appFontFamilyFallback,
+  ),
 );
 
 final appThemeDataDark = _processTheme(
-  FlexThemeData.dark(scheme: FlexScheme.dellGenoa),
+  FlexThemeData.dark(
+    scheme: FlexScheme.dellGenoa,
+    fontFamily: appFontFamily,
+    fontFamilyFallback: appFontFamilyFallback,
+  ),
 );
 
 ThemeData _processTheme(ThemeData base) {
