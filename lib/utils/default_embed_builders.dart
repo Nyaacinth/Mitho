@@ -57,7 +57,7 @@ Widget _imageEmbedErrorPlaceholder(String label, {double? width, double? height}
       style: const TextStyle(
         color: Colors.white,
         fontWeight: .w600,
-        fontSize: 16.0,
+        fontSize: 16,
       ),
     ),
   );
