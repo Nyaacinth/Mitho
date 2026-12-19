@@ -10,27 +10,51 @@ class InitialRoute extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = TextTheme.of(context);
     return Scaffold(
-      body: Center(
-        child: FittedBox(
-          child: Row(
-            mainAxisSize: .min,
-            crossAxisAlignment: .center,
-            children: [
-              Text(
-                loca.routeInitialTopicTitle ?? loca.routeInitialStartPlaying,
-                style: textTheme.headlineMedium,
+      body: SafeArea(
+        child: Stack(
+          children: [
+            Center(
+              child: FittedBox(
+                child: Padding(
+                  padding: const .all(16.0),
+                  child: Row(
+                    mainAxisSize: .min,
+                    crossAxisAlignment: .center,
+                    children: [
+                      Text(
+                        loca.routeInitialTopicTitle ?? loca.routeInitialStartPlaying,
+                        style: textTheme.headlineMedium,
+                      ),
+                      const SizedBox.square(dimension: 38),
+                      IconButton.outlined(
+                        autofocus: true,
+                        padding: .all(16),
+                        iconSize: 48,
+                        onPressed: () => context.go('/continue'),
+                        tooltip: loca.routeInitialStartPlaying,
+                        icon: const Icon(Icons.arrow_forward),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-              const SizedBox.square(dimension: 38),
-              IconButton.outlined(
-                autofocus: true,
-                padding: .all(16),
-                iconSize: 48,
-                onPressed: () => context.go('/continue'),
-                tooltip: loca.routeInitialStartPlaying,
-                icon: const Icon(Icons.arrow_forward),
+            ),
+            Align(
+              alignment: .bottomEnd,
+              child: FittedBox(
+                child: Padding(
+                  padding: const .all(16.0),
+                  child: IconButton.outlined(
+                    onPressed: () => showLicensePage(
+                      context: context,
+                      applicationName: '(^owo^)',
+                    ),
+                    icon: const Icon(Icons.info_outline),
+                  ),
+                ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
