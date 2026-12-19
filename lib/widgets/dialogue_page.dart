@@ -22,7 +22,7 @@ import 'dialogue_chat_view.dart';
 ///
 /// - Notes on ctor param [configureProject]
 ///
-/// Users **Shall NOT** register impure functions with `project.functions`,
+/// Users **Shall NOT** register impure functions with [YarnProject.functions],
 /// especially those writes to external environment (compared to dialogue).
 /// Because each function in function storage is captured while setting up
 /// project, there's no way to prevent them from running after
@@ -30,8 +30,8 @@ import 'dialogue_chat_view.dart';
 /// unintended mutations or OS interactions.
 ///
 /// However, commands can have side effects as you wish, but should always check
-/// `controller.isDisposed` before and after every awaits, because disposal
-/// cannot cancel in-flight callbacks.
+/// [DialogueController.isDisposed] before and after every awaits, because
+/// disposal cannot cancel in-flight callbacks.
 class DialoguePage extends StatefulWidget {
   const new({
     super.key,

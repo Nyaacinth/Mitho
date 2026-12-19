@@ -476,7 +476,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
       // its remaining parts, we have no way to deal with that. Bad luck if you
       // encountered this and has came here for solutions. Maybe adjust the
       // scripts timing or re-implement the slow command, you shall check for
-      // `controller.isDisposed` before and after every awaits. Or you could
+      // [DialogueController.isDisposed] before and after every awaits. Or you could
       // separate the dialogue side effects and external side effects.
     }
     if (!_disposalSignal.isCompleted) {
