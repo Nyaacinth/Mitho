@@ -10,7 +10,7 @@ BorderSide appBorderSide(Color color) => BorderSide(color: color, width: appBord
 
 final appThemeDataLight = _processTheme(
   FlexThemeData.light(
-    scheme: FlexScheme.dellGenoa,
+    scheme: FlexScheme.limeM3,
     fontFamily: appFontFamily,
     fontFamilyFallback: appFontFamilyFallback,
   ),
@@ -18,7 +18,7 @@ final appThemeDataLight = _processTheme(
 
 final appThemeDataDark = _processTheme(
   FlexThemeData.dark(
-    scheme: FlexScheme.dellGenoa,
+    scheme: FlexScheme.limeM3,
     fontFamily: appFontFamily,
     fontFamilyFallback: appFontFamilyFallback,
   ),
