@@ -1,6 +1,7 @@
 const loca = LocalizationTexts(
   routeInitialTopicTitle: null,
   routeInitialStartPlaying: 'Start Playing',
+  routeInitialShowLicenses: 'Show Licenses',
   routeContinueCouldNotLoadSavedDialogue: 'Could not load saved dialogue',
   routeContinueRetryLoading: 'Retry Loading',
   routeContinueStartOver: 'Start Over',
@@ -20,6 +21,7 @@ const loca = LocalizationTexts(
   widgetDialoguePageRestartDialogue: 'Restart Dialogue',
   widgetDialoguePageCouldNotLoadTheYarnScript: 'Could not load the yarn script.',
   widgetDialoguePageRetry: 'Retry',
+  widgetLicensePageApplicationName: 'Interactive Novel',
 );
 
 class const LocalizationTexts({
@@ -28,6 +30,9 @@ class const LocalizationTexts({
 
   /// Default is `'Start Playing'`.
   required final String routeInitialStartPlaying,
+
+  /// Default is `'Show Licenses'`
+  required final String routeInitialShowLicenses,
 
   /// Default is `'Could not load saved dialogue'`.
   required final String routeContinueCouldNotLoadSavedDialogue,
@@ -85,4 +90,7 @@ class const LocalizationTexts({
 
   /// Default is `'Retry'`.
   required final String widgetDialoguePageRetry,
+
+  /// Default is `'Interactive Novel'`
+  required final String widgetLicensePageApplicationName,
 });

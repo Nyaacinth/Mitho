@@ -47,8 +47,9 @@ class InitialRoute extends StatelessWidget {
                   child: IconButton.outlined(
                     onPressed: () => showLicensePage(
                       context: context,
-                      applicationName: '(^owo^)',
+                      applicationName: loca.widgetLicensePageApplicationName,
                     ),
+                    tooltip: loca.routeInitialShowLicenses,
                     icon: const Icon(Icons.info_outline),
                   ),
                 ),
