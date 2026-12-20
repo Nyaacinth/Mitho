@@ -28,31 +28,14 @@ class const DialogueMessageSyncResult({
 class DialogueMessageSync() {
   final List<DialogueMessage> _messages = [];
   int? _syncedTrimmedCount;
-  int _removingMessageCount = 0;
 
   /// Current messages in display order.
   List<DialogueMessage> get messages => UnmodifiableListView(_messages);
-
-  /// Number of removals whose exit animation is still running.
-  int get removingMessageCount => _removingMessageCount;
 
   /// Clears all local state, used when the controller is replaced.
   void reset() {
     _messages.clear();
     _syncedTrimmedCount = null;
-    _removingMessageCount = 0;
-  }
-
-  /// Records the start of a removal animation.
-  void beginRemovalAnimation() {
-    _removingMessageCount++;
-  }
-
-  /// Records the end of a removal animation.
-  void finishRemovalAnimation() {
-    if (_removingMessageCount > 0) {
-      _removingMessageCount--;
-    }
   }
 
   /// Syncs the local log with [target] and returns the operations to apply.

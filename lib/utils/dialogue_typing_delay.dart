@@ -1,17 +1,13 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../controllers/dialogue_controller.dart';
+import 'dialogue_bubble_layout.dart';
 import 'dialogue_markup.dart';
 import 'dialogue_markup_renderer.dart';
 
 const _markupParser = DialogueMarkupParser();
-
-/// Horizontal padding inside a dialogue bubble, used to measure text with the
-/// same width the bubble will give it.
-const _bubbleHorizontalPadding = 14.0;
 
 /// Computes how long to keep the next line hidden behind the typing bubble.
 ///
@@ -42,10 +38,7 @@ Duration computeDialogueTypingDelay({
   }
 
   final size = MediaQuery.sizeOf(context);
-  final maxWidth = math.max(
-    1.0,
-    size.width * 0.78 - _bubbleHorizontalPadding * 2,
-  );
+  final maxWidth = dialogueBubbleTextMaxWidthFor(size.width);
   final painter = TextPainter(
     text: span,
     textDirection: Directionality.of(context),

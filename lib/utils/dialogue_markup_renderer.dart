@@ -109,7 +109,10 @@ class const DialogueMarkupRenderer({
 
   /// Applies the supported tags from outer to inner.
   ///
-  /// Supported tags are `b`, `i`, `u`, `s`, `color`, and `size`
+  /// Supported tags are `b`, `i`, `u`, `s`, `color`, and `size`.
+  ///
+  /// Effects are resolved against [baseStyle], so an inner tag of the same kind
+  /// replaces the outer one's effect.
   TextStyle resolveStyle(
     List<DialogueMarkupSpan> markup,
     TextStyle baseStyle,
@@ -150,7 +153,9 @@ class const DialogueMarkupRenderer({
         if (scale == null) {
           return style;
         }
-        final fontSize = (style.fontSize ?? baseStyle.fontSize ?? 14) * scale;
+        // To let a nested [size] overrides the enclosing tag instead of
+        // compounding with it.
+        final fontSize = (baseStyle.fontSize ?? 14) * scale;
         return style.copyWith(fontSize: fontSize);
       default:
         return style;

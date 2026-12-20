@@ -9,6 +9,7 @@ import '../models/dialogue_save_data.dart';
 import '../models/dialogue_save_exception.dart';
 import '../providers/dialogue_resume_provider.dart';
 import '../providers/save_store_provider.dart';
+import '../utils/dialogue_save_helpers.dart';
 
 /// Asks the player whether to resume the dialogue found in the save slot.
 class ContinueRoute extends ConsumerStatefulWidget {
@@ -27,20 +28,18 @@ class _ContinueRouteState extends ConsumerState<ContinueRoute> {
       return;
     }
     _isNavigating = true;
-    if (discardSave) {
-      final store = ref.read(saveStoreWithPrefsProvider).value;
-      if (store != null) {
-        try {
-          await store.clear();
-        } on DialogueSaveException {
-          // Starting over is still better than being stuck on a bad save.
-        }
+    try {
+      if (discardSave) {
+        final store = ref.read(saveStoreWithPrefsProvider).value;
+        await clearSaveForStartOver(store);
       }
+      if (!mounted) {
+        return;
+      }
+      context.replace('/dialogue');
+    } finally {
+      _isNavigating = false;
     }
-    if (!mounted) {
-      return;
-    }
-    context.replace('/dialogue');
   }
 
   void _continueDialogue() {

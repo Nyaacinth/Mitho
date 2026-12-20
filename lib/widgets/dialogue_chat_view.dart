@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../configurable_constants/loca.dart';
 import '../controllers/dialogue_controller.dart';
 import '../theme.dart';
+import '../utils/dialogue_bubble_layout.dart';
 import '../utils/dialogue_markup.dart';
 import '../utils/dialogue_markup_renderer.dart';
 import '../utils/dialogue_message_sync.dart';
@@ -13,10 +14,6 @@ import '../utils/dialogue_typing_delay.dart';
 import '../utils/name_colors_utility.dart';
 
 const _markupParser = DialogueMarkupParser();
-
-/// Horizontal padding inside a dialogue bubble, used to measure text with the
-/// same width the bubble will give it.
-const _bubbleHorizontalPadding = 14.0;
 
 /// Unknown lifecycle state (for example in tests) is treated as foreground.
 bool _isForegroundState(AppLifecycleState? state) =>
@@ -184,14 +181,6 @@ class _DialogueChatViewState extends State<DialogueChatView> with WidgetsBinding
     return _typingDelay.wait(delay);
   }
 
-  void _handleMessageRemoved() {
-    if (!mounted) {
-      return;
-    }
-    _messageSync.finishRemovalAnimation();
-    setState(() {});
-  }
-
   /// Keeps the newest bubble pinned to the bottom while it grows into place.
   ///
   /// New bubbles animate their height, so the maximum scroll extent changes on
@@ -215,12 +204,10 @@ class _DialogueChatViewState extends State<DialogueChatView> with WidgetsBinding
     BuildContext bubbleContext,
     DialogueMessage message,
     Animation<double> animation, {
-    VoidCallback? onAnimationEnd,
     bool followAnimation = false,
   }) {
     return _AnimatedDialogueBubble(
       animation: animation,
-      onAnimationEnd: onAnimationEnd,
       onAnimationTick: followAnimation ? _followBottom : null,
       child: _DialogueBubble(
         message: message,
@@ -244,14 +231,12 @@ class _DialogueChatViewState extends State<DialogueChatView> with WidgetsBinding
       for (final operation in result.operations) {
         switch (operation) {
           case RemoveDialogueMessage(:final index, :final message):
-            _messageSync.beginRemovalAnimation();
             listState.removeItem(
               index,
               (bubbleContext, animation) => _buildAnimatedBubble(
                 bubbleContext,
                 message,
                 animation,
-                onAnimationEnd: _handleMessageRemoved,
               ),
               duration: widget.bubbleAnimationDuration,
             );
@@ -382,7 +367,6 @@ class _DialogueChatViewState extends State<DialogueChatView> with WidgetsBinding
                 },
               ),
               if (messages.isEmpty &&
-                  _messageSync.removingMessageCount == 0 &&
                   !activeController.isTyping &&
                   !activeController.isAwaitingChoice &&
                   !activeController.isFinished &&
@@ -418,15 +402,11 @@ class _AnimatedDialogueBubble extends StatefulWidget {
   const new({
     required this.animation,
     required this.child,
-    this.onAnimationEnd,
     this.onAnimationTick,
   });
 
   final Animation<double> animation;
   final Widget child;
-
-  /// Called once the entry animation finishes or the exit animation ends.
-  final VoidCallback? onAnimationEnd;
 
   /// Called on every frame of the transition, used to keep the log scrolled.
   final VoidCallback? onAnimationTick;
@@ -467,22 +447,14 @@ class _AnimatedDialogueBubbleState extends State<_AnimatedDialogueBubble> {
     _fadeAnimation = animation.drive(CurveTween(curve: Curves.easeOut));
     _sizeAnimation = animation.drive(CurveTween(curve: Curves.easeOutCubic));
     animation.addListener(_handleAnimationTick);
-    animation.addStatusListener(_handleAnimationStatus);
   }
 
   void _removeListeners(Animation<double> animation) {
     animation.removeListener(_handleAnimationTick);
-    animation.removeStatusListener(_handleAnimationStatus);
   }
 
   void _handleAnimationTick() {
     widget.onAnimationTick?.call();
-  }
-
-  void _handleAnimationStatus(AnimationStatus status) {
-    if (status == .completed || status == .dismissed) {
-      widget.onAnimationEnd?.call();
-    }
   }
 
   @override
@@ -525,7 +497,7 @@ class _DialogueBubble extends StatelessWidget {
     final theme = Theme.of(context);
     final isPlayer = message.role == .playerChoice;
     final isNarration = message.role == .narration;
-    final maxWidth = MediaQuery.sizeOf(context).width * 0.78;
+    final maxWidth = dialogueBubbleMaxWidthFor(MediaQuery.sizeOf(context).width);
 
     final Color background;
     final Color foreground;
@@ -548,7 +520,10 @@ class _DialogueBubble extends StatelessWidget {
       child: Container(
         constraints: BoxConstraints(maxWidth: maxWidth),
         margin: const .only(bottom: 12),
-        padding: const .symmetric(horizontal: _bubbleHorizontalPadding, vertical: 10),
+        padding: const .symmetric(
+          horizontal: dialogueBubbleHorizontalPadding,
+          vertical: 10,
+        ),
         decoration: BoxDecoration(
           color: background,
           border: Border.fromBorderSide(appBorderSide(foreground)),

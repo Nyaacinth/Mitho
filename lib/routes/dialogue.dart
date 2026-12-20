@@ -5,12 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import '../configurable_constants/jenny_configs.dart';
 import '../configurable_constants/loca.dart';
 import '../models/dialogue_save_data.dart';
-import '../models/dialogue_save_exception.dart';
 import '../models/dialogue_save_store.dart';
 import '../providers/dialogue_resume_provider.dart';
 import '../providers/save_store_provider.dart';
 import '../utils/default_embed_builders.dart';
 import '../utils/dialogue_markup_renderer.dart';
+import '../utils/dialogue_save_helpers.dart';
 import '../widgets/dialogue_page.dart';
 
 class DialogueRoute extends ConsumerWidget {
@@ -34,14 +34,7 @@ class DialogueRoute extends ConsumerWidget {
               onRetry: () => ref.invalidate(saveStoreWithPrefsProvider),
               onStartOver: () async {
                 final store = ref.read(saveStoreWithPrefsProvider).value;
-                if (store != null) {
-                  try {
-                    await store.clear();
-                  } on DialogueSaveException {
-                    // Starting over is still better than being stuck on a bad
-                    // save.
-                  }
-                }
+                await clearSaveForStartOver(store);
                 if (context.mounted) {
                   context.replace('/dialogue');
                 }

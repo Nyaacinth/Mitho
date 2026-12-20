@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:collection' show UnmodifiableListView;
-import 'dart:math' show Random;
+import 'dart:developer' show debugger;
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:jenny/jenny.dart';
@@ -103,8 +104,11 @@ class DialogueController extends ChangeNotifier with DialogueView {
   /// over. Suspending the future (for example while the app is backgrounded)
   /// suspends the dialogue without losing the line.
   ///
-  /// Set this before the line is delivered. The chat view owns the value and
-  /// clears it when it is disposed.
+  /// This must be set before the line is delivered: a line that is delivered
+  /// while this is `null` is appended without any delay. In particular,
+  /// [start] must not run before the view providing the delay has mounted, a
+  /// view that mounts in a later frame is too late. The chat view owns the
+  /// value and clears it when it is disposed.
   DialogueLineDelay? lineDelay;
 
   YarnProject? _project;
@@ -196,6 +200,10 @@ class DialogueController extends ChangeNotifier with DialogueView {
   ///
   /// A controller can only be started once. Create a new controller to replay
   /// the dialogue with fresh variables.
+  ///
+  /// Only call this once the view that provides [lineDelay] has mounted.
+  /// Lines delivered before then are presented without the delay.
+  /// [DialoguePageSession.load] waits for that.
   Future<void> start() async {
     if (_hasStarted || _disposed) {
       return;
@@ -332,6 +340,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
         ]);
       } catch (error, stackTrace) {
         if (!_disposed) {
+          debugger(message: 'Error would be swallowed in production: $error');
           FlutterError.reportError(
             FlutterErrorDetails(
               exception: error,
@@ -468,7 +477,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
     final project = _project;
     if (project != null) {
       project.commands.clear();
-      project.random = Random();
+      project.random = math.Random();
       // Impure functions cannot be handled, because it's captured while project
       // setup, we can only inform users to not write impure functions,
       // especially those writing to external.
