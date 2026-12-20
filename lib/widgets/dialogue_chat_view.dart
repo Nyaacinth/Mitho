@@ -351,57 +351,54 @@ class _DialogueChatViewState extends State<DialogueChatView> with WidgetsBinding
   Widget build(BuildContext context) {
     final activeController = widget.controller;
     final messages = _messageSync.messages;
-    return SafeArea(
-      top: false,
-      child: Column(
-        children: [
-          Expanded(
-            child: Stack(
-              fit: .expand,
-              children: [
-                AnimatedList(
-                  key: _listKey,
-                  controller: _scrollController,
-                  padding: const .symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  initialItemCount: messages.length,
-                  itemBuilder: (context, index, animation) {
-                    return _buildAnimatedBubble(
-                      context,
-                      messages[index],
-                      animation,
-                      followAnimation: true,
-                    );
-                  },
+    return Column(
+      children: [
+        Expanded(
+          child: Stack(
+            fit: .expand,
+            children: [
+              AnimatedList(
+                key: _listKey,
+                controller: _scrollController,
+                padding: const .symmetric(
+                  horizontal: 16,
+                  vertical: 12,
                 ),
-                if (messages.isEmpty &&
-                    _messageSync.removingMessageCount == 0 &&
-                    !activeController.isTyping &&
-                    !activeController.isAwaitingChoice &&
-                    !activeController.isFinished &&
-                    activeController.error == null)
-                  IgnorePointer(
-                    child: Center(
-                      child: Text(
-                        loca.widgetDialogueChatViewTheDialogueIsStarting,
-                      ),
+                initialItemCount: messages.length,
+                itemBuilder: (context, index, animation) {
+                  return _buildAnimatedBubble(
+                    context,
+                    messages[index],
+                    animation,
+                    followAnimation: true,
+                  );
+                },
+              ),
+              if (messages.isEmpty &&
+                  _messageSync.removingMessageCount == 0 &&
+                  !activeController.isTyping &&
+                  !activeController.isAwaitingChoice &&
+                  !activeController.isFinished &&
+                  activeController.error == null)
+                IgnorePointer(
+                  child: Center(
+                    child: Text(
+                      loca.widgetDialogueChatViewTheDialogueIsStarting,
                     ),
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
-          if (activeController.isTyping)
-            const _TypingIndicatorRow(key: ValueKey('dialogue-typing-indicator')),
-          _InteractionPanel(
-            controller: activeController,
-            onRestart: widget.onRestart,
-            autoAdvance: widget.autoAdvance,
-            markupRenderer: widget.markupRenderer,
-          ),
-        ],
-      ),
+        ),
+        if (activeController.isTyping)
+          const _TypingIndicatorRow(key: ValueKey('dialogue-typing-indicator')),
+        _InteractionPanel(
+          controller: activeController,
+          onRestart: widget.onRestart,
+          autoAdvance: widget.autoAdvance,
+          markupRenderer: widget.markupRenderer,
+        ),
+      ],
     );
   }
 }
