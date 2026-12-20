@@ -109,7 +109,7 @@ class const DialogueMarkupRenderer({
 
   /// Applies the supported tags from outer to inner.
   ///
-  /// Supported tags are `b`, `i`, `u`, `s`, `r`, `color`, and `size`
+  /// Supported tags are `b`, `i`, `u`, `s`, `color`, and `size`
   TextStyle resolveStyle(
     List<DialogueMarkupSpan> markup,
     TextStyle baseStyle,
@@ -195,6 +195,9 @@ class const DialogueMarkupRenderer({
       return value >= 0 && value <= 0xFFFFFFFF ? Color(value) : null;
     }
     if (value is num) {
+      if (!value.isFinite) {
+        return null;
+      }
       final intValue = value.toInt();
       return intValue >= 0 && intValue <= 0xFFFFFFFF ? Color(intValue) : null;
     }

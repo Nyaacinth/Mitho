@@ -361,10 +361,11 @@ class DialogueController extends ChangeNotifier with DialogueView {
     if (_lineCompleter == completer) {
       _lineCompleter = null;
     }
-    if (!_disposed) {
-      _isWaitingForAdvance = false;
-      _notify();
+    if (_disposed) {
+      return Completer<bool>().future;
     }
+    _isWaitingForAdvance = false;
+    _notify();
     return result;
   }
 
@@ -397,7 +398,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
   @override
   void onChoiceFinish(DialogueOption option) {
     if (_disposed) {
-      return;
+      throw const _DialogueCancelled();
     }
 
     _isAwaitingChoice = false;

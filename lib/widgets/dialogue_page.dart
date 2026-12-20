@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:material_ui/material_ui.dart';
 
 import '../configurable_constants/loca.dart';
@@ -86,11 +87,35 @@ class DialoguePage extends StatefulWidget {
 }
 
 class _DialoguePageState extends State<DialoguePage> {
-  late final DialoguePageSession _session;
+  late DialoguePageSession _session;
 
   @override
   void initState() {
     super.initState();
+    _createSession();
+  }
+
+  @override
+  void didUpdateWidget(covariant DialoguePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    // `configureProject` is intentionally not compared: callback closures may
+    // be recreated on every parent rebuild even when the configuration is
+    // unchanged. Callers that need to swap it should give the page a new key.
+    final shouldReload =
+        oldWidget.yarnHeaderPath != widget.yarnHeaderPath ||
+        !listEquals(oldWidget.yarnSourcePaths, widget.yarnSourcePaths) ||
+        oldWidget.entryNode != widget.entryNode ||
+        oldWidget.resumeFrom != widget.resumeFrom ||
+        oldWidget.scriptLoader != widget.scriptLoader ||
+        oldWidget.maxMessages != widget.maxMessages;
+    if (shouldReload) {
+      _session.removeListener(_handleSessionChange);
+      _session.dispose();
+      _createSession();
+    }
+  }
+
+  void _createSession() {
     _session = DialoguePageSession(
       loader: widget.scriptLoader,
       resumeFrom: widget.resumeFrom,

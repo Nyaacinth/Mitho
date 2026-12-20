@@ -351,6 +351,16 @@ class _DialogueChatViewState extends State<DialogueChatView> with WidgetsBinding
   Widget build(BuildContext context) {
     final activeController = widget.controller;
     final messages = _messageSync.messages;
+    final mediaPadding = MediaQuery.paddingOf(context);
+    final hasBottomBar =
+        activeController.isTyping ||
+        _InteractionPanel.hasContent(activeController, widget.autoAdvance);
+    final listPadding = EdgeInsets.fromLTRB(
+      16 + mediaPadding.left,
+      12,
+      16 + mediaPadding.right,
+      12 + (hasBottomBar ? 0 : mediaPadding.bottom),
+    );
     return Column(
       children: [
         Expanded(
@@ -360,10 +370,7 @@ class _DialogueChatViewState extends State<DialogueChatView> with WidgetsBinding
               AnimatedList(
                 key: _listKey,
                 controller: _scrollController,
-                padding: const .symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
+                padding: listPadding,
                 initialItemCount: messages.length,
                 itemBuilder: (context, index, animation) {
                   return _buildAnimatedBubble(
@@ -582,6 +589,24 @@ class _InteractionPanel extends StatelessWidget {
   final DialogueMarkupRenderer markupRenderer;
   final bool autoAdvance;
   final VoidCallback? onRestart;
+
+  /// Whether this panel will render any content (and therefore its own
+  /// bottom SafeArea) for the current [controller] state.
+  static bool hasContent(DialogueController controller, bool autoAdvance) {
+    if (controller.error != null) {
+      return true;
+    }
+    if (controller.isAwaitingChoice) {
+      return true;
+    }
+    if (controller.isWaitingForAdvance) {
+      return !autoAdvance;
+    }
+    if (controller.isTyping) {
+      return false;
+    }
+    return controller.isFinished;
+  }
 
   @override
   Widget build(BuildContext context) {

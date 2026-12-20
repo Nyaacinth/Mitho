@@ -107,8 +107,8 @@ class DialogueTypingDelay {
 
   /// Waits for [duration] unless cancelled or paused by the app lifecycle.
   ///
-  /// A non-positive duration resolves immediately, pausing suspends the pending
-  /// future until resumed.
+  /// A non-positive duration resolves immediately and leaves any previous
+  /// pending delay untouched.
   Future<void> wait(Duration duration) {
     if (duration <= Duration.zero) {
       return Future<void>.value();
