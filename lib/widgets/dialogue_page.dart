@@ -223,30 +223,34 @@ class _DialoguePageState extends State<DialoguePage> {
     }
     if (loadError != null) {
       final textTheme = TextTheme.of(context);
-      return Center(
-        child: Padding(
-          padding: const .all(24),
-          child: Column(
-            mainAxisSize: .min,
-            children: [
-              Text(
-                loca.widgetDialoguePageCouldNotLoadTheYarnScript,
-                style: textTheme.titleMedium,
-                textAlign: .center,
+      return SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const .all(24),
+              child: Column(
+                mainAxisSize: .min,
+                children: [
+                  Text(
+                    loca.widgetDialoguePageCouldNotLoadTheYarnScript,
+                    style: textTheme.titleMedium,
+                    textAlign: .center,
+                  ),
+                  const SizedBox(height: 8),
+                  SelectableText(
+                    '$loadError',
+                    textAlign: .center,
+                    style: textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton.icon(
+                    onPressed: restart,
+                    icon: const Icon(Icons.refresh),
+                    label: Text(loca.widgetDialoguePageRetry),
+                  ),
+                ],
               ),
-              const SizedBox(height: 8),
-              SelectableText(
-                '$loadError',
-                textAlign: .center,
-                style: textTheme.bodySmall,
-              ),
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: restart,
-                icon: const Icon(Icons.refresh),
-                label: Text(loca.widgetDialoguePageRetry),
-              ),
-            ],
+            ),
           ),
         ),
       );

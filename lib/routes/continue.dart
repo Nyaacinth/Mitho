@@ -64,43 +64,45 @@ class _ContinueRouteState extends ConsumerState<ContinueRoute> {
     final saveAsync = ref.watch(dialogueResumeProvider);
 
     return Scaffold(
-      body: saveAsync.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stackTrace) => _MessagePage(
-          title: loca.routeContinueCouldNotLoadSavedDialogue,
-          message: error is DialogueSaveException ? error.message : '$error',
-          actions: [
-            OutlinedButton(
-              autofocus: true,
-              onPressed: _retry,
-              child: Text(loca.routeContinueRetryLoading),
-            ),
-            OutlinedButton(
-              onPressed: () => _startFromBeginning(),
-              child: Text(loca.routeContinueStartOver),
-            ),
-          ],
-        ),
-        data: (save) {
-          if (save == null) {
-            // Nothing to continue: skip the prompt and start a new dialogue.
-            if (!_autoStartScheduled) {
-              _autoStartScheduled = true;
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted) {
-                  unawaited(_startFromBeginning(discardSave: false));
-                }
-              });
+      body: SafeArea(
+        child: saveAsync.when(
+          loading: () => const Center(child: CircularProgressIndicator()),
+          error: (error, stackTrace) => _MessagePage(
+            title: loca.routeContinueCouldNotLoadSavedDialogue,
+            message: error is DialogueSaveException ? error.message : '$error',
+            actions: [
+              OutlinedButton(
+                autofocus: true,
+                onPressed: _retry,
+                child: Text(loca.routeContinueRetryLoading),
+              ),
+              OutlinedButton(
+                onPressed: () => _startFromBeginning(),
+                child: Text(loca.routeContinueStartOver),
+              ),
+            ],
+          ),
+          data: (save) {
+            if (save == null) {
+              // Nothing to continue: skip the prompt and start a new dialogue.
+              if (!_autoStartScheduled) {
+                _autoStartScheduled = true;
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) {
+                    unawaited(_startFromBeginning(discardSave: false));
+                  }
+                });
+              }
+              return const Center(child: CircularProgressIndicator());
             }
-            return const Center(child: CircularProgressIndicator());
-          }
 
-          return _ContinuePrompt(
-            save: save,
-            onContinue: _continueDialogue,
-            onStartFromBeginning: () => _startFromBeginning(),
-          );
-        },
+            return _ContinuePrompt(
+              save: save,
+              onContinue: _continueDialogue,
+              onStartFromBeginning: () => _startFromBeginning(),
+            );
+          },
+        ),
       ),
     );
   }

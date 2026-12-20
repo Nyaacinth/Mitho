@@ -189,38 +189,42 @@ class _SaveStoreErrorPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = TextTheme.of(context);
     return Scaffold(
-      body: Center(
-        child: Padding(
-          padding: const .all(24),
-          child: Column(
-            mainAxisSize: .min,
-            children: [
-              Text(
-                title,
-                style: textTheme.titleMedium,
-                textAlign: .center,
+      body: SafeArea(
+        child: Center(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: const .all(24),
+              child: Column(
+                mainAxisSize: .min,
+                children: [
+                  Text(
+                    title,
+                    style: textTheme.titleMedium,
+                    textAlign: .center,
+                  ),
+                  const SizedBox(height: 8),
+                  SelectableText(
+                    '$error',
+                    textAlign: .center,
+                    style: textTheme.bodySmall,
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton.icon(
+                    onPressed: onRetry,
+                    icon: const Icon(Icons.refresh),
+                    label: Text(loca.routeDialogueRetry),
+                  ),
+                  if (onStartOver != null) ...[
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      onPressed: onStartOver,
+                      icon: const Icon(Icons.restart_alt),
+                      label: Text(loca.routeContinueStartOver),
+                    ),
+                  ],
+                ],
               ),
-              const SizedBox(height: 8),
-              SelectableText(
-                '$error',
-                textAlign: .center,
-                style: textTheme.bodySmall,
-              ),
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: onRetry,
-                icon: const Icon(Icons.refresh),
-                label: Text(loca.routeDialogueRetry),
-              ),
-              if (onStartOver != null) ...[
-                const SizedBox(height: 8),
-                OutlinedButton.icon(
-                  onPressed: onStartOver,
-                  icon: const Icon(Icons.restart_alt),
-                  label: Text(loca.routeContinueStartOver),
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ),
