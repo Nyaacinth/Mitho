@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../configurable_constants/loca.dart';
-import 'dialogue_markup.dart' show DialogueZeroWidthNode;
+import 'dialogue_markup.dart';
 import 'dialogue_markup_renderer.dart';
 
 /// Currently supports:
