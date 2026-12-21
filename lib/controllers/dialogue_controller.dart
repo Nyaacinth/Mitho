@@ -340,7 +340,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
         ]);
       } catch (error, stackTrace) {
         if (!_disposed) {
-          debugger(message: 'Error would be swallowed in production: $error');
+          if (kDebugMode) debugger(message: 'Error would be swallowed in production: $error');
           FlutterError.reportError(
             FlutterErrorDetails(
               exception: error,

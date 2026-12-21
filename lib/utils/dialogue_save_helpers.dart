@@ -19,7 +19,7 @@ Future<void> clearSaveForStartOver(DialogueSaveStore? store) async {
   } on DialogueSaveException {
     // Starting over is still better than being stuck on a bad save.
   } catch (error, stackTrace) {
-    debugger(message: 'Error would be swallowed in production: $error');
+    if (kDebugMode) debugger(message: 'Error would be swallowed in production: $error');
     FlutterError.reportError(
       FlutterErrorDetails(
         exception: error,
