@@ -98,15 +98,14 @@ class _DialoguePageState extends State<DialoguePage> {
   @override
   void didUpdateWidget(covariant DialoguePage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // `configureProject` is intentionally not compared: callback closures may
-    // be recreated on every parent rebuild even when the configuration is
-    // unchanged. Callers that need to swap it should give the page a new key.
+    // `configureProject`, `resumeFrom`, `scriptLoader` is ignored because their
+    // identity is possibly unstable.
+    // Callers is however recommended to always swap {super.key} for updated
+    // props of this widget.
     final shouldReload =
         oldWidget.yarnHeaderPath != widget.yarnHeaderPath ||
         !listEquals(oldWidget.yarnSourcePaths, widget.yarnSourcePaths) ||
         oldWidget.entryNode != widget.entryNode ||
-        oldWidget.resumeFrom != widget.resumeFrom ||
-        oldWidget.scriptLoader != widget.scriptLoader ||
         oldWidget.maxMessages != widget.maxMessages;
     if (shouldReload) {
       _session.removeListener(_handleSessionChange);

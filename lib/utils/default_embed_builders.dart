@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../configurable_constants/loca.dart';
+import 'dialogue_markup.dart' show DialogueZeroWidthNode;
 import 'dialogue_markup_renderer.dart';
 
 /// Currently supports:
@@ -18,33 +19,33 @@ import 'dialogue_markup_renderer.dart';
 /// shall be a [String]. Invalid `key` gives you an `ERR_KEY` placeholder during
 /// rendering, missing assets gives you an `ERR_RES` placeholder. Invalid `width`,
 /// `height` or `alt` would be ignored.
-final Map<String, DialogueEmbedWidgetBuilder> defaultEmbedBuilders = {
-  'image': (context, node) {
-    final assetKey = node.parameters['key'];
-    if (assetKey is! String) {
-      return _imageEmbedErrorPlaceholder('ERR_KEY');
-    }
-    final width = node.parameters['width'];
-    final height = node.parameters['height'];
-    final alt = node.parameters['alt'];
-    final imageWidth = (width is num && width.isFinite && width >= 0) ? width.toDouble() : null;
-    final imageHeight = (height is num && height.isFinite && height >= 0)
-        ? height.toDouble()
-        : null;
-    return Image.asset(
-      assetKey,
+const Map<String, DialogueEmbedWidgetBuilder> defaultEmbedBuilders = {
+  'image': _buildImageEmbed,
+};
+
+Widget _buildImageEmbed(BuildContext context, DialogueZeroWidthNode node) {
+  final assetKey = node.parameters['key'];
+  if (assetKey is! String) {
+    return _imageEmbedErrorPlaceholder('ERR_KEY');
+  }
+  final width = node.parameters['width'];
+  final height = node.parameters['height'];
+  final alt = node.parameters['alt'];
+  final imageWidth = (width is num && width.isFinite && width >= 0) ? width.toDouble() : null;
+  final imageHeight = (height is num && height.isFinite && height >= 0) ? height.toDouble() : null;
+  return Image.asset(
+    assetKey,
+    width: imageWidth,
+    height: imageHeight,
+    fit: .contain,
+    errorBuilder: (context, error, stackTrace) => _imageEmbedErrorPlaceholder(
+      'ERR_RES',
       width: imageWidth,
       height: imageHeight,
-      fit: .contain,
-      errorBuilder: (context, error, stackTrace) => _imageEmbedErrorPlaceholder(
-        'ERR_RES',
-        width: imageWidth,
-        height: imageHeight,
-      ),
-      semanticLabel: alt is String ? alt : loca.widgetDialogueChatViewImageWithoutDescription,
-    );
-  },
-};
+    ),
+    semanticLabel: alt is String ? alt : loca.widgetDialogueChatViewImageWithoutDescription,
+  );
+}
 
 Widget _imageEmbedErrorPlaceholder(String label, {double? width, double? height}) {
   return Container(

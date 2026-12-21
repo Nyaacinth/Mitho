@@ -59,7 +59,7 @@ class DialogueRoute extends ConsumerWidget {
             entryNode: jennyConfigs.entryNode,
             resumeFrom: resumeFrom,
             titleOverride: loca.routeDialogueTitleOverride,
-            markupRenderer: DialogueMarkupRenderer(embedBuilders: defaultEmbedBuilders),
+            markupRenderer: const DialogueMarkupRenderer(embedBuilders: defaultEmbedBuilders),
             configureProject: (project, controller) {
               // Resolve the store when the command runs. A running dialogue
               // otherwise keeps the store instance captured when this widget
