@@ -18,10 +18,8 @@ import 'dialogue_script_loader.dart';
 class DialoguePageSession extends ChangeNotifier {
   new({
     required this.loader,
-    DialogueSaveData? resumeFrom,
-  }) {
-    _resumeFrom = resumeFrom;
-  }
+    this._resumeFrom,
+  });
 
   final DialogueScriptLoader loader;
 
