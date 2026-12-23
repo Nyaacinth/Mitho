@@ -177,30 +177,27 @@ class _DialoguePageState extends State<DialoguePage> {
       appBar: AppBar(
         toolbarHeight: kToolbarHeight * 0.8,
         title: switch (widget.titleOverride) {
+          String titleOverride => Text(
+            titleOverride,
+            style: titleStyle,
+          ),
           null => switch (controller) {
-            null => Text(
-              widget.titleOverride ?? loca.widgetDialoguePageNoTitle,
-              style: titleStyle,
-            ),
-            _ => ListenableBuilder(
+            DialogueController controller => ListenableBuilder(
               listenable: controller,
               builder: (context, _) {
                 final nodeTitle = controller.currentNodeTitle;
                 final nodeDisplayName = controller.currentNodeTags?['displayName'];
                 return Text(
-                  widget.titleOverride ??
-                      nodeDisplayName ??
-                      nodeTitle ??
-                      loca.widgetDialoguePageNoTitle,
+                  nodeDisplayName ?? nodeTitle ?? loca.widgetDialoguePageNoTitle,
                   style: titleStyle,
                 );
               },
             ),
+            null => Text(
+              loca.widgetDialoguePageNoTitle,
+              style: titleStyle,
+            ),
           },
-          _ => Text(
-            widget.titleOverride ?? loca.widgetDialoguePageNoTitle,
-            style: titleStyle,
-          ),
         },
         actions: [
           MenuAnchor(
