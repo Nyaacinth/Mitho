@@ -24,8 +24,8 @@ final appThemeDataDark = _processTheme(
   ),
 );
 
-ThemeData _processTheme(ThemeData base) {
-  final colorScheme = base.colorScheme;
+ThemeData _processTheme(ThemeData baseTheme) {
+  final baseColorScheme = baseTheme.colorScheme;
   const borderRadius = BorderRadius.zero;
 
   BorderSide borderSide(Color color) => appBorderSide(color);
@@ -44,7 +44,7 @@ ThemeData _processTheme(ThemeData base) {
   WidgetStateProperty<BorderSide?> statefulBorder(Color enabledColor) {
     return WidgetStateProperty.resolveWith<BorderSide?>((states) {
       if (states.contains(WidgetState.disabled)) {
-        return borderSide(colorScheme.onSurface.withValues(alpha: 0.38));
+        return borderSide(baseColorScheme.onSurface.withValues(alpha: 0.38));
       }
       return borderSide(enabledColor);
     });
@@ -66,59 +66,62 @@ ThemeData _processTheme(ThemeData base) {
     );
   }
 
-  final menuStyle = (base.menuTheme.style ?? const MenuStyle()).copyWith(
-    side: WidgetStatePropertyAll<BorderSide?>(borderSide(colorScheme.onSurface)),
-    shape: WidgetStatePropertyAll<OutlinedBorder?>(borderedShape(colorScheme.onSurface)),
+  final menuStyle = (baseTheme.menuTheme.style ?? const MenuStyle()).copyWith(
+    side: WidgetStatePropertyAll<BorderSide?>(borderSide(baseColorScheme.onSurface)),
+    shape: WidgetStatePropertyAll<OutlinedBorder?>(borderedShape(baseColorScheme.onSurface)),
   );
 
   final inputBorder = OutlineInputBorder(
     borderRadius: borderRadius,
-    borderSide: borderSide(colorScheme.onSurface),
+    borderSide: borderSide(baseColorScheme.onSurface),
   );
   final focusedInputBorder = OutlineInputBorder(
     borderRadius: borderRadius,
-    borderSide: borderSide(colorScheme.primary),
+    borderSide: borderSide(baseColorScheme.primary),
   );
   final errorInputBorder = OutlineInputBorder(
     borderRadius: borderRadius,
-    borderSide: borderSide(colorScheme.error),
+    borderSide: borderSide(baseColorScheme.error),
   );
   final focusedErrorInputBorder = OutlineInputBorder(
     borderRadius: borderRadius,
-    borderSide: borderSide(colorScheme.error),
+    borderSide: borderSide(baseColorScheme.error),
   );
   final disabledInputBorder = OutlineInputBorder(
     borderRadius: borderRadius,
-    borderSide: borderSide(colorScheme.onSurface.withValues(alpha: 0.38)),
+    borderSide: borderSide(baseColorScheme.onSurface.withValues(alpha: 0.38)),
   );
 
-  return base.copyWith(
-    appBarTheme: base.appBarTheme.copyWith(
-      shape: Border(bottom: borderSide(colorScheme.onSurface)),
+  return baseTheme.copyWith(
+    splashFactory: NoSplash.splashFactory,
+    appBarTheme: baseTheme.appBarTheme.copyWith(
+      shape: Border(bottom: borderSide(baseColorScheme.onSurface)),
     ),
-    bottomSheetTheme: base.bottomSheetTheme.copyWith(shape: borderedShape(colorScheme.onSurface)),
-    cardTheme: base.cardTheme.copyWith(shape: borderedShape(colorScheme.onSurface)),
-    chipTheme: base.chipTheme.copyWith(
-      shape: borderedShape(colorScheme.onSurfaceVariant),
-      side: borderSide(colorScheme.onSurfaceVariant),
+    bottomSheetTheme: baseTheme.bottomSheetTheme.copyWith(
+      shape: borderedShape(baseColorScheme.onSurface),
     ),
-    dialogTheme: base.dialogTheme.copyWith(shape: borderedShape(colorScheme.onSurface)),
+    cardTheme: baseTheme.cardTheme.copyWith(shape: borderedShape(baseColorScheme.onSurface)),
+    chipTheme: baseTheme.chipTheme.copyWith(
+      shape: borderedShape(baseColorScheme.onSurfaceVariant),
+      side: borderSide(baseColorScheme.onSurfaceVariant),
+    ),
+    dialogTheme: baseTheme.dialogTheme.copyWith(shape: borderedShape(baseColorScheme.onSurface)),
     elevatedButtonTheme: ElevatedButtonThemeData(
-      style: buttonStyle(base.elevatedButtonTheme.style, colorScheme.primary),
-      variant: base.elevatedButtonTheme.variant,
+      style: buttonStyle(baseTheme.elevatedButtonTheme.style, baseColorScheme.primary),
+      variant: baseTheme.elevatedButtonTheme.variant,
     ),
     filledButtonTheme: FilledButtonThemeData(
-      style: buttonStyle(base.filledButtonTheme.style, colorScheme.onPrimary),
-      variant: base.filledButtonTheme.variant,
+      style: buttonStyle(baseTheme.filledButtonTheme.style, baseColorScheme.onPrimary),
+      variant: baseTheme.filledButtonTheme.variant,
     ),
-    floatingActionButtonTheme: base.floatingActionButtonTheme.copyWith(
-      shape: borderedShape(colorScheme.onPrimaryContainer),
+    floatingActionButtonTheme: baseTheme.floatingActionButtonTheme.copyWith(
+      shape: borderedShape(baseColorScheme.onPrimaryContainer),
     ),
     iconButtonTheme: IconButtonThemeData(
-      style: buttonStyle(base.iconButtonTheme.style, colorScheme.onSurfaceVariant),
-      variant: base.iconButtonTheme.variant,
+      style: buttonStyle(baseTheme.iconButtonTheme.style, baseColorScheme.onSurfaceVariant),
+      variant: baseTheme.iconButtonTheme.variant,
     ),
-    inputDecorationTheme: base.inputDecorationTheme.copyWith(
+    inputDecorationTheme: baseTheme.inputDecorationTheme.copyWith(
       border: inputBorder,
       enabledBorder: inputBorder,
       focusedBorder: focusedInputBorder,
@@ -127,33 +130,41 @@ ThemeData _processTheme(ThemeData base) {
       disabledBorder: disabledInputBorder,
     ),
     menuButtonTheme: MenuButtonThemeData(
-      style: buttonStyle(base.menuButtonTheme.style, colorScheme.onSurface, bordered: false),
+      style: buttonStyle(
+        baseTheme.menuButtonTheme.style,
+        baseColorScheme.onSurface,
+        bordered: false,
+      ),
     ),
-    menuTheme: MenuThemeData(style: menuStyle, submenuIcon: base.menuTheme.submenuIcon),
+    menuTheme: MenuThemeData(style: menuStyle, submenuIcon: baseTheme.menuTheme.submenuIcon),
     outlinedButtonTheme: OutlinedButtonThemeData(
-      style: buttonStyle(base.outlinedButtonTheme.style, colorScheme.primary),
-      variant: base.outlinedButtonTheme.variant,
+      style: buttonStyle(baseTheme.outlinedButtonTheme.style, baseColorScheme.primary),
+      variant: baseTheme.outlinedButtonTheme.variant,
     ),
-    popupMenuTheme: base.popupMenuTheme.copyWith(shape: borderedShape(colorScheme.onSurface)),
+    popupMenuTheme: baseTheme.popupMenuTheme.copyWith(
+      shape: borderedShape(baseColorScheme.onSurface),
+    ),
     segmentedButtonTheme: SegmentedButtonThemeData(
-      style: (base.segmentedButtonTheme.style ?? const ButtonStyle()).copyWith(
+      style: (baseTheme.segmentedButtonTheme.style ?? const ButtonStyle()).copyWith(
         shape: WidgetStatePropertyAll<OutlinedBorder>(squareShape()),
         side: WidgetStateProperty.resolveWith<BorderSide?>((states) {
           if (states.contains(WidgetState.disabled)) {
-            return borderSide(colorScheme.onSurface.withValues(alpha: 0.38));
+            return borderSide(baseColorScheme.onSurface.withValues(alpha: 0.38));
           }
           if (states.contains(WidgetState.selected)) {
-            return borderSide(colorScheme.onSecondaryContainer);
+            return borderSide(baseColorScheme.onSecondaryContainer);
           }
-          return borderSide(colorScheme.onSurface);
+          return borderSide(baseColorScheme.onSurface);
         }),
       ),
-      selectedIcon: base.segmentedButtonTheme.selectedIcon,
+      selectedIcon: baseTheme.segmentedButtonTheme.selectedIcon,
     ),
-    snackBarTheme: base.snackBarTheme.copyWith(shape: borderedShape(colorScheme.onInverseSurface)),
+    snackBarTheme: baseTheme.snackBarTheme.copyWith(
+      shape: borderedShape(baseColorScheme.onInverseSurface),
+    ),
     textButtonTheme: TextButtonThemeData(
-      style: buttonStyle(base.textButtonTheme.style, colorScheme.primary),
-      variant: base.textButtonTheme.variant,
+      style: buttonStyle(baseTheme.textButtonTheme.style, baseColorScheme.primary),
+      variant: baseTheme.textButtonTheme.variant,
     ),
   );
 }
