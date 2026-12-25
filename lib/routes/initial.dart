@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../configurable_constants/loca.dart';
+import '../utils/show_app_licenses.dart';
 
 class InitialRoute extends StatelessWidget {
   const new({super.key});
@@ -45,7 +46,7 @@ class InitialRoute extends StatelessWidget {
                 child: Padding(
                   padding: const .all(16.0),
                   child: IconButton.outlined(
-                    onPressed: () => showLicensePage(
+                    onPressed: () => showAppLicenses(
                       context: context,
                       applicationName: loca.widgetLicensePageApplicationName,
                     ),
