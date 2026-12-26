@@ -169,9 +169,6 @@ class _DialoguePageState extends State<DialoguePage> {
     final session = _session;
     final controller = session.controller;
     final titleTheme = TextTheme.of(context).titleLarge;
-    final titleStyle = titleTheme?.copyWith(
-      fontSize: (titleTheme.fontSize ?? 22) * 0.8,
-    );
 
     return Scaffold(
       appBar: AppBar(
@@ -179,7 +176,7 @@ class _DialoguePageState extends State<DialoguePage> {
         title: switch (widget.titleOverride) {
           String titleOverride => Text(
             titleOverride,
-            style: titleStyle,
+            style: titleTheme,
           ),
           null => switch (controller) {
             DialogueController controller => ListenableBuilder(
@@ -189,13 +186,13 @@ class _DialoguePageState extends State<DialoguePage> {
                 final nodeDisplayName = controller.currentNodeTags?['displayName'];
                 return Text(
                   nodeDisplayName ?? nodeTitle ?? loca.widgetDialoguePageNoTitle,
-                  style: titleStyle,
+                  style: titleTheme,
                 );
               },
             ),
             null => Text(
               loca.widgetDialoguePageNoTitle,
-              style: titleStyle,
+              style: titleTheme,
             ),
           },
         },
@@ -203,10 +200,6 @@ class _DialoguePageState extends State<DialoguePage> {
           MenuAnchor(
             builder: (context, controller, child) {
               return IconButton(
-                style: IconButton.styleFrom(
-                  side: BorderSide.none,
-                  shape: const RoundedRectangleBorder(borderRadius: BorderRadius.zero),
-                ),
                 onPressed: () {
                   if (controller.isOpen) {
                     controller.close();

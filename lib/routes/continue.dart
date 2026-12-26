@@ -121,10 +121,7 @@ class _ContinuePrompt extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = TextTheme.of(context);
-    final headingTheme = textTheme.headlineSmall;
-    final headingStyle = headingTheme?.copyWith(
-      fontSize: (headingTheme.fontSize ?? 24) * 0.85,
-    );
+
     return Center(
       child: SingleChildScrollView(
         padding: const .all(24),
@@ -136,7 +133,7 @@ class _ContinuePrompt extends StatelessWidget {
             children: [
               Text(
                 loca.routeContinueContinueFromWhereYouLeft,
-                style: headingStyle,
+                style: textTheme.headlineSmall,
                 textAlign: .center,
               ),
               const SizedBox(height: 16),

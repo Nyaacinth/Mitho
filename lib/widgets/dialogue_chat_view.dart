@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../configurable_constants/loca.dart';
 import '../controllers/dialogue_controller.dart';
-import '../theme.dart';
 import '../utils/dialogue_bubble_layout.dart';
 import '../utils/dialogue_markup.dart';
 import '../utils/dialogue_markup_renderer.dart';
@@ -526,7 +525,12 @@ class _DialogueBubble extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: background,
-          border: Border.fromBorderSide(appBorderSide(foreground)),
+          borderRadius: .only(
+            topLeft: const .circular(16),
+            topRight: const .circular(16),
+            bottomLeft: .circular(isPlayer ? 16 : 4),
+            bottomRight: .circular(isPlayer ? 4 : 16),
+          ),
         ),
         child: Column(
           mainAxisSize: .min,
@@ -673,7 +677,6 @@ class _InteractionPanel extends StatelessWidget {
     final computedSize = MediaQuery.sizeOf(context);
     return Material(
       color: theme.colorScheme.surface,
-      shape: Border(top: appBorderSide(theme.colorScheme.onSurface)),
       child: SafeArea(
         top: false,
         child: Align(
@@ -715,7 +718,12 @@ class _TypingIndicatorRow extends StatelessWidget {
             padding: const .symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
               color: theme.colorScheme.surfaceContainerLow,
-              border: Border.fromBorderSide(appBorderSide(theme.colorScheme.onSurface)),
+              borderRadius: const .only(
+                topLeft: .circular(16),
+                topRight: .circular(16),
+                bottomLeft: .circular(4),
+                bottomRight: .circular(16),
+              ),
             ),
             child: const _TypingDots(),
           ),
