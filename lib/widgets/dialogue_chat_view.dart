@@ -532,8 +532,13 @@ class _DialogueBubble extends StatelessWidget {
             bottomRight: .circular(isPlayer ? 4 : 16),
           ),
           border: .all(
-            color: theme.colorScheme.onSurface.withAlpha(32),
-            width: isPlayer ? 0 : 1,
+            color: isPlayer
+                ? theme.colorScheme.onPrimaryContainer.withAlpha(
+                    (theme.colorScheme.onPrimaryContainer.a * 255.0 * 0.125).round().clamp(0, 255),
+                  )
+                : theme.colorScheme.onSurface.withAlpha(
+                    (theme.colorScheme.onSurface.a * 255.0 * 0.125).round().clamp(0, 255),
+                  ),
           ),
         ),
         child: Column(
@@ -729,7 +734,9 @@ class _TypingIndicatorRow extends StatelessWidget {
                 bottomRight: .circular(16),
               ),
               border: .all(
-                color: theme.colorScheme.onSurface.withAlpha(32),
+                color: theme.colorScheme.onSurface.withAlpha(
+                  (theme.colorScheme.onSurface.a * 255.0 * 0.125).round().clamp(0, 255),
+                ),
                 width: 1,
               ),
             ),
