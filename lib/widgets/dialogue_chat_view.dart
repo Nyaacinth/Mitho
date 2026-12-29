@@ -539,6 +539,7 @@ class _DialogueBubble extends StatelessWidget {
                 : theme.colorScheme.onSurface.withAlpha(
                     (theme.colorScheme.onSurface.a * 255.0 * 0.125).round().clamp(0, 255),
                   ),
+            width: 1,
           ),
         ),
         child: Column(
