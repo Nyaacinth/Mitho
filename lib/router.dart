@@ -11,10 +11,9 @@ final router = GoRouter(
     GoRoute(path: '/', builder: (context, state) => const InitialRoute()),
     GoRoute(
       path: '/dialogue',
-      builder: (context, state) {
-        // Only signal, the save is always read from storage by the dialogue route.
-        return DialogueRoute(resume: state.uri.queryParameters['resume'] == '1');
-      },
+      builder: (context, state) =>
+          // Only signal, the save is always read from storage by the dialogue route.
+          DialogueRoute(resume: state.uri.queryParameters['resume'] == '1'),
     ),
     GoRoute(
       path: '/continue',
