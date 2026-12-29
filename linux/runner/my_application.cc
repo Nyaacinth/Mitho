@@ -1,12 +1,6 @@
 #include "my_application.h"
 
 #include <flutter_linux/flutter_linux.h>
-#ifdef GDK_WINDOWING_X11
-#include <gdk/gdkx.h>
-#endif
-#ifdef GDK_WINDOWING_WAYLAND
-#include <gdk/gdkwayland.h>
-#endif
 
 #include "flutter/generated_plugin_registrant.h"
 
@@ -25,55 +19,21 @@ static void first_frame_cb(MyApplication* self, FlView* view) {
 // Implements GApplication::activate.
 static void my_application_activate(GApplication* application) {
   MyApplication* self = MY_APPLICATION(application);
+
   GtkWindow* window =
       GTK_WINDOW(gtk_application_window_new(GTK_APPLICATION(application)));
-
-  // Use a header bar when running in GNOME as this is the common style used
-  // by applications and is the setup most users will be using (e.g. Ubuntu
-  // desktop).
-  // If running on X and not using GNOME then just use a traditional title bar
-  // in case the window manager does more exotic layout, e.g. tiling.
-  // [!] Change authored by AI (verified by human): On Wayland, detect whether
-  // the compositor of the current session provides server-side decorations
-  // and only fall back to a client-side header bar when it does not.
-  gboolean use_header_bar = TRUE;
-#ifdef GDK_WINDOWING_X11
-  GdkScreen* screen = gtk_window_get_screen(window);
-  if (GDK_IS_X11_SCREEN(screen)) {
-    const gchar* wm_name = gdk_x11_screen_get_window_manager_name(screen);
-    if (g_strcmp0(wm_name, "GNOME Shell") != 0) {
-      use_header_bar = FALSE;
-    }
-  }
-#endif
-#ifdef GDK_WINDOWING_WAYLAND
-  GdkDisplay* display = gtk_widget_get_display(GTK_WIDGET(window));
-  if (GDK_IS_WAYLAND_DISPLAY(display)) {
-    // While opening the display, GDK binds
-    // org_kde_kwin_server_decoration_manager (KWin, sway, labwc, ...) and
-    // records the compositor's advertised default mode.
-
-    // gdk_wayland_display_prefers_ssd() reports TRUE when that mode is
-    // SERVER. Compositors without that protocol (e.g. GNOME's Mutter, or
-    // Weston, or compositors implementing only xdg-decoration) report no
-    // SSD preference, so a client-side header bar is the only way to get
-    // a usable title bar.
-    if (gdk_wayland_display_prefers_ssd(display)) {
-      use_header_bar = FALSE;
-    }
-  }
-#endif
-  if (use_header_bar) {
-    GtkHeaderBar* header_bar = GTK_HEADER_BAR(gtk_header_bar_new());
-    gtk_widget_show(GTK_WIDGET(header_bar));
-    gtk_header_bar_set_title(header_bar, "Mitho");
-    gtk_header_bar_set_show_close_button(header_bar, TRUE);
-    gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
-  } else {
-    gtk_window_set_title(window, "Mitho");
-  }
-
   gtk_window_set_default_size(window, 1024, 768);
+
+  // If you want to use a header bar, uncomment the following lines.
+  // Header bars are commonly used in GNOME based desktop environments and
+  // allow additional widgets to be added to the title bar.
+  // See https://docs.gtk.org/gtk3/class.HeaderBar.html
+  // GtkHeaderBar* header_bar = GTK_HEADER_BAR(gtk_header_bar_new());
+  // gtk_widget_show(GTK_WIDGET(header_bar));
+  // gtk_header_bar_set_show_close_button(header_bar, TRUE);
+  // gtk_window_set_titlebar(window, GTK_WIDGET(header_bar));
+
+  gtk_window_set_title(window, "Mitho");
 
   g_autoptr(FlDartProject) project = fl_dart_project_new();
   fl_dart_project_set_dart_entrypoint_arguments(
