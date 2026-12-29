@@ -1,12 +1,8 @@
 title: __Jenny_Header
 ---
 
-<<character "Mira" Mira>>
-<<character "Kai" Kai>>
-<<character "The Narrator" Narrator>>
+<<character "猫猫 [其实没说话]" Neko>>
+<<character "讲述人" Narrator>>
 
-<<declare $coins = 3>>
-<<declare $hasMap = false>>
-<<declare $trust = 0>>
-
+<<declare $toyVanished = false>>
 ===

@@ -13,7 +13,10 @@
   },
   "[yarnspinner]": {
     "editor.defaultFormatter": "SecretLab.yarn-spinner",
-    "editor.wordWrap": "on"
+    "editor.wordWrap": "on",
+    "editor.unicodeHighlight.nonBasicASCII": false,
+    "editor.unicodeHighlight.ambiguousCharacters": false,
+    "editor.unicodeHighlight.invisibleCharacters": false
   },
   "explorer.fileNesting.patterns": {
     "pubspec.yaml": "pubspec.lock,pubspec_overrides.yaml,.packages,.flutter-plugins,.flutter-plugins-dependencies,.metadata,.fvmrc",

@@ -1,51 +1,108 @@
-// A small demo of the Jenny dialect of YarnSpinner.
-// File-level hashtags are not supported by this version of Jenny, so this
-// demo keeps its metadata in the node header instead.
-
 title: Start
-displayName: The Market
+displayName: 喵喵！
 ---
-Narrator: The market is loud, and the evening sky is the colour of old copper.
-Kai: You're late, Mira. I was starting to think you'd stay home.
-Mira: I had to count my coins twice. I have {$coins} of them.
-Kai: That's not enough for a map, but maybe enough for a story.
-<<wait 0.4>>
-Mira: I could use a [i]good[/i] [b]story[/b], maybe a [size value="xl"]really[/size] good one.
-<<visit Interlude>>
-Kai: So? What will it be?
--> Ask Kai for a map <<if $coins >= 5>>
-  <<set $coins = $coins - 5>>
-  <<set $hasMap = true>>
-  Kai: Here. Don't lose it. It's the only one I have.
-  <<jump Market>>
--> Ask Kai to tell a story
-  <<set $trust += 1>>
-  Kai: Once, a traveller followed a road that wasn't on any map...
-  Mira: What did they find?
-  Kai: A door. But that's a story for another night.
-  <<jump Market>>
--> Say goodbye
-  Mira: Another time, then.
-  <<stop>>
+Narrator: 你看着床上的小猫猫，猫猫坐在那里...
+Narrator: 但不知为何，今天你非常想让该猫跌倒！[br/]（猫：哈？）
+
+因为一些世界之外的力量（？）你想要使用...
+-> 使用 [b]逗猫球球[/b]
+  <<jump Kurukuru>>
+-> 使用 [b]逗猫羽毛[/b]
+  <<jump Feather>>
 ===
 
-title: Interlude
-displayName: An Interlude
+title: Kurukuru
+displayName: 球球？
 ---
-Narrator: A lantern [u]flickers[/u] as a cart rolls past, its paint [s]bright[/s] [color value="0xFFFFCC80"]orange[/color].
-Mira: It's strange how quiet the market gets when you're not looking.
+Narrator: 猫猫看着球球，又大又圆的球球。
+Narrator: 猫猫探身，观察着这个球球...
+Neko: 这是什么，能吃吗？
+Neko: 让我康康！
+猫猫跳到了猫爬架上，端坐在毛绒垫垫上眼睛眨巴眨巴。
+Narrator: 猫猫看着球球，开始继续登高。
+Narrator: 猫猫爬上来了！
+Narrator: 猫猫到达了到了球球所在的层级！
+Neko: (`ε´ )
+Narrator: 猫猫开始玩弄逗猫球球。[br/]逗猫球球完美地发挥着它的功用。
+Neko: 球球，好玩
+Narrator: 猫猫辗转腾挪，找到了一个舒服的姿势，继续躺着玩弄球球。
+
+要继续让此猫玩弄球球嘛？
+-> 球球好玩，继续玩球球！
+  <<jump Kurukuru_Cont>>
+-> ( -д-) 不准继续玩了！
+  <<jump Kurukuru_Deny>>
 ===
 
-title: Market
-displayName: Goodnight
+title: Kurukuru_Cont
+displayName: 球球！
 ---
-<<if $hasMap>>
-  Mira: With this map, the old road shouldn't be hard to find.
-<<elseif $trust > 0>>
-  Mira: I'll remember that story on the walk home.
+<<if $toyVanished == true>>
+  Narrator: 球球也坏掉了捏...
 <<else>>
-  Mira: I should have brought more coins.
+  Narrator: 球球坏掉了捏...
 <<endif>>
-Kai: Goodnight, Mira.
-Narrator: The market closes around them, one stall at a time. #ending
+猫猫失去了球球
+<<wait 0.75>>
+[b]Bad End\: 球 Died[/b]
+<<stop>>
+===
+
+title: Kurukuru_Deny
+displayName: 球球 QAQ
+---
+你没收了球球，把球球拿到了猫爬架的顶端。
+Neko: （看起来很不满）
+Neko: 你这么做，是我不可爱了吗？
+Narrator: 猫猫反复尝试，但身子不够长。
+Narrator: 猫猫开始向你求助
+-> （程序无响应，是否关闭）
+[b]Human Stopped Running End\: 人类已停止运行[/b]
+<<stop>>
+===
+
+title: Feather
+displayName: 羽毛？
+---
+Narrator: 猫猫好像眼睛在发光（？
+Narrator: 你挥舞着羽毛，猫猫的眼睛和头都跟随着你。
+Neko: ( @A@)
+Neko: ( `ᵂ´)
+Narrator: 左摆摆，猫向左冲
+Narrator: 右摆摆，猫向右冲
+
+要继续让此猫玩弄羽毛嘛？
+-> 好耶好耶继续玩喵
+  <<jump Feather_Cont>>
+-> 但是，我拒绝 (<ゝω・) ☆
+  <<jump Feather_Deny>>
+===
+
+title: Feather_Cont
+displayName: 羽毛...
+---
+<<if $toyVanished == true>>
+  Narrator: 羽毛也坏掉了捏...
+<<else>>
+  Narrator: 羽毛坏掉了捏...
+<<endif>>
+猫猫失去了羽毛
+Neko: (;`д´;)
+[b]Bad End\: 羽毛羽毛，我的小羽毛 QAQ[/b]
+<<stop>>
+===
+
+title: Feather_Deny
+displayName: 羽毛 >.>
+---
+Narrator: 你没收了羽毛，把羽毛拿到了猫爬架的顶端。
+Neko: ⊂彡☆))д´)
+Narrator: 猫猫尝试成为家飞猫！
+-> 它成功了吗？
+Narrator: 没有哦（无慈悲）
+Narrator: 猫猫掉了下去。
+Narrator: 你赶忙看过去。
+Narrator: 但猫猫站稳了哦，猫猫Power！
+[b]Meowing End\: 又是平常的一天[/b]
+<<stop>>
 ===
