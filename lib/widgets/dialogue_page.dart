@@ -168,10 +168,25 @@ class _DialoguePageState extends State<DialoguePage> {
   Widget build(BuildContext context) {
     final session = _session;
     final controller = session.controller;
-    final titleTheme = TextTheme.of(context).titleLarge;
+    final theme = Theme.of(context);
+    final titleThemeBase = theme.textTheme.titleLarge;
+    final titleTheme = titleThemeBase?.copyWith(
+      fontSize: (titleThemeBase.fontSize ?? 22) * 0.8,
+    );
 
     return Scaffold(
       appBar: AppBar(
+        shape: Border(
+          bottom: BorderSide(
+            color: switch (theme.appBarTheme.foregroundColor) {
+              Color color => color.withAlpha((color.a * 255.0 * 0.125).round().clamp(0, 255)),
+              null => theme.colorScheme.onSurface.withAlpha(
+                (theme.colorScheme.onSurface.a * 255.0 * 0.125).round().clamp(0, 255),
+              ),
+            },
+            width: 1,
+          ),
+        ),
         toolbarHeight: kToolbarHeight * 0.8,
         title: switch (widget.titleOverride) {
           String titleOverride => Text(

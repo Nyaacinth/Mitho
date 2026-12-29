@@ -687,23 +687,34 @@ class _InteractionPanel extends StatelessWidget {
     final computedSize = MediaQuery.sizeOf(context);
     return Material(
       color: theme.colorScheme.surface,
-      child: SafeArea(
-        top: false,
-        child: Align(
-          alignment: .bottomStart,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: computedSize.height * 0.45,
-              maxWidth: switch (computedSize.width) {
-                <= 600 => computedSize.width,
-                <= 900 => computedSize.width * 0.75,
-                <= 1000 => computedSize.width * 0.5,
-                _ => 500,
-              },
-            ),
-            child: SingleChildScrollView(
-              padding: const .fromLTRB(16, 8, 16, 16),
-              child: content,
+      shape: Border(
+        top: BorderSide(
+          color: theme.colorScheme.onSurface.withAlpha(
+            (theme.colorScheme.onSurface.a * 255.0 * 0.125).round().clamp(0, 255),
+          ),
+          width: 1,
+        ),
+      ),
+      child: Padding(
+        padding: const .only(top: 4),
+        child: SafeArea(
+          top: false,
+          child: Align(
+            alignment: .bottomStart,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: computedSize.height * 0.45,
+                maxWidth: switch (computedSize.width) {
+                  <= 600 => computedSize.width,
+                  <= 900 => computedSize.width * 0.75,
+                  <= 1000 => computedSize.width * 0.5,
+                  _ => 500,
+                },
+              ),
+              child: SingleChildScrollView(
+                padding: const .fromLTRB(16, 8, 16, 16),
+                child: content,
+              ),
             ),
           ),
         ),

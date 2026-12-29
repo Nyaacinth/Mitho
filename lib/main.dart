@@ -1,6 +1,6 @@
-import 'package:adwaita/adwaita.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mitho/theme.dart';
 
 import 'router.dart';
 
@@ -15,8 +15,8 @@ class MainApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
-      theme: AdwaitaThemeData.light(),
-      darkTheme: AdwaitaThemeData.dark(),
+      theme: appThemeDataLight,
+      darkTheme: appThemeDataDark,
       themeMode: .system,
       routerConfig: router,
     );
