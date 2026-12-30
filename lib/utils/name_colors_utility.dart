@@ -6,10 +6,8 @@ class NameColorsUtility({this.saturation = 0.62, this.lightness = 0.58}) {
 
   final Map<String, int> _cache = {};
 
-  int of(String name) => _cache.putIfAbsent(
-    name,
-    () => _hslToArgb(_hueFor(name), saturation, lightness),
-  );
+  int of(String name) =>
+      _cache.putIfAbsent(name, () => _hslToArgb(_hueFor(name), saturation, lightness));
 
   double _hueFor(String name) => (_stableHash(name) / 4294967296.0) * 360.0;
 }

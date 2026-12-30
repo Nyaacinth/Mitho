@@ -6,10 +6,8 @@ import '../controllers/dialogue_controller.dart';
 sealed class const DialogueMessageSyncOperation();
 
 /// Removes the message at [index].
-final class const RemoveDialogueMessage(
-  final int index,
-  final DialogueMessage message,
-) extends DialogueMessageSyncOperation;
+final class const RemoveDialogueMessage(final int index, final DialogueMessage message)
+    extends DialogueMessageSyncOperation;
 
 /// Inserts the message at [index].
 final class const InsertDialogueMessage(final int index) extends DialogueMessageSyncOperation;
@@ -72,7 +70,7 @@ class DialogueMessageSync() {
           operations.add(InsertDialogueMessage(index));
         }
         return DialogueMessageSyncResult(
-          operations: List.unmodifiable(operations),
+          operations: .unmodifiable(operations),
           hasInsertions: appends > 0,
         );
       }
@@ -116,13 +114,10 @@ class DialogueMessageSync() {
 
     _syncedTrimmedCount = trimmedMessageCount;
     return DialogueMessageSyncResult(
-      operations: List.unmodifiable(operations),
+      operations: .unmodifiable(operations),
       hasInsertions: prefix < target.length - suffix,
     );
   }
 }
 
-const _emptyResult = DialogueMessageSyncResult(
-  operations: [],
-  hasInsertions: false,
-);
+const _emptyResult = DialogueMessageSyncResult(operations: [], hasInsertions: false);

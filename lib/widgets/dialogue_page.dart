@@ -40,22 +40,20 @@ import 'dialogue_chat_view.dart';
 /// However, commands can have side effects as you wish, but should always check
 /// [DialogueController.isDisposed] before and after every awaits, because
 /// disposal cannot cancel in-flight callbacks.
-class DialoguePage extends StatefulWidget {
-  const new({
-    super.key,
-    required this.yarnHeaderPath,
-    required this.yarnSourcePaths,
-    required this.entryNode,
-    this.titleOverride,
-    this.resumeFrom,
-    this.autoAdvance = true,
-    this.bubbleAnimationDuration = const Duration(milliseconds: 300),
-    this.maxMessages = 500,
-    this.configureProject,
-    this.markupRenderer = const DialogueMarkupRenderer(),
-    this.scriptLoader = const DialogueScriptLoader(),
-  });
-
+class const DialoguePage({
+  super.key,
+  required this.yarnHeaderPath,
+  required this.yarnSourcePaths,
+  required this.entryNode,
+  this.titleOverride,
+  this.resumeFrom,
+  this.autoAdvance = true,
+  this.bubbleAnimationDuration = const .new(milliseconds: 300),
+  this.maxMessages = 500,
+  this.configureProject,
+  this.markupRenderer = const .new(),
+  this.scriptLoader = const .new(),
+}) extends StatefulWidget {
   final String yarnHeaderPath;
   final List<String> yarnSourcePaths;
   final String entryNode;
@@ -122,10 +120,7 @@ class _DialoguePageState extends State<DialoguePage> {
   }
 
   void _createSession() {
-    _session = DialoguePageSession(
-      loader: widget.scriptLoader,
-      resumeFrom: widget.resumeFrom,
-    );
+    _session = .new(loader: widget.scriptLoader, resumeFrom: widget.resumeFrom);
     _session.addListener(_handleSessionChange);
     unawaited(
       _session.load(
@@ -170,9 +165,7 @@ class _DialoguePageState extends State<DialoguePage> {
     final controller = session.controller;
     final theme = Theme.of(context);
     final titleThemeBase = theme.textTheme.titleLarge;
-    final titleTheme = titleThemeBase?.copyWith(
-      fontSize: (titleThemeBase.fontSize ?? 22) * 0.8,
-    );
+    final titleTheme = titleThemeBase?.copyWith(fontSize: (titleThemeBase.fontSize ?? 22) * 0.8);
 
     return Scaffold(
       appBar: AppBar(
@@ -189,10 +182,7 @@ class _DialoguePageState extends State<DialoguePage> {
         ),
         toolbarHeight: kToolbarHeight * 0.8,
         title: switch (widget.titleOverride) {
-          String titleOverride => Text(
-            titleOverride,
-            style: titleTheme,
-          ),
+          String titleOverride => Text(titleOverride, style: titleTheme),
           null => switch (controller) {
             DialogueController controller => ListenableBuilder(
               listenable: controller,
@@ -205,10 +195,7 @@ class _DialoguePageState extends State<DialoguePage> {
                 );
               },
             ),
-            null => Text(
-              loca.widgetDialoguePageNoTitle,
-              style: titleTheme,
-            ),
+            null => Text(loca.widgetDialoguePageNoTitle, style: titleTheme),
           },
         },
         actions: [
@@ -229,21 +216,13 @@ class _DialoguePageState extends State<DialoguePage> {
             menuChildren: [
               MenuItemButton(
                 onPressed: session.isLoading ? null : _restart,
-                child: Text(
-                  loca.widgetDialoguePageRestartDialogue,
-                ),
+                child: Text(loca.widgetDialoguePageRestartDialogue),
               ),
             ],
           ),
         ],
       ),
-      body: _buildBody(
-        context,
-        controller,
-        session.isLoading,
-        session.loadError,
-        _restart,
-      ),
+      body: _buildBody(context, controller, session.isLoading, session.loadError, _restart),
     );
   }
 
@@ -273,11 +252,7 @@ class _DialoguePageState extends State<DialoguePage> {
                     textAlign: .center,
                   ),
                   const SizedBox(height: 8),
-                  SelectableText(
-                    '$loadError',
-                    textAlign: .center,
-                    style: textTheme.bodySmall,
-                  ),
+                  SelectableText('$loadError', textAlign: .center, style: textTheme.bodySmall),
                   const SizedBox(height: 16),
                   FilledButton.icon(
                     onPressed: restart,

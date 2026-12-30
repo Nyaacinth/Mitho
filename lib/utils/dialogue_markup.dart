@@ -16,7 +16,7 @@ class const DialogueMarkupSpan({
       name: attribute.name,
       start: attribute.start,
       end: attribute.end,
-      parameters: Map<String, Object?>.unmodifiable(attribute.parameters),
+      parameters: .unmodifiable(attribute.parameters),
     );
   }
 }
@@ -42,9 +42,7 @@ final class const DialogueZeroWidthNode({
 }) extends DialogueContentNode;
 
 /// Parsed, renderable dialogue content.
-class const DialogueContent(
-  final List<DialogueContentNode> nodes,
-) {
+class const DialogueContent(final List<DialogueContentNode> nodes) {
   bool get isEmpty => nodes.isEmpty;
 }
 
@@ -55,12 +53,9 @@ class const DialogueContent(
 /// for other renderers, block-level content, or non-Flutter output later.
 class const DialogueMarkupParser() {
   DialogueContent parseLine(DialogueLine line) {
-    return parse(
-      line.text,
-      [
-        for (final attribute in line.attributes) DialogueMarkupSpan.fromAttribute(attribute),
-      ],
-    );
+    return parse(line.text, [
+      for (final attribute in line.attributes) DialogueMarkupSpan.fromAttribute(attribute),
+    ]);
   }
 
   DialogueContent parse(String text, List<DialogueMarkupSpan> markup) {
@@ -70,13 +65,11 @@ class const DialogueMarkupParser() {
       if (span.start < 0 || span.end > text.length || span.start > span.end) {
         continue;
       }
-      entries.add(_MarkupEntry(span, index));
+      entries.add(.new(span, index));
     }
 
     if (entries.isEmpty) {
-      return DialogueContent([
-        if (text.isNotEmpty) DialogueTextNode(text: text),
-      ]);
+      return .new([if (text.isNotEmpty) DialogueTextNode(text: text)]);
     }
 
     final positions = <int>{0, text.length};
@@ -95,9 +88,7 @@ class const DialogueMarkupParser() {
       for (final entry in entries) {
         final span = entry.span;
         if (span.start == span.end && span.start == position) {
-          nodes.add(
-            DialogueZeroWidthNode(name: span.name, parameters: span.parameters),
-          );
+          nodes.add(DialogueZeroWidthNode(name: span.name, parameters: span.parameters));
         }
       }
 
@@ -117,14 +108,12 @@ class const DialogueMarkupParser() {
       nodes.add(
         DialogueTextNode(
           text: text.substring(position, next),
-          markup: List.unmodifiable(
-            active.map((entry) => entry.span),
-          ),
+          markup: .unmodifiable(active.map((entry) => entry.span)),
         ),
       );
     }
 
-    return DialogueContent(List<DialogueContentNode>.unmodifiable(nodes));
+    return .new(.unmodifiable(nodes));
   }
 }
 

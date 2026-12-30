@@ -19,9 +19,7 @@ typedef DialogueEmbedWidgetBuilder = Widget Function(
 /// - `[size value="large"]...[/size]` (supported values: `xsmall`/`xs`,
 ///   `small`/`s`, `normal`/`medium`/`m`, `large`/`l`, `xlarge`/`xl`)
 /// - `[br/]`
-class const DialogueMarkupRenderer({
-  this.embedBuilders = const {},
-}) {
+class const DialogueMarkupRenderer({this.embedBuilders = const {}}) {
   final Map<String, DialogueEmbedWidgetBuilder> embedBuilders;
 
   Widget build(
@@ -69,31 +67,24 @@ class const DialogueMarkupRenderer({
         switch (node) {
           case DialogueTextNode():
             spans.add(
-              TextSpan(
-                text: node.text,
-                style: resolveStyle(node.markup, baseStyle),
-              ),
+              TextSpan(text: node.text, style: resolveStyle(node.markup, baseStyle)),
             );
           case DialogueZeroWidthNode() when node.name.toLowerCase() == 'br':
             // handles line break tags [br/], which is not possible with plain yarn scripts
             spans.add(
-              TextSpan(
-                text: '\n',
-                style: baseStyle,
-              ),
+              TextSpan(text: '\n', style: baseStyle),
             );
           case DialogueZeroWidthNode():
             // handles embed nodes
             final builder = embedBuilders[node.name.toLowerCase()];
             if (builder != null) {
               if (forMeasurement) {
-                spans.add(TextSpan(text: 'Placeholder' * 3, style: baseStyle));
+                spans.add(
+                  TextSpan(text: 'Placeholder' * 3, style: baseStyle),
+                );
               } else {
                 spans.add(
-                  WidgetSpan(
-                    alignment: .middle,
-                    child: builder(context, node),
-                  ),
+                  WidgetSpan(alignment: .middle, child: builder(context, node)),
                 );
               }
             }
@@ -113,10 +104,7 @@ class const DialogueMarkupRenderer({
   ///
   /// Effects are resolved against [baseStyle], so an inner tag of the same kind
   /// replaces the outer one's effect.
-  TextStyle resolveStyle(
-    List<DialogueMarkupSpan> markup,
-    TextStyle baseStyle,
-  ) {
+  TextStyle resolveStyle(List<DialogueMarkupSpan> markup, TextStyle baseStyle) {
     var style = baseStyle;
     for (final span in markup) {
       style = _applyTag(span, style, baseStyle);
@@ -124,27 +112,16 @@ class const DialogueMarkupRenderer({
     return style;
   }
 
-  TextStyle _applyTag(
-    DialogueMarkupSpan span,
-    TextStyle style,
-    TextStyle baseStyle,
-  ) {
+  TextStyle _applyTag(DialogueMarkupSpan span, TextStyle style, TextStyle baseStyle) {
     switch (span.name.toLowerCase()) {
       case 'b':
         return style.copyWith(fontWeight: .bold);
       case 'i':
         return style.copyWith(fontStyle: .italic);
       case 'u':
-        return style.copyWith(
-          decoration: _addDecoration(style.decoration, .underline),
-        );
+        return style.copyWith(decoration: _addDecoration(style.decoration, .underline));
       case 's':
-        return style.copyWith(
-          decoration: _addDecoration(
-            style.decoration,
-            .lineThrough,
-          ),
-        );
+        return style.copyWith(decoration: _addDecoration(style.decoration, .lineThrough));
       case 'color':
         final color = _parseColor(_parameterValue(span.parameters));
         return color == null ? style : style.copyWith(color: color);
@@ -162,17 +139,14 @@ class const DialogueMarkupRenderer({
     }
   }
 
-  TextDecoration _addDecoration(
-    TextDecoration? existing,
-    TextDecoration decoration,
-  ) {
-    if (existing == null || existing == TextDecoration.none) {
+  TextDecoration _addDecoration(TextDecoration? existing, TextDecoration decoration) {
+    if (existing == null || existing == .none) {
       return decoration;
     }
     if (existing.contains(decoration)) {
       return existing;
     }
-    return TextDecoration.combine(<TextDecoration>[existing, decoration]);
+    return TextDecoration.combine([existing, decoration]);
   }
 
   Object? _parameterValue(Map<String, Object?> parameters) {
@@ -197,14 +171,14 @@ class const DialogueMarkupRenderer({
 
   Color? _parseColor(Object? value) {
     if (value is int) {
-      return value >= 0 && value <= 0xFFFFFFFF ? Color(value) : null;
+      return value >= 0 && value <= 0xFFFFFFFF ? .new(value) : null;
     }
     if (value is num) {
       if (!value.isFinite) {
         return null;
       }
       final intValue = value.toInt();
-      return intValue >= 0 && intValue <= 0xFFFFFFFF ? Color(intValue) : null;
+      return intValue >= 0 && intValue <= 0xFFFFFFFF ? .new(intValue) : null;
     }
     if (value is! String) {
       return null;
@@ -225,7 +199,7 @@ class const DialogueMarkupRenderer({
     if (hex.length != 8) {
       return null;
     }
-    return Color(int.parse(hex, radix: 16));
+    return .new(.parse(hex, radix: 16));
   }
 
   double? _parseSize(Object? value) {

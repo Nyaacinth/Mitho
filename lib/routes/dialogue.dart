@@ -5,17 +5,13 @@ import 'package:material_ui/material_ui.dart';
 import '../configurable_constants/jenny_configs.dart';
 import '../configurable_constants/loca.dart';
 import '../models/dialogue_save_data.dart';
-import '../models/dialogue_save_store.dart';
 import '../providers/dialogue_resume_provider.dart';
 import '../providers/save_store_provider.dart';
 import '../utils/default_embed_builders.dart';
-import '../utils/dialogue_markup_renderer.dart';
 import '../utils/dialogue_save_helpers.dart';
 import '../widgets/dialogue_page.dart';
 
-class DialogueRoute extends ConsumerWidget {
-  const new({super.key, this.resume = false});
-
+class const DialogueRoute({super.key, this.resume = false}) extends ConsumerWidget {
   /// Whether to load the save slot and resume it.
   final bool resume;
 
@@ -45,11 +41,7 @@ class DialogueRoute extends ConsumerWidget {
     return _dialoguePage(context, ref, null);
   }
 
-  Widget _dialoguePage(
-    BuildContext context,
-    WidgetRef ref,
-    DialogueSaveData? resumeFrom,
-  ) {
+  Widget _dialoguePage(BuildContext context, WidgetRef ref, DialogueSaveData? resumeFrom) {
     return ref
         .watch(saveStoreWithPrefsProvider)
         .when(
@@ -59,13 +51,12 @@ class DialogueRoute extends ConsumerWidget {
             entryNode: jennyConfigs.entryNode,
             resumeFrom: resumeFrom,
             titleOverride: loca.routeDialogueTitleOverride,
-            markupRenderer: const DialogueMarkupRenderer(embedBuilders: defaultEmbedBuilders),
+            markupRenderer: const .new(embedBuilders: defaultEmbedBuilders),
             configureProject: (project, controller) {
               // Resolve the store when the command runs. A running dialogue
               // otherwise keeps the store instance captured when this widget
               // was last built, even after the provider is invalidated.
-              Future<DialogueSaveStore> currentStore() =>
-                  ref.read(saveStoreWithPrefsProvider.future);
+              currentStore() => ref.read(saveStoreWithPrefsProvider.future);
 
               // Saves have per-node granularity: Jenny can only resume a node
               // from its first line, so scripts must only call this command on
@@ -75,17 +66,13 @@ class DialogueRoute extends ConsumerWidget {
               // relying on the call stack to pop the node and go back to call
               // site, as call stack is not saved to save data, which cannot be
               // implemented due to runtime implementations.
-              project.commands.addCommand1<String>('save', (
-                welcomeBackMessage,
-              ) async {
+              project.commands.addCommand1<String>('save', (welcomeBackMessage) async {
                 if (controller.isDisposed) {
                   return;
                 }
                 final nodeTitle = controller.currentNodeTitle;
                 if (nodeTitle == null) {
-                  throw StateError(
-                    '<<save>> can only be called while a node is running.',
-                  );
+                  throw StateError('<<save>> can only be called while a node is running.');
                 }
                 final store = await currentStore();
                 if (controller.isDisposed) {
@@ -93,9 +80,7 @@ class DialogueRoute extends ConsumerWidget {
                 }
                 return store.save(
                   DialogueSaveData(
-                    variables: Map<String, Object?>.from(
-                      project.variables.variables,
-                    ),
+                    variables: Map<String, Object?>.from(project.variables.variables),
                     nodeTitle: nodeTitle,
                     welcomeBackMessage: welcomeBackMessage,
                   ),
@@ -130,9 +115,7 @@ class DialogueRoute extends ConsumerWidget {
 }
 
 /// Drops the stale `?resume=1` flag when the save slot is empty.
-class _ResumeFallback extends StatefulWidget {
-  const new();
-
+class const _ResumeFallback() extends StatefulWidget {
   @override
   State<_ResumeFallback> createState() => _ResumeFallbackState();
 }
@@ -152,25 +135,19 @@ class _ResumeFallbackState extends State<_ResumeFallback> {
   Widget build(BuildContext context) => const _SaveStoreLoadingPage();
 }
 
-class _SaveStoreLoadingPage extends StatelessWidget {
-  const new();
-
+class const _SaveStoreLoadingPage() extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
-      body: Center(child: CircularProgressIndicator()),
-    );
+    return const Scaffold(body: Center(child: CircularProgressIndicator()));
   }
 }
 
-class _SaveStoreErrorPage extends StatelessWidget {
-  const new({
-    required this.title,
-    required this.error,
-    required this.onRetry,
-    this.onStartOver,
-  });
-
+class const _SaveStoreErrorPage({
+  required this.title,
+  required this.error,
+  required this.onRetry,
+  this.onStartOver,
+}) extends StatelessWidget {
   final String title;
   final Object error;
   final VoidCallback onRetry;
@@ -190,17 +167,9 @@ class _SaveStoreErrorPage extends StatelessWidget {
               child: Column(
                 mainAxisSize: .min,
                 children: [
-                  Text(
-                    title,
-                    style: textTheme.titleMedium,
-                    textAlign: .center,
-                  ),
+                  Text(title, style: textTheme.titleMedium, textAlign: .center),
                   const SizedBox(height: 8),
-                  SelectableText(
-                    '$error',
-                    textAlign: .center,
-                    style: textTheme.bodySmall,
-                  ),
+                  SelectableText('$error', textAlign: .center, style: textTheme.bodySmall),
                   const SizedBox(height: 16),
                   FilledButton.icon(
                     onPressed: onRetry,

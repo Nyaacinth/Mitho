@@ -174,7 +174,7 @@ class _DialogueChatViewState extends State<DialogueChatView> with WidgetsBinding
       maxTypingDelay: widget.maxTypingDelay,
       bubbleAnimationDuration: widget.bubbleAnimationDuration,
     );
-    if (!mounted || delay <= Duration.zero) {
+    if (!mounted || delay <= .zero) {
       return Future<void>.value();
     }
     return _typingDelay.wait(delay);
@@ -232,18 +232,11 @@ class _DialogueChatViewState extends State<DialogueChatView> with WidgetsBinding
           case RemoveDialogueMessage(:final index, :final message):
             listState.removeItem(
               index,
-              (bubbleContext, animation) => _buildAnimatedBubble(
-                bubbleContext,
-                message,
-                animation,
-              ),
+              (bubbleContext, animation) => _buildAnimatedBubble(bubbleContext, message, animation),
               duration: widget.bubbleAnimationDuration,
             );
           case InsertDialogueMessage(:final index):
-            listState.insertItem(
-              index,
-              duration: widget.bubbleAnimationDuration,
-            );
+            listState.insertItem(index, duration: widget.bubbleAnimationDuration);
         }
       }
     }
@@ -257,7 +250,7 @@ class _DialogueChatViewState extends State<DialogueChatView> with WidgetsBinding
       }
       _scrollController.animateTo(
         _scrollController.position.maxScrollExtent,
-        duration: const Duration(milliseconds: 200),
+        duration: const .new(milliseconds: 200),
         curve: Curves.easeOut,
       );
     });
@@ -371,11 +364,7 @@ class _DialogueChatViewState extends State<DialogueChatView> with WidgetsBinding
                   !activeController.isFinished &&
                   activeController.error == null)
                 IgnorePointer(
-                  child: Center(
-                    child: Text(
-                      loca.widgetDialogueChatViewTheDialogueIsStarting,
-                    ),
-                  ),
+                  child: Center(child: Text(loca.widgetDialogueChatViewTheDialogueIsStarting)),
                 ),
             ],
           ),
@@ -397,13 +386,11 @@ final _nameColorsUtilityDarkMode = NameColorsUtility(lightness: 0.58);
 final _nameColorsUtilityLightMode = NameColorsUtility(lightness: 0.45);
 
 /// Fades and resizes a chat bubble as it enters or leaves the dialogue log.
-class _AnimatedDialogueBubble extends StatefulWidget {
-  const new({
-    required this.animation,
-    required this.child,
-    this.onAnimationTick,
-  });
-
+class const _AnimatedDialogueBubble({
+  required this.animation,
+  required this.child,
+  this.onAnimationTick,
+}) extends StatefulWidget {
   final Animation<double> animation;
   final Widget child;
 
@@ -461,10 +448,7 @@ class _AnimatedDialogueBubbleState extends State<_AnimatedDialogueBubble> {
     return SizeTransition(
       sizeFactor: _sizeAnimation,
       alignment: Alignment.topLeft,
-      child: FadeTransition(
-        opacity: _fadeAnimation,
-        child: widget.child,
-      ),
+      child: FadeTransition(opacity: _fadeAnimation, child: widget.child),
     );
   }
 }
@@ -472,13 +456,11 @@ class _AnimatedDialogueBubbleState extends State<_AnimatedDialogueBubble> {
 typedef _DialogueBubblePlayerDisplayOptions = ({bool rightAlignment, bool useDifferentColors});
 typedef _DialogueBubbleNarrationDisplayOptions = ({bool italicByDefault});
 
-class _DialogueBubble extends StatelessWidget {
-  const new({
-    required this.message,
-    required this.markupRenderer,
-    this.nameColorsUtility,
-  });
-
+class const _DialogueBubble({
+  required this.message,
+  required this.markupRenderer,
+  this.nameColorsUtility,
+}) extends StatelessWidget {
   final _DialogueBubblePlayerDisplayOptions playerDisplayOptions = const (
     rightAlignment: true,
     useDifferentColors: true,
@@ -519,10 +501,7 @@ class _DialogueBubble extends StatelessWidget {
       child: Container(
         constraints: BoxConstraints(maxWidth: maxWidth),
         margin: const .only(bottom: 12),
-        padding: const .symmetric(
-          horizontal: dialogueBubbleHorizontalPadding,
-          vertical: 10,
-        ),
+        padding: const .symmetric(horizontal: dialogueBubbleHorizontalPadding, vertical: 10),
         decoration: BoxDecoration(
           color: background,
           borderRadius: .only(
@@ -566,14 +545,12 @@ class _DialogueBubble extends StatelessWidget {
   }
 }
 
-class _InteractionPanel extends StatelessWidget {
-  const new({
-    required this.controller,
-    required this.markupRenderer,
-    required this.autoAdvance,
-    this.onRestart,
-  });
-
+class const _InteractionPanel({
+  required this.controller,
+  required this.markupRenderer,
+  required this.autoAdvance,
+  this.onRestart,
+}) extends StatelessWidget {
   final DialogueController controller;
   final DialogueMarkupRenderer markupRenderer;
   final bool autoAdvance;
@@ -616,10 +593,7 @@ class _InteractionPanel extends StatelessWidget {
         mainAxisSize: .min,
         crossAxisAlignment: .stretch,
         children: [
-          Text(
-            loca.widgetDialogueChatViewChoose,
-            style: theme.textTheme.labelLarge,
-          ),
+          Text(loca.widgetDialogueChatViewChoose, style: theme.textTheme.labelLarge),
           const SizedBox(height: 8),
           for (final option in controller.choiceOptions)
             Padding(
@@ -658,10 +632,7 @@ class _InteractionPanel extends StatelessWidget {
         children: [
           Padding(
             padding: const .fromLTRB(10, 0, 10, 0),
-            child: Text(
-              loca.widgetDialogueChatViewTheEnd,
-              style: theme.textTheme.bodyMedium,
-            ),
+            child: Text(loca.widgetDialogueChatViewTheEnd, style: theme.textTheme.bodyMedium),
           ),
           if (onRestart != null)
             OutlinedButton.icon(
@@ -711,10 +682,7 @@ class _InteractionPanel extends StatelessWidget {
                   _ => 500,
                 },
               ),
-              child: SingleChildScrollView(
-                padding: const .fromLTRB(16, 8, 16, 16),
-                child: content,
-              ),
+              child: SingleChildScrollView(padding: const .fromLTRB(16, 8, 16, 16), child: content),
             ),
           ),
         ),
@@ -723,9 +691,7 @@ class _InteractionPanel extends StatelessWidget {
   }
 }
 
-class _TypingIndicatorRow extends StatelessWidget {
-  const new({super.key});
-
+class const _TypingIndicatorRow({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -760,9 +726,7 @@ class _TypingIndicatorRow extends StatelessWidget {
   }
 }
 
-class _TypingDots extends StatefulWidget {
-  const new();
-
+class const _TypingDots() extends StatefulWidget {
   @override
   State<_TypingDots> createState() => _TypingDotsState();
 }
@@ -776,10 +740,7 @@ class _TypingDotsState extends State<_TypingDots> with SingleTickerProviderState
   @override
   void initState() {
     super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 1200),
-    )..repeat();
+    _controller = .new(vsync: this, duration: const .new(milliseconds: 1200))..repeat();
   }
 
   @override
@@ -825,9 +786,7 @@ class _TypingDotsState extends State<_TypingDots> with SingleTickerProviderState
   }
 }
 
-class _ErrorPanel extends StatelessWidget {
-  const new({required this.error, this.onRestart});
-
+class const _ErrorPanel({required this.error, this.onRestart}) extends StatelessWidget {
   final Object error;
 
   /// Restarts the dialogue from its entry node, so a script error is not a
@@ -843,16 +802,12 @@ class _ErrorPanel extends StatelessWidget {
       children: [
         Text(
           loca.widgetDialogueChatViewDialogueError,
-          style: theme.textTheme.titleSmall?.copyWith(
-            color: theme.colorScheme.error,
-          ),
+          style: theme.textTheme.titleSmall?.copyWith(color: theme.colorScheme.error),
         ),
         const SizedBox(height: 8),
         SelectableText(
           '$error',
-          style: theme.textTheme.bodySmall?.copyWith(
-            color: theme.colorScheme.onErrorContainer,
-          ),
+          style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onErrorContainer),
         ),
         if (onRestart != null) ...[
           const SizedBox(height: 12),
@@ -860,9 +815,7 @@ class _ErrorPanel extends StatelessWidget {
             autofocus: true,
             onPressed: onRestart,
             icon: const Icon(Icons.replay),
-            label: Text(
-              loca.widgetDialoguePageRestartDialogue,
-            ),
+            label: Text(loca.widgetDialoguePageRestartDialogue),
           ),
         ],
       ],

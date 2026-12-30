@@ -44,17 +44,11 @@ final class DialogueSaveData {
     try {
       decoded = jsonDecode(source);
     } on FormatException catch (error, stackTrace) {
-      throw DialogueSaveCorruptedException(
-        'Save data is not valid JSON.',
-        error,
-        stackTrace,
-      );
+      throw DialogueSaveCorruptedException('Save data is not valid JSON.', error, stackTrace);
     }
 
     if (decoded is! Map<String, dynamic>) {
-      throw const DialogueSaveCorruptedException(
-        'Save data must be a JSON object.',
-      );
+      throw const DialogueSaveCorruptedException('Save data must be a JSON object.');
     }
     return .fromJson(decoded);
   }
@@ -63,10 +57,7 @@ final class DialogueSaveData {
   factory fromJson(Map<String, dynamic> json) {
     final schemaVersion = json['schemaVersion'];
     if (schemaVersion is! int) {
-      throw const DialogueSaveFormatException(
-        'schemaVersion',
-        'Expected an integer.',
-      );
+      throw const DialogueSaveFormatException('schemaVersion', 'Expected an integer.');
     }
     if (schemaVersion != currentSchemaVersion) {
       throw DialogueSaveIncompatibleException(
@@ -77,26 +68,17 @@ final class DialogueSaveData {
 
     final rawVariables = json['variables'];
     if (rawVariables is! Map<String, dynamic>) {
-      throw const DialogueSaveFormatException(
-        'variables',
-        'Expected an object.',
-      );
+      throw const DialogueSaveFormatException('variables', 'Expected an object.');
     }
 
     final nodeTitle = json['nodeTitle'];
     if (nodeTitle is! String) {
-      throw const DialogueSaveFormatException(
-        'nodeTitle',
-        'Expected a string.',
-      );
+      throw const DialogueSaveFormatException('nodeTitle', 'Expected a string.');
     }
 
     final welcomeBackMessage = json['welcomeBackMessage'];
     if (welcomeBackMessage is! String) {
-      throw const DialogueSaveFormatException(
-        'welcomeBackMessage',
-        'Expected a string.',
-      );
+      throw const DialogueSaveFormatException('welcomeBackMessage', 'Expected a string.');
     }
 
     return .new(
@@ -108,17 +90,15 @@ final class DialogueSaveData {
 
   /// Converts this save into a JSON-compatible map.
   Map<String, dynamic> toJson() {
-    return <String, dynamic>{
+    return {
       'schemaVersion': schemaVersion,
-      'variables': Map<String, Object>.from(variables),
+      'variables': Map.from(variables),
       'nodeTitle': nodeTitle,
       'welcomeBackMessage': welcomeBackMessage,
     };
   }
 
-  static Map<String, Object> _validateVariables(
-    Map<String, Object?> variables,
-  ) {
+  static Map<String, Object> _validateVariables(Map<String, Object?> variables) {
     final validated = <String, Object>{};
     for (final entry in variables.entries) {
       final value = entry.value;
@@ -138,15 +118,12 @@ final class DialogueSaveData {
         );
       }
     }
-    return Map<String, Object>.unmodifiable(validated);
+    return .unmodifiable(validated);
   }
 
   static String _validateNodeTitle(String nodeTitle) {
     if (nodeTitle.isEmpty) {
-      throw const DialogueSaveFormatException(
-        'nodeTitle',
-        'Expected a non-empty string.',
-      );
+      throw const DialogueSaveFormatException('nodeTitle', 'Expected a non-empty string.');
     }
     return nodeTitle;
   }

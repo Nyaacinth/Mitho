@@ -38,11 +38,8 @@ Widget _buildImageEmbed(BuildContext context, DialogueZeroWidthNode node) {
     width: imageWidth,
     height: imageHeight,
     fit: .contain,
-    errorBuilder: (context, error, stackTrace) => _imageEmbedErrorPlaceholder(
-      'ERR_RES',
-      width: imageWidth,
-      height: imageHeight,
-    ),
+    errorBuilder: (context, error, stackTrace) =>
+        _imageEmbedErrorPlaceholder('ERR_RES', width: imageWidth, height: imageHeight),
     semanticLabel: alt is String ? alt : loca.widgetDialogueChatViewImageWithoutDescription,
   );
 }
@@ -55,11 +52,7 @@ Widget _imageEmbedErrorPlaceholder(String label, {double? width, double? height}
     color: Colors.red,
     child: Text(
       label,
-      style: const TextStyle(
-        color: Colors.white,
-        fontWeight: .w600,
-        fontSize: 16,
-      ),
+      style: const TextStyle(color: Colors.white, fontWeight: .w600, fontSize: 16),
     ),
   );
 }

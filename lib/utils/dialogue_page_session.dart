@@ -15,12 +15,7 @@ import 'dialogue_script_loader.dart';
 /// notification of [controller], see [load].
 ///
 /// [resumeFrom] would be consumed by the first controller.
-class DialoguePageSession extends ChangeNotifier {
-  new({
-    required this.loader,
-    this._resumeFrom,
-  });
-
+class DialoguePageSession({required this.loader, this._resumeFrom}) extends ChangeNotifier {
   final DialogueScriptLoader loader;
 
   DialogueController? _controller;
@@ -57,10 +52,7 @@ class DialoguePageSession extends ChangeNotifier {
     }
 
     try {
-      final scripts = await loader.load(
-        headerPath: yarnHeaderPath,
-        sourcePaths: yarnSourcePaths,
-      );
+      final scripts = await loader.load(headerPath: yarnHeaderPath, sourcePaths: yarnSourcePaths);
       if (_disposed || generation != _generation) {
         return;
       }

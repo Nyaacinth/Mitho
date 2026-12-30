@@ -25,9 +25,7 @@ Future<void> clearSaveForStartOver(DialogueSaveStore? store) async {
         exception: error,
         stack: stackTrace,
         library: 'mitho',
-        context: ErrorDescription(
-          'while clearing the save slot before starting over',
-        ),
+        context: ErrorDescription('while clearing the save slot before starting over'),
       ),
     );
   }

@@ -71,7 +71,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
     this.strictCharacterNames = true,
     this.maxMessages = 500,
   }) : assert(maxMessages > 0),
-       _yarnSources = List.unmodifiable(yarnSources);
+       _yarnSources = .unmodifiable(yarnSources);
 
   final List<String> _yarnSources;
 
@@ -159,7 +159,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
   Map<String, String>? get currentNodeTags {
     final current = _currentNodeTags;
     if (current != null) {
-      return Map.unmodifiable(current);
+      return .unmodifiable(current);
     } else {
       return null;
     }
@@ -218,7 +218,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
         project.parse(source);
         // Yield to the event loop between files so the loading UI can still
         // paint while a large story is being parsed on this isolate.
-        await Future<void>.delayed(Duration.zero);
+        await Future<void>.delayed(.zero);
         if (_disposed) {
           throw const _DialogueCancelled();
         }
@@ -232,10 +232,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
         }
       }
 
-      final runner = DialogueRunner(
-        yarnProject: project,
-        dialogueViews: <DialogueView>[this],
-      );
+      final runner = DialogueRunner(yarnProject: project, dialogueViews: [this]);
 
       _isRunning = true;
       _notify();
@@ -321,7 +318,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
       text: line.text,
       role: line.character == null ? .narration : .character,
       speaker: line.character?.name,
-      tags: List.unmodifiable(line.tags),
+      tags: .unmodifiable(line.tags),
       markup: _markupSnapshot(line.attributes),
     );
 
@@ -346,9 +343,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
               exception: error,
               stack: stackTrace,
               library: 'mitho',
-              context: ErrorDescription(
-                'while waiting for a dialogue line delay',
-              ),
+              context: ErrorDescription('while waiting for a dialogue line delay'),
             ),
           );
         }
@@ -384,15 +379,15 @@ class DialogueController extends ChangeNotifier with DialogueView {
       throw const _DialogueCancelled();
     }
 
-    _dialogueOptions = List.unmodifiable(choice.options);
-    _choiceOptions = List.unmodifiable([
+    _dialogueOptions = .unmodifiable(choice.options);
+    _choiceOptions = .unmodifiable([
       for (var i = 0; i < choice.options.length; i++)
         DialogueChoiceOption(
           index: i,
           text: choice.options[i].text,
           isAvailable: choice.options[i].isAvailable,
           speaker: choice.options[i].character?.name,
-          tags: List.unmodifiable(choice.options[i].tags),
+          tags: .unmodifiable(choice.options[i].tags),
           markup: _markupSnapshot(choice.options[i].attributes),
         ),
     ]);
@@ -419,7 +414,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
         text: option.text,
         role: .playerChoice,
         speaker: option.character?.name,
-        tags: List.unmodifiable(option.tags),
+        tags: .unmodifiable(option.tags),
         markup: _markupSnapshot(option.attributes),
       ),
     );
@@ -537,9 +532,7 @@ class DialogueController extends ChangeNotifier with DialogueView {
   }
 
   List<DialogueMarkupSpan> _markupSnapshot(List<MarkupAttribute> attributes) {
-    return List.unmodifiable(
-      attributes.map(DialogueMarkupSpan.fromAttribute),
-    );
+    return .unmodifiable(attributes.map(DialogueMarkupSpan.fromAttribute));
   }
 }
 

@@ -12,9 +12,7 @@ import '../providers/save_store_provider.dart';
 import '../utils/dialogue_save_helpers.dart';
 
 /// Asks the player whether to resume the dialogue found in the save slot.
-class ContinueRoute extends ConsumerStatefulWidget {
-  const new({super.key});
-
+class const ContinueRoute({super.key}) extends ConsumerStatefulWidget {
   @override
   ConsumerState<ContinueRoute> createState() => _ContinueRouteState();
 }
@@ -107,13 +105,11 @@ class _ContinueRouteState extends ConsumerState<ContinueRoute> {
   }
 }
 
-class _ContinuePrompt extends StatelessWidget {
-  const new({
-    required this.save,
-    required this.onContinue,
-    required this.onStartFromBeginning,
-  });
-
+class const _ContinuePrompt({
+  required this.save,
+  required this.onContinue,
+  required this.onStartFromBeginning,
+}) extends StatelessWidget {
   final DialogueSaveData save;
   final VoidCallback onContinue;
   final VoidCallback onStartFromBeginning;
@@ -126,7 +122,7 @@ class _ContinuePrompt extends StatelessWidget {
       child: SingleChildScrollView(
         padding: const .all(24),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
+          constraints: const .new(maxWidth: 480),
           child: Column(
             mainAxisSize: .min,
             crossAxisAlignment: .center,
@@ -163,13 +159,11 @@ class _ContinuePrompt extends StatelessWidget {
   }
 }
 
-class _MessagePage extends StatelessWidget {
-  const new({
-    required this.title,
-    required this.message,
-    required this.actions,
-  });
-
+class const _MessagePage({
+  required this.title,
+  required this.message,
+  required this.actions,
+}) extends StatelessWidget {
   final String title;
   final String message;
   final List<Widget> actions;
@@ -181,22 +175,14 @@ class _MessagePage extends StatelessWidget {
       child: SingleChildScrollView(
         padding: const .all(24),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 480),
+          constraints: const .new(maxWidth: 480),
           child: Column(
             mainAxisSize: .min,
             crossAxisAlignment: .stretch,
             children: [
-              Text(
-                title,
-                style: textTheme.headlineSmall,
-                textAlign: .center,
-              ),
+              Text(title, style: textTheme.headlineSmall, textAlign: .center),
               const SizedBox(height: 12),
-              Text(
-                message,
-                style: textTheme.bodyMedium,
-                textAlign: .center,
-              ),
+              Text(message, style: textTheme.bodyMedium, textAlign: .center),
               const SizedBox(height: 24),
               for (var i = 0; i < actions.length; i++) ...[
                 if (i > 0) const SizedBox(height: 8),

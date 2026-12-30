@@ -20,11 +20,9 @@ class const DialogueScriptLoader({this.loadString}) {
     required String headerPath,
     required List<String> sourcePaths,
   }) async {
-    final sources = await Future.wait(
-      [headerPath, ...sourcePaths].map(_load),
-    );
+    final sources = await Future.wait([headerPath, ...sourcePaths].map(_load));
     sources[0] = parseJennyHeader(sources[0]);
-    return DialogueScripts(sources: List<String>.unmodifiable(sources));
+    return .new(sources: .unmodifiable(sources));
   }
 }
 
@@ -44,7 +42,5 @@ String parseJennyHeader(String headerSource) {
   if (m != null) {
     return m.namedGroup('content')!.trim();
   }
-  throw ArgumentError(
-    'Cannot find valid __Jenny_Header block in specified header file.',
-  );
+  throw ArgumentError('Cannot find valid __Jenny_Header block in specified header file.');
 }

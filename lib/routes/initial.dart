@@ -3,9 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../configurable_constants/loca.dart';
 
-class InitialRoute extends StatelessWidget {
-  const new({super.key});
-
+class const InitialRoute({super.key}) extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final textTheme = TextTheme.of(context);

@@ -34,7 +34,7 @@ Duration computeDialogueTypingDelay({
     forMeasurement: true,
   );
   if (span == null) {
-    return Duration.zero;
+    return .zero;
   }
 
   final size = MediaQuery.sizeOf(context);
@@ -55,10 +55,7 @@ Duration computeDialogueTypingDelay({
 
   final milliseconds = (area / typingAreaPerSecond * 1000).round();
   final readingTime = milliseconds
-      .clamp(
-        minTypingDelay.inMilliseconds,
-        maxTypingDelay.inMilliseconds,
-      )
+      .clamp(minTypingDelay.inMilliseconds, maxTypingDelay.inMilliseconds)
       .toInt();
 
   // The previous bubble might still be animating into place when this
@@ -66,27 +63,22 @@ Duration computeDialogueTypingDelay({
   return bubbleAnimationDuration + Duration(milliseconds: readingTime);
 }
 
-typedef DialogueTimerFactory = Timer Function(
-  Duration duration,
-  void Function() callback,
-);
+typedef DialogueTimerFactory = Timer Function(Duration duration, void Function() callback);
 
 /// Owns the timer/completer state used to pause and resume a typing delay.
 ///
 /// The delay may be suspended while the app is backgrounded. Resuming restarts
 /// the full delay, matching the previous chat view behavior.
 class DialogueTypingDelay {
-  DialogueTypingDelay({
-    bool initiallyForeground = true,
-    DialogueTimerFactory? timerFactory,
-  }) : _isForeground = initiallyForeground,
-       _timerFactory = timerFactory ?? Timer.new;
+  DialogueTypingDelay({bool initiallyForeground = true, DialogueTimerFactory? timerFactory})
+    : _isForeground = initiallyForeground,
+      _timerFactory = timerFactory ?? Timer.new;
 
   final DialogueTimerFactory _timerFactory;
 
   Completer<void>? _completer;
   Timer? _timer;
-  Duration _duration = Duration.zero;
+  Duration _duration = .zero;
   bool _isForeground;
 
   /// Whether a delay future is currently pending.
@@ -103,7 +95,7 @@ class DialogueTypingDelay {
   /// A non-positive duration resolves immediately and leaves any previous
   /// pending delay untouched.
   Future<void> wait(Duration duration) {
-    if (duration <= Duration.zero) {
+    if (duration <= .zero) {
       return Future<void>.value();
     }
 
@@ -153,7 +145,7 @@ class DialogueTypingDelay {
   void cancel() {
     _timer?.cancel();
     _timer = null;
-    _duration = Duration.zero;
+    _duration = .zero;
     final completer = _completer;
     _completer = null;
     if (completer != null && !completer.isCompleted) {
@@ -170,7 +162,7 @@ class DialogueTypingDelay {
 
   void _finish() {
     _timer = null;
-    _duration = Duration.zero;
+    _duration = .zero;
     final completer = _completer;
     _completer = null;
     if (completer != null && !completer.isCompleted) {

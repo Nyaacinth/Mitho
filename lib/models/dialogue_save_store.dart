@@ -25,10 +25,7 @@ abstract interface class DialogueSaveStore {
 
 /// A [DialogueSaveStore] backed by [SharedPreferencesAsync].
 final class DialogueSaveStoreWithSharedPrefs implements DialogueSaveStore {
-  new _(
-    this.prefs, {
-    this.key = defaultKey,
-  });
+  new _(this.prefs, {this.key = defaultKey});
 
   /// Default preference key for the single autosave slot.
   static const defaultKey = 'mitho.dialogue.save.v1';
@@ -67,7 +64,7 @@ final class DialogueSaveStoreWithSharedPrefs implements DialogueSaveStore {
     if (raw == null) {
       return null;
     }
-    return DialogueSaveData.fromJsonString(raw);
+    return .fromJsonString(raw);
   }
 
   @override
