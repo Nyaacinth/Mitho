@@ -44,10 +44,7 @@ class const DialogueChoiceOption({
   final List<DialogueMarkupSpan> markup = const [],
 });
 
-typedef ProjectConfigurator = void Function(
-  YarnProject project,
-  DialogueController controller,
-);
+typedef ProjectConfigurator = void Function(YarnProject project, DialogueController controller);
 
 /// Waits before a line is appended to the dialogue log.
 ///
