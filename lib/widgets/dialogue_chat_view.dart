@@ -754,7 +754,7 @@ class _TypingDotsState extends State<_TypingDots> with SingleTickerProviderState
     final color = Theme.of(context).colorScheme.onSurfaceVariant;
     return AnimatedBuilder(
       animation: _controller,
-      builder: (context, child) {
+      builder: (_, _) {
         return Row(
           mainAxisSize: .min,
           children: [

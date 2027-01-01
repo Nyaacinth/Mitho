@@ -38,7 +38,7 @@ Widget _buildImageEmbed(BuildContext context, DialogueZeroWidthNode node) {
     width: imageWidth,
     height: imageHeight,
     fit: .contain,
-    errorBuilder: (context, error, stackTrace) =>
+    errorBuilder: (_, _, _) =>
         _imageEmbedErrorPlaceholder('ERR_RES', width: imageWidth, height: imageHeight),
     semanticLabel: alt is String ? alt : loca.widgetDialogueChatViewImageWithoutDescription,
   );

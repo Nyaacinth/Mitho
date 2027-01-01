@@ -64,7 +64,7 @@ class _ContinueRouteState extends ConsumerState<ContinueRoute> {
       body: SafeArea(
         child: saveAsync.when(
           loading: () => const Center(child: CircularProgressIndicator()),
-          error: (error, stackTrace) => _MessagePage(
+          error: (error, _) => _MessagePage(
             title: loca.routeContinueCouldNotLoadSavedDialogue,
             message: error is DialogueSaveException ? error.message : '$error',
             actions: [

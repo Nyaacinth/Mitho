@@ -24,7 +24,7 @@ class const DialogueRoute({super.key, this.resume = false}) extends ConsumerWidg
             data: (save) =>
                 save == null ? const _ResumeFallback() : _dialoguePage(context, ref, save),
             loading: () => const _SaveStoreLoadingPage(),
-            error: (error, stackTrace) => _SaveStoreErrorPage(
+            error: (error, _) => _SaveStoreErrorPage(
               title: loca.routeContinueCouldNotLoadSavedDialogue,
               error: error,
               onRetry: () => ref.invalidate(saveStoreWithPrefsProvider),
@@ -105,7 +105,7 @@ class const DialogueRoute({super.key, this.resume = false}) extends ConsumerWidg
             },
           ),
           loading: () => const _SaveStoreLoadingPage(),
-          error: (error, stackTrace) => _SaveStoreErrorPage(
+          error: (error, _) => _SaveStoreErrorPage(
             title: loca.routeDialogueCouldNotOpenSaveStorage,
             error: error,
             onRetry: () => ref.invalidate(saveStoreWithPrefsProvider),

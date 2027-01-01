@@ -186,7 +186,7 @@ class _DialoguePageState extends State<DialoguePage> {
           null => switch (controller) {
             DialogueController controller => ListenableBuilder(
               listenable: controller,
-              builder: (context, _) {
+              builder: (_, _) {
                 final nodeTitle = controller.currentNodeTitle;
                 final nodeDisplayName = controller.currentNodeTags?['displayName'];
                 return Text(
@@ -200,7 +200,7 @@ class _DialoguePageState extends State<DialoguePage> {
         },
         actions: [
           MenuAnchor(
-            builder: (context, controller, child) {
+            builder: (_, controller, _) {
               return IconButton(
                 onPressed: () {
                   if (controller.isOpen) {

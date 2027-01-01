@@ -8,16 +8,16 @@ final router = GoRouter(
   initialLocation: '/',
   routerNeglect: true,
   routes: [
-    GoRoute(path: '/', builder: (context, state) => const InitialRoute()),
+    GoRoute(path: '/', builder: (_, _) => const InitialRoute()),
     GoRoute(
       path: '/dialogue',
-      builder: (context, state) =>
+      builder: (_, state) =>
           // Only signal, the save is always read from storage by the dialogue route.
           DialogueRoute(resume: state.uri.queryParameters['resume'] == '1'),
     ),
     GoRoute(
       path: '/continue',
-      builder: (context, state) => const ContinueRoute(),
+      builder: (_, _) => const ContinueRoute(),
     ),
   ],
 );
